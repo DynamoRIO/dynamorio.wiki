@@ -1,0 +1,66 @@
+#summary Instructions for building DynamoRIO
+#labels Phase-Deploy
+
+= Components =
+
+DynamoRIO contains several distinct components:
+
+  * core/ = the core tool engine shared library
+  * api/ = the documentation and sample clients
+  * tools/ = various tools, including for deployment (dynamorio and drdeploy.exe) and DRgui, the statistics viewer
+  * libutil/ = library used by drdeploy.exe and DRgui
+
+= Windows Setup =
+
+You'll need to install 3 different toolchains to build DynamoRIO on Windows.
+
+== Compiler ==
+
+First, you need the compiler, linker, and associated tools.
+You must install either Visual
+Studio 2005 or the Vista SDK (6.1.6000) with x64 libraries and compilers.
+The Vista SDK is missing MFC libraries and cannot be used to build DRgui
+(unless you have a Visual Studio 98 installation, in which case point the
+VSROOT environment variable at it).   For that reason, Visual Studio 2005 is
+preferred.  However, the Vista SDK can be used to build everything else, so
+if you do not need the statistics viewer it will work just fine.
+
+You need to point the SDKROOT environment variable at the base of your
+SDK or Visual Studio installation.
+
+If using Visual Studio 2005, copy $SDKROOT/Common7/IDE/mspdb* and
+$SDKROOT/Common7/IDE/msobj80.dll to $SDKROOT/VC/Bin.  You should NOT set
+the $INCLUDE or $LIB environment variables or change your PATH.
+
+== Device Driver Kit ==
+
+Install either the Windows 2003 DDK (3790.1830) or the Windows Vista WDK
+(6000) with x64 libraries.  If you're using the Vista SDK instead of Visual
+Studio 2005, you must install the Vista WDK (for ml64.exe, missing from the
+SDK).  Point the DDKROOT environment variable at the base of the DDK/WDK.
+
+== Cygwin ==
+
+Install cygwin with the following packages:
+
+  * make
+  * perl
+  * doxygen
+  * ImageMagick
+  * transfig
+  * ghostscript
+  * tar
+  * zip
+
+= Linux Setup =
+
+In order to build you'll need the following packages:
+
+  * gcc
+  * binutils
+  * doxygen
+  * ImageMagick
+  * transfig
+  * ghostscript
+
+You can build the core library with only gcc and binutils; the others are for building the documentation.
