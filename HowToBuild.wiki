@@ -28,7 +28,7 @@ if you do not need the statistics viewer it will work just fine.
 You need to point the SDKROOT environment variable at the base of your
 SDK or Visual Studio installation.
 
-If using Visual Studio 2005, copy $SDKROOT/Common7/IDE/mspdb* and
+If using Visual Studio 2005, copy $SDKROOT/Common7/IDE/mspdb`*` and
 $SDKROOT/Common7/IDE/msobj80.dll to $SDKROOT/VC/Bin.  You should NOT set
 the $INCLUDE or $LIB environment variables or change your PATH.
 
@@ -46,7 +46,7 @@ Install cygwin with the following packages:
   * make
   * perl
   * doxygen
-  * ImageMagick
+  * !ImageMagick
   * transfig
   * ghostscript
   * tar
@@ -59,7 +59,7 @@ In order to build you'll need the following packages:
   * gcc
   * binutils
   * doxygen
-  * ImageMagick
+  * !ImageMagick
   * transfig
   * ghostscript
 
