@@ -1,0 +1,237 @@
+#summary Guidelines on Adding Code to DynamoRIO
+
+<h1>Code Content Guidelines</h1>
+
+<h3>Adding New Features</h3>
+
+<ol>
+
+<li><p>A new feature should be added under its own preprocessor define as well
+as under its own off-by-default runtime option, to facilitate incremental
+development and testing.  Once it is working properly, the ifdefs can be
+removed.  Once it is proven to be worthwhile and robust, the option can be
+turned on by default.
+</p></li>
+
+<li><p>Code reviews are required for any commit, regardless of how trivial.
+</p></li>
+
+<li><p>Add a new regression test, or augment an existing test, to test
+your new feature.
+</p></li>
+
+<li><p>If your feature involves new runtime options, consider adding new
+regression suite runs for the option.
+</p></li>
+
+<li><p>If your feature is user-visible, add it to api/docs/release.dox in
+the list of new features added to the next release.  </p></li>
+
+<li><p>Use assertions whenever an assumption is made.  We have several types
+of ASSERT macros: use the appropriate one.  For any API-visible function,
+use CLIENT_ASSERT to provide an understandable string to the user.
+</p></li>
+
+<li><p>Add a new statistic to <tt>core/lib/statsx.h</tt> for anything we might
+want to keep track of.
+</p></li>
+
+<li><p>Be careful with locks.  Make sure to follow our deadlock-avoidance
+scheme when adding a new lock: add it to the list in <tt>core/utils.h</tt>.
+</p></li>
+
+</ol>
+
+
+<h3>Security</h3>
+
+<ol>
+
+<li><p>Be security aware. Carefully watch your buffers and input validation to
+avoid introducing vulnerabilities.
+</p></li>
+
+<li><p>Do not use unsafe string routines.  E.g., use <tt>snprintf</tt> instead
+of <tt>sprintf</tt>.
+</p></li>
+
+<li><p>Variable placement: <strong>.data is read-only!</strong>
+</p></li>
+
+  <p>
+  For self-protection from inadvertent or malicious application activity,
+  DynamoRIO uses a non-standard data section layout with five separate
+  sections:
+
+  <ol></p></li>
+
+  <li><p><em>.rdata</em> = read-only data<br> Mark all non-written
+  variables as <tt>const</tt> to get them into this section.
+  </p></li>
+
+  <li><p><em>.data</em> = rarely-written data<br> Variables that are
+  written only during initialization, cleanup, or a handful of times during
+  execution. This section is write-protected by default and only
+  unprotected for small, infrequent windows of time.  This is the default
+  location for a variable (even if in .bss, if on Windows, though not on
+  Linux currently due to PR 213296), so if you write to your new
+  default-location variable after initialization <strong>DynamoRIO will
+  crash</strong>!  In debug builds a special self-protection message will
+  alert you to crashes coming from attempts to write to .data.
+
+  </p><p>If you must write to a variable after initialization,
+  you can either unprotect it with this pair of macros (however, see the
+  next item):
+  <pre>
+    SELF_UNPROTECT_DATASEC(DATASEC_RARELY_PROT);
+    SELF_PROTECT_DATASEC(DATASEC_RARELY_PROT);
+  </pre>
+  Or you can move it to another section, probably .fspdata, like this:
+  <pre>
+    DECLARE_FREQPROT_VAR(static vartype myvar, initial-value);
+  </pre>
+  </p>
+
+  </p><p>
+  Only unprotect if you write <strong>very infrequently</strong>, as in
+  zero times on any critical path.  Keep an eye on the stats for
+  unprotection calls and make sure you're not affecting performance and not
+  opening up too many windows where the entire .data section is
+  unprotected.
+
+  </p><p> Do not keep pointers in a data section other than .data.  If they
+  must be writable, use indirection and keep them on the heap.
+
+  </p><p> Think about whether non-pointers (booleans, counters) can be
+  exploited before throwing them into unprotected sections.  Can an
+  overwrite of the variable in question cause us to stop protecting the
+  application, or to lose control of the application?
+
+  </p><p> Place all locks in .cspdata.
+
+  </p><p> Be aware that DO_ONCE introduces a window where .data is unprotected
+  (see PR 212510).
+
+  </p></li>
+
+  <li><p><em>.fspdata</em> = frequently-written self-protected data<br>
+  Variables that are written enough that we do not want to unprotect .data
+  every time. We place them in a separate section called .fspdata (for
+  "frequently self-protected data", referring to the number of times we
+  need to change the page protections, which is proportional to the number
+  of post-init writes) both for security and performance reasons. We moved
+  any pointers in this category into structures on the heap, enabling us to
+  move their base pointers into .data. Currently the heap is better
+  protected than our data sections due to its better randomization and its
+  guard pages.  Try not to put new variables here as we hope to eventually
+  eliminate this section.  Note that this is not yet protected at all: PR
+  212508.
+  </p></li>
+
+  <li><p><em>.cspdata</em> = context-switch-written self-protected data<br>
+  This is our section for locks, which are written so frequently that
+  unprotecting them is best done at each context switch.  Note that this is
+  not yet protected at all: PR 212508.
+  </p></li>
+
+  <li><p><em>.nspdata</em> = not self-protected data<br> Debug-build-only
+  variables, statistics, or data that is not persistent across code cache
+  execution fall into this category of variables that we never
+  protect.  This section is always writable.
+  </p></li>
+  </ol>
+
+  </p><p>DynamoRIO has several other features for self-protection:
+  <ol>
+  
+  <li><p>The base of its heap is randomized.  This is why we consider
+  writable pointers in the heap to be safer than writable pointers in a
+  data section.
+  </p></li>
+
+  <li><p>Guard pages protect both ends of every stack and heap unit to
+  protect against sequential overwrites.
+  </p></li>
+
+  <li><p>No state is kept on the DynamoRIO stack across code cache
+  execution: execution starts from a clean slate at the base of the stack
+  on every exit from the code cache.
+  </p></li>
+
+  <li><p>Generated code is made read-only after initialization.
+  </p></li>
+
+  <li><p>The options are made read-only after initialization.
+  Now that we have .data read-only, this is simply part of that feature.
+  </p></li>
+
+  <li><p>The base of the dynamorio.dll library is randomized.
+  </p></li>
+
+  </ol>
+
+</p></li>
+
+</ol>
+
+
+<h3>Transparency</h3>
+
+<p>
+The DynamoRIO core must be absolutely transparent.  It cannot interfere
+with the application's semantics.  This means that extra care must be taken
+when using <strong>any</strong> operating system or shared library
+resources that might interact with the application's use of those
+resources.  See the API documentation for more details.  The following
+guidelines list some common mistakes to avoid.
+</p>
+
+<ol>
+
+<li><p>Do not introduce new user library dependencies.  On Windows we only
+use ntdll.dll, and there we only call routines that we are sure are
+re-entrant.  On Linux we're not quite there yet: we still use some C
+library routines.  But we're working toward libc independence, so avoid
+adding any new library calls.
+</p></li>
+
+<li><p> Never call any potentially non-reentrant library routines.  These
+include malloc, calloc, fprintf, etc., and everything that calls these
+routines, such as strdup.  Usually you'll be violating the prior point if
+you use these, but keep in mind that many ntdll.dll routines are
+non-reentrant because they acquire locks or allocate memory.  Use raw
+system calls instead of library routines (yes we have hit many bugs due to
+using library routines).
+</p></li>
+
+<li><p>Do not make any alertable system calls on Windows.
+This includes any Wait* API routine.  Use the system calls instead, which
+let you specify whether it should be alertable or not.
+</p></li>
+
+<li><p> For memory allocation, use either the local heap (via
+<tt>heap_alloc</tt>) or the global heap (via
+<tt>global_heap_alloc</tt>). (In certain circumstances, such as inside
+signal handlers, other heaps should be used.)  Always de-allocate
+memory.  We cannot assume we will last as long as the application, since
+we may be detached before the application exits.
+</p></li>
+
+<li><p> For I/O, use the interfaces exported by the OS subdirectories.  Do not
+use <tt>stderr</tt> or <tt>stdout</tt> -- due to <tt>FILE</tt> problems on windows we use
+<tt>HANDLE</tt> on windows and hide the distinction behind the
+<tt>file_t</tt> type.  Use the <tt>STDERR</tt> and <tt>STDOUT</tt> macros.
+</p></li>
+
+<li><p>DO NOT USE FLOATING-POINT OPERATIONS!
+DynamoRIO does not save or restore floating-point state on context
+switches.  You can use the routines <tt>save_fpstate</tt> and
+<tt>restore_fpstate</tt> (includes mmx & sse state) around your code if
+you really need floating point operations.
+</p></li>
+
+<li><p>DO NOT HOLD LOCKS ACROSS CODE CACHE EXECUTION!
+Doing so violates the assumptions of our synchronization algorithms.
+</p></li>
+
+</ol>

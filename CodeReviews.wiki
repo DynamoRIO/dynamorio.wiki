@@ -1,0 +1,157 @@
+#summary Code review policies
+
+= Code Reviews =
+
+A code review is required for any change to the trunk of the svn repository
+or a branch that is not private to a single developer.  This is regardless
+of how seemingly trivial the change is!  *All changes must be reviewed!*
+
+== Review Mechanism ==
+
+=== Requesting a Review ===
+
+Reviews are performed prior to committing the proposed changes.  Diffs are
+committed to the svn repository to the /reviews/ top-level directory.
+Reviewer comments are committed as edits on top of the base diff.
+
+By committing the diff to svn, we can use the special syntax to have an
+Issue auto-opened for the review.  The top-level Makefile has a "make review"
+target that creates the diff and commits it with the proper log message in
+order to open an Issue.  The svn commit email for the diff can also be used
+as a reminder of the review request.
+
+The top-level reviews/ directory is organized as follows:
+
+  /reviews/`<`author`>`/`<`year`>`/i`<`issue#`>`-brief-description.diff
+
+The year is present to avoid having thousands of files in one directory.
+
+Normally every diff should be addressing an Issue.  If not you should
+probably file the Issue to describe what you're fixing.  Very small changes
+may not require Issues.
+
+Here's an example of a name:
+
+  /reviews/derek.bruening/2009/i4-make-review.diff
+
+To augment the diff we use a .notes file, which contains comments to the
+reviewer that are used as the commit log message and Issue text.  Place
+your notes for the reviewer in a file called diff.notes (or some other name
+specified by NOTES=) at the top level, after a label "toreview:" (so you
+can put notes above that line in the diff.notes file and they won't clutter
+up the commit log or Issue).
+
+Use the CUR_TREE make variable to specify the name of the change, the
+REVIEWER variable to specify the target reviewer (using his or her Google
+Code username), and the USER variable to specify your username.  Here's an
+example:
+
+  make USER=derek.bruening CUR_TREE=i4-make-review REVIEWER=qin.zhao review
+
+You'll need to either check out /reviews/ at ../reviews from your trunk/
+checkout with the proposed changes, or point at your /reviews/ checkout a
+DYNAMORIO_REVIEWS environment or make variable.
+
+You can use the "make diffprep" target as a dry run before committing to
+the review with "make review".
+
+If a diff would be easier to read with -b (ignore whitespace), prepare a
+normal diff as well as a separate, clearly marked -b diff that you commit
+manually (e.g., /reviews/derek.bruening/2009/i4-make-review.-b.diff) and
+reference in your diff.notes file.
+
+=== Performing a Review ===
+
+When you have a review request Issue assigned to you, you should update
+your /reviews/ checkout and open up the appropriate .diff file.  Also read
+the .notes file, or the Issue text.
+
+Add comments directly to the .diff file, prefixing each line with your name
+or username.  E.g.:
+
+  + void foo()
+  qin: you forgot (void)
+  qin: and in fact this function is never used outside this module:
+  qin: why not make it static?
+
+Put overall comments at the top of the file, again prefixed by your name.
+
+If you are unfamiliar with the code being changed you will probably need to
+look at the full source file and related files.  Emacs diff-mode can make
+it easy to open up the files being modified from the diff itself.  You can
+also perform a local patch of the diff and then use emacs ediff-buffers for
+a more visually pleasing view of the diff.
+
+== Review Etiquette ==
+
+With an open-source project like this where each contributor has a day job
+with other priorities, code reviews should be expected to take up to
+several days, and longer if the change is lengthy.  However, if the
+reviewer expects to not have time to complete the review within 4 days he
+or she should notify the author up front to give a chance to switch to a
+different reviewer.
+
+If too many bugs or major issues were identified by a reviewer, a second
+review by that same reviewer is required before committing.  We do not
+require iterating to a fixed point (i.e., zero review comments) due to
+diminishing returns in each iteration.  If post-review changes are not
+significant, the author is free to commit after making the changes.  Use
+your own judgement as to what _significant_ means.
+
+For large or complex changes, multiple code reviews should be obtained from
+separate reviewers.  Suggestions from the previous review should be
+addressed before requesting the next review.  Work-in-progress reviews are
+recommended, both to keep other developers apprised of ongoing development
+and to catch contentious issues or design errors early in development.
+When reviewing a work-in-progress change, it is acceptable to have pieces
+missing or not fully implemented: the goal is to evaluate the design and
+the initial work.
+
+For significant changes we can use branches for development, and can commit
+in incremental pieces, but most development is expected to occur on trunk/.
+
+
+= Rejection of Post-Commit Reviews =
+
+Google Code supports primarily a post-commit review policy (see
+http://code.google.com/p/support/wiki/CodeReviews):
+
+ * The source code browsing tool supports adding comments to any line of
+   code, or to any line of a side-by-side diff.
+
+ * Commit logs can use a special syntax to automatically create a new
+   Issue of type Type-Review and assign it to a reviewer.
+
+   Such an Issue can also be created manually via the link on the Source
+   tab, with an attachment (such as a diff) manually added.
+
+So the expected usage is to develop on a branch, commit, and have
+post-commit reviews prior to merging into trunk.
+
+However, I don't like some aspects of this system:
+
+ * Where are the per-line and overall review comments stored: how can I
+   search them?  Seems like they're hidden and only accessible via the
+   source browser.
+
+ * I want to use emacs to view diffs and edit my review comments!
+   The side-by-side diff tool is pretty, but I want my emacs completion and
+   searching.
+
+ * Using a branch may be overkill for small changes, and I'd rather not have
+   commits made to trunk just to set up for a review.
+
+Our scheme described above has the following advantages:
+
+ * Because diffs and review comments are committed to the svn repository,
+   we have the comments locally and can grep them or do whatever, as
+   opposed to only being able to see them when online and using the source
+   browser.  
+
+ * We can use the editor of our choice to view the code and write the
+   comments.
+
+ * We can still use branches for development, and can commit in incremental
+   pieces.  This approach separates reviews from branching and makes both
+   more flexible.
+

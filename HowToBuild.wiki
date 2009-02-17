@@ -1,18 +1,46 @@
 #summary Instructions for building DynamoRIO
 #labels Phase-Deploy
 
+= Work In Progress =
+
+DynamoRIO's build system is a work-in-progress, being converted from a
+proprietary product to an open source project.  For a proprietary product,
+the proper approach is to standardize the entire toolchain and place it
+either in the repository or on a server, in order to accurately build on
+old branches.
+
+However, for an open source project we want to support building on as wide
+a variety of toolchains as possible, and we don't really need to fix bugs
+in old versions (though we could support that by specifying a full range of
+supported versions for each tool for each version of DynamoRIO).  Thus,
+we're in the process of moving from a model of only supporting a single
+version of each tool to a model where we support as many versions as
+possible.  There are many issues there as different versions of a compiler
+bring up different subtle issues.
+
+Eventually we'll have a pre-make configure step, probably using cmake.
+This is covered by issue 19.  For now, we support a limited number of
+tools and we require manual setup in order to build.
+
 = Components =
 
 DynamoRIO contains several distinct components:
 
   * core/ = the core tool engine shared library
   * api/ = the documentation and sample clients
-  * tools/ = various tools, including for deployment (dynamorio and drdeploy.exe) and DRgui, the statistics viewer
+  * tools/ = various tools, including for deployment (dynamorio and drdeploy.exe) and statistics viewing (DRgui)
   * libutil/ = library used by drdeploy.exe and DRgui
+  * suite/ = tests
+
+Each has its own Makefile.  All except for suite (see issue 12) send their
+intermediate and final output to the top-level build/ and exports/
+directories.  The top-level Makefile can be used to build all the
+components for a particular architecture (ARCH=x64 or ARCH=x86).
 
 = Windows Setup =
 
 You'll need to install 3 different toolchains to build DynamoRIO on Windows.
+We build using GNU make from the cygwin bash command line.
 
 == Compiler ==
 
@@ -29,8 +57,8 @@ You need to point the SDKROOT environment variable at the base of your
 SDK or Visual Studio installation.
 
 If using Visual Studio 2005, copy $SDKROOT/Common7/IDE/mspdb`*` and
-$SDKROOT/Common7/IDE/msobj80.dll to $SDKROOT/VC/Bin.  You should NOT set
-the $INCLUDE or $LIB environment variables or change your PATH.
+$SDKROOT/Common7/IDE/msobj80.dll to $SDKROOT/VC/Bin.  You do not need to set
+the INCLUDE or LIB environment variables or change your PATH.
 
 == Device Driver Kit ==
 
@@ -52,6 +80,8 @@ Install cygwin with the following packages:
   * tar
   * zip
 
+Open up a cygwin bash shell and build from the command line by typing "make".
+
 = Linux Setup =
 
 In order to build you'll need the following packages:
@@ -64,3 +94,7 @@ In order to build you'll need the following packages:
   * ghostscript
 
 You can build the core library with only gcc and binutils; the others are for building the documentation.
+
+We have tested the following versions of gcc: 4.3.0, 4.1.2, and 3.4.3.
+
+

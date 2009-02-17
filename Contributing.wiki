@@ -1,0 +1,30 @@
+#summary Policies for contributors to DynamoRIO
+
+= Contributing to DynamoRIO =
+
+If you would like to contribute an individual source code change to
+DynamoRIO, open an Issue of type Code Review (Type-Review) and attach the
+diff of the change.
+
+If you would like to become a project member and contribute directly, you
+will need to agree to the following conditions.  By accepting write access
+to the repository you are implicitly agreeing to these conditions:
+
+  * *Copyright Assignment*
+
+    You agree to assign the copyright to your contributions to Derek
+    Bruening.  This simplifies the licensing.  The ACKNOWLEDGEMENTS file is
+    used to credit authors.
+
+    For significant contributions, such as adding an entire client, we can
+    negotiate an alternative ahead of time: you keep the copyright but
+    agree to grant Derek Bruening the right to distribute the contributions
+    under an OSI-approved BSD license.
+
+  * *Abide By Policies*
+
+    You agree to abide by all other policies and conventions of the
+    DynamoRIO project.  This includes agreeing to submit all changes to at
+    least one other project member for code review and to abide by
+    reasonable requests for modifications to your proposed changes.
+
