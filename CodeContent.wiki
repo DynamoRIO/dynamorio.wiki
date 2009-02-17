@@ -1,4 +1,4 @@
-#summary Guidelines on Adding Code to DynamoRIO
+#summary Guidelines on adding code to DynamoRIO
 
 <h1>Code Content Guidelines</h1>
 
@@ -63,7 +63,7 @@ of <tt>sprintf</tt>.
   DynamoRIO uses a non-standard data section layout with five separate
   sections:
 
-  <ol></p></li>
+  <ol>
 
   <li><p><em>.rdata</em> = read-only data<br> Mark all non-written
   variables as <tt>const</tt> to get them into this section.

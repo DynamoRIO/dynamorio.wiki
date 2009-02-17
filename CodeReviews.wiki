@@ -4,7 +4,7 @@
 
 A code review is required for any change to the trunk of the svn repository
 or a branch that is not private to a single developer.  This is regardless
-of how seemingly trivial the change is!  *All changes must be reviewed!*
+of how seemingly trivial the change is!  *_All changes must be reviewed!_*
 
 == Review Mechanism ==
 
@@ -69,10 +69,12 @@ the .notes file, or the Issue text.
 Add comments directly to the .diff file, prefixing each line with your name
 or username.  E.g.:
 
+  {{{
   + void foo()
   qin: you forgot (void)
   qin: and in fact this function is never used outside this module:
   qin: why not make it static?
+  }}}
 
 Put overall comments at the top of the file, again prefixed by your name.
 
@@ -111,47 +113,47 @@ For significant changes we can use branches for development, and can commit
 in incremental pieces, but most development is expected to occur on trunk/.
 
 
-= Rejection of Post-Commit Reviews =
+== Rejection of Post-Commit Reviews ==
 
-Google Code supports primarily a post-commit review policy (see
+Google Code directly supports a post-commit review policy (see
 http://code.google.com/p/support/wiki/CodeReviews):
 
- * The source code browsing tool supports adding comments to any line of
-   code, or to any line of a side-by-side diff.
+  * The source code browsing tool supports adding comments to any line of
+    code, or to any line of a side-by-side diff.
 
- * Commit logs can use a special syntax to automatically create a new
-   Issue of type Type-Review and assign it to a reviewer.
+  * Commit logs can use a special syntax to automatically create a new
+    Issue of type Type-Review and assign it to a reviewer.
 
-   Such an Issue can also be created manually via the link on the Source
-   tab, with an attachment (such as a diff) manually added.
+    Such an Issue can also be created manually via the link on the Source
+    tab, with an attachment (such as a diff) manually added.
 
 So the expected usage is to develop on a branch, commit, and have
 post-commit reviews prior to merging into trunk.
 
 However, I don't like some aspects of this system:
 
- * Where are the per-line and overall review comments stored: how can I
-   search them?  Seems like they're hidden and only accessible via the
-   source browser.
+  * Where are the per-line and overall review comments stored: how can I
+    search them?  Seems like they're hidden and only accessible via the
+    source browser.
 
- * I want to use emacs to view diffs and edit my review comments!
-   The side-by-side diff tool is pretty, but I want my emacs completion and
-   searching.
+  * I want to use emacs to view diffs and edit my review comments!
+    The side-by-side diff tool is pretty, but I want my emacs completion and
+    searching.
 
- * Using a branch may be overkill for small changes, and I'd rather not have
-   commits made to trunk just to set up for a review.
+  * Using a branch may be overkill for small changes, and I'd rather not have
+    commits made to trunk just to set up for a review.
 
 Our scheme described above has the following advantages:
 
- * Because diffs and review comments are committed to the svn repository,
-   we have the comments locally and can grep them or do whatever, as
-   opposed to only being able to see them when online and using the source
-   browser.  
+  * Because diffs and review comments are committed to the svn repository,
+    we have the comments locally and can grep them or do whatever, as
+    opposed to only being able to see them when online and using the source
+    browser.  
 
- * We can use the editor of our choice to view the code and write the
-   comments.
+  * We can use the editor of our choice to view the code and write the
+    comments.
 
- * We can still use branches for development, and can commit in incremental
-   pieces.  This approach separates reviews from branching and makes both
-   more flexible.
+  * We can still use branches for development, and can commit in incremental
+    pieces.  This approach separates reviews from branching and makes both
+    more flexible.
 
