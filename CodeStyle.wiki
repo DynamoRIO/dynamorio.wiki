@@ -1,5 +1,54 @@
 #summary Coding conventions for DynamoRIO
 
+<wiki:comment>
+Like most wikis, the list support in this one is IMHO terrible.  I always
+write my notes in text files like this:
+
+* Item 1 paragraph that has
+  some newlines in it since I
+  auto-filled it inside emacs.
+
+* Item 2 paragraph that has
+  some newlines in it since I
+  auto-filled it inside emacs.
+
+But wikis only fully support lists when there are no newlines in an item
+entry.  They insert line breaks and indents instead of treating the next
+line as part of the item (which is inconsistent with how they treat
+paragraphs).  Furthermore, the wiki here gets the numbering wrong when
+using # lists and a newline separates entries: it starts over at 1.
+Try pasting this in and using the Preview button.  I tried everything and
+none of them work.  Looks like I either have to use html tags or have no
+newlines for the 1st paragraph:
+
+  # At least one DynamoRIO project member must have reviewed the changes.
+    See CodeReviews.
+
+  # At least one DynamoRIO project member must have reviewed the changes.
+  See CodeReviews.
+
+  * At least one DynamoRIO project member must have reviewed the changes.
+
+  See CodeReviews.
+
+  * At least one DynamoRIO project member must have reviewed the changes.
+
+    See CodeReviews.
+
+  # 
+    See CodeReviews.
+    At least one DynamoRIO project member must have reviewed the changes.
+
+  # 
+    See CodeReviews.
+    At least one DynamoRIO project member must have reviewed the changes.
+    At least one DynamoRIO project member must have reviewed the changes.
+
+  See CodeReviews.
+
+</wiki:comment>
+
+
 = DynamoRIO Coding Style Conventions =
 
 The overall goal is to <strong>make the source code as readable and
@@ -10,61 +59,65 @@ maintainable.
 
 == Naming Conventions ==
 
-  # Variable and function names use only lowercase letters.  Multi-word
-    function and variable names are all lowercase with underscores delimiting
-    words.  Do not use CamelCase for names, unless mirroring Windows-defined
-    data structures.
-    
-      _GOOD_: `instr_get_target()`
-      _BAD_: ~~~instrGetTarget()~~~
-
-  # Type names are all lowercase, with underscores dividing words, and
-    ending in `_t`:
-
-      `instr_t`
-      `build_bb_t`
-
-  # The name of a struct in a typedef should be the type name with an
-    underscore prefixed:
-
-    {{{
-      typedef struct _build_bb_t {
-          ...
-      } build_bb_t;
-    }}}
-
 <ol>
+
+<li>Variable and function names use only lowercase letters.  Multi-word
+function and variable names are all lowercase with underscores delimiting
+words.  Do not use !CamelCase for names, unless mirroring Windows-defined
+data structures.
+
+  _GOOD_: `instr_get_target()`
+
+  <font color=gray>_BAD_:  `instrGetTarget()`</font>
+</li>
+
+<li>Type names are all lowercase, with underscores dividing words, and
+ending in `_t`:
+{{{
+  instr_t
+  build_bb_t
+}}}
+</li>
+
+<li>The name of a struct in a typedef should be the type name with an
+underscore prefixed:
+{{{
+  typedef struct _build_bb_t {
+      ...
+  } build_bb_t;
+}}}
+</li>
 
 <li>Constants should be in all capital letters, with underscores dividing
 words.  Enum members should use a common descriptive prefix.
-<pre>
-static const int MAX_SIZE = 256;
-enum {
-    DUMPCORE_DEADLOCK           = 0x0004,
-    DUMPCORE_ASSERTION          = 0x0008,
-};
-</pre>
-
+{{{
+  static const int MAX_SIZE = 256;
+  enum {
+      DUMPCORE_DEADLOCK           = 0x0004,
+      DUMPCORE_ASSERTION          = 0x0008,
+  };
+}}}
+</li>
 
 <li>Preprocessor defines and macros should be in all capital letters, with
 underscores dividing words.
-<pre>
-#ifdef WINDOWS
-# define IF_WINDOWS(x) x
-#else
-# define IF_WINDOWS(x)
-#endif
-</pre>
-
+{{{
+  #ifdef WINDOWS
+  # define IF_WINDOWS(x) x
+  #else
+  # define IF_WINDOWS(x)
+  #endif
+}}}
+</li>
 
 <li>Functions that operate on a data structure should contain that
 structure as a prefix.  For example, all of the routines that operate on
-the <tt>instr_t</tt> struct begin with <tt>instr_</tt>.
+the `instr_t` struct begin with `instr_`.
+</li>
 
-
-<li>Use <tt>static</tt> when possible for every function or variable
+<li>Use `static` when possible for every function or variable
 that is not needed outside of its own file.
-
+</li>
 
 </ol>
 
@@ -74,90 +127,90 @@ that is not needed outside of its own file.
 <ol>
 
 <li>See above for naming conventions for types.
-
+</li>
 
 <li>When declaring a function with no arguments, always explicitly use
-the <tt>void</tt> keyword.  Otherwise the compiler will not be able to
+the `void` keyword.  Otherwise the compiler will not be able to
 check whether you are incorrectly passing arguments to that function.
-<pre>
-<em>GOOD</em>: int foo(void);
-<font color=gray><em>BAD</em>:  int foo();</font>
-</pre>
 
+  _GOOD_: `int foo(void);`
 
-<li>Use the <tt>IN</tt>, <tt>OUT</tt>, and <tt>INOUT</tt> labels to
+  <font color=gray>_BAD_:  `int foo();`</font>
+</li>
+
+<li>Use the `IN`, `OUT`, and `INOUT` labels to
 describe function parameters.  This is a recent addition to DynamoRIO so
 you will see many older functions without these labels, but use them on all
 new functions.
-<pre>
-<em>GOOD</em>: int foo(IN int length, OUT char *buf);
-<font color=gray><em>BAD</em>:  int foo(int length, char *buf);</font>
-</pre>
 
+  _GOOD_: `int foo(IN int length, OUT char *buf);`
+
+  <font color=gray>_BAD_:  `int foo(int length, char *buf);`</font>
+</li>
 
 <li>Only use boolean types as conditionals.  This means using explicit NULL
 comparisons and result comparisons.  In particular with functions like
 strcmp() and memcmp(), the use of ! is counter-intuitive.
-<pre>
-<em>GOOD</em>: if (p == NULL) ...
-<font color=gray><em>BAD</em>:  if (p)</font>
-<em>GOOD</em>: if (p != NULL) ...
-<font color=gray><em>BAD</em>:  if (!p)</font>
-<em>GOOD</em>: if (strncmp(...) == 0) ...
-<font color=gray><em>BAD</em>:  if (!strncmp(...))</font>
-</pre>
 
+  _GOOD_: `if (p == NULL) ...`
 
-<li>It's much easier to read <tt>if (i == 0)</tt> than <tt>if (0 == i)
-</tt>.  The compiler, with all warnings turned on (which we have), will
+  <font color=gray>_BAD_:  `if (p)`</font>
+
+  _GOOD_: `if (p != NULL) ...`
+
+  <font color=gray>_BAD_:  `if (!p)`</font>
+
+  _GOOD_: `if (strncmp(...) == 0) ...`
+
+  <font color=gray>_BAD_:  `if (!strncmp(...))`</font>
+</li>
+
+<li>It's much easier to read `if (i == 0)` than `if (0 == i)`.
+The compiler, with all warnings turned on (which we have), will
 warn you if you use assignment rather than equality.
-<pre>
-<em>GOOD</em>: if (i == 0) ...
-<font color=gray><em>BAD</em>:  if (0 == i)</font>
-</pre>
 
+  _GOOD_: `if (i == 0) ...`
 
-<li>Use the <tt>TEST</tt> and related macros for testing bits.
-<pre>
-<em>GOOD</em>: if (TEST(BITMASK, x))
-<font color=gray><em>BAD</em>:  if ((x & BITMASK) != 0)</font>
-</pre>
+  <font color=gray>_BAD_:  `if (0 == i)`</font>
+</li>
 
+<li>Use the `TEST` and related macros for testing bits.
+
+  _GOOD_: `if (TEST(BITMASK, x))`
+
+  <font color=gray>_BAD_:  `if ((x & BITMASK) != 0)`</font>
+</li>
 
 <li>Write code that is 32-bit and 64-bit aware:
-  <ul>
-  <li>Use int and uint for 32-bit integers.  Do not use long as its size is
-  64-bit for Linux but 32-bit for Windows.  We assume that int is a 32-bit
-  type.
-  <li>Use int64 and uint64 for 64-bit integers.  Use <tt>INT64_FORMAT</tt>
-  and related macros for printing 64-bit integers.
-  <li>Use ptr_uint_t and ptr_int_t for pointer-sized integers.
-  <li>Use size_t for sizes of memory regions.
-  <li>Use reg_t for register-sized values.
-  <li>Use <tt>ASSERT_TRUNCATE</tt> macros when casting to a smaller type.
-  <li>Use <tt>PFX</tt> and other printf macros for printing pointer-sized variables.
-  <li>When generating code or writing assembler code, be aware of stack 
-     alignment restrictions.
-  </ul>
 
+  * Use int and uint for 32-bit integers.  Do not use long as its size is 64-bit for Linux but 32-bit for Windows.  We assume that int is a 32-bit type.
+  * Use int64 and uint64 for 64-bit integers.  Use `INT64_FORMAT` and related macros for printing 64-bit integers.
+  * Use ptr_uint_t and ptr_int_t for pointer-sized integers.
+  * Use size_t for sizes of memory regions.
+  * Use reg_t for register-sized values.
+  * Use `ASSERT_TRUNCATE` macros when casting to a smaller type.
+  * Use `PFX` and other printf macros for printing pointer-sized variables.
+  * When generating code or writing assembler code, be aware of stack alignment restrictions.
+
+</li>
 
 <li>Invalid addresses, either pointers to our data structures or
 application addresses that we're manipulating, have the value NULL, not 0.
 0 is only for arithmetic types.  
+</li>
 
-
-<li><tt>const</tt> makes code easier to read and lets the compiler complain
+<li>`const` makes code easier to read and lets the compiler complain
 about errors and generate better code.  It is also required for the most
 efficient self-protection.  Use whenever possible.
+</li>
 
-
-<li>Place * prefixing variable names (C style), not suffixing type names
+<li>Place `*` prefixing variable names (C style), not suffixing type names
 (Java style):
-<pre>
-<em>GOOD</em>: char *foo;
-<font color=gray><em>BAD</em>:  char* foo;</font>
-</pre>
 
+  _GOOD_: `char *foo;`
+
+  <font color=gray>_BAD_:  `char* foo;`</font>
+</li>
 
 </ol>
 
@@ -166,22 +219,22 @@ efficient self-protection.  Use whenever possible.
 
 <ol>
 
-<li>This is C, so <tt>/* */</tt> comments are preferable to <tt>//</tt>.
+<li>This is C, so `/* */` comments are preferable to `//`.
 Put stars on each line of a multi-line comment, like this:
-<pre>
-/* multi-line
- * comment
- * with stars
- */
-</pre>
-Generally the trailing <tt>*/</tt> should be on its own line, but it can
+{{{
+  /* multi-line
+   * comment
+   * with stars
+   */
+}}}
+Generally the trailing `*/` should be on its own line, but it can
 optionally be on the end of the precending line.
-
+</li>
 
 <li>Make liberal use of comments.  However, too many comments can impair
 readability.  Choose self-descriptive function and variable names to reduce
 the number of comments needed.
-
+</li>
 
 <li>Do not use large, clunky function headers that simply duplicate
 information in the code itself.  Such headers tend to contain stale,
@@ -194,93 +247,97 @@ leaner, more maintainable, and more readable implementation files by using
 self-descriptive function and parameter names and placing comments for
 function parameters next to the parameters themselves.
 
-<pre>
-<em>GOOD</em>: /* Retrieves the name of the logfile for a particular thread. 
-       * Returns false if no such thread exists.
-       */
-      bool get_logfile(IN thread_id_t thread, 
-                       OUT char *fname,
-                       IN size_t fname_len)
-
-<font color=gray><em>BAD</em>:  /*------------------------------------------------------
-       * Name: get_logfile
-       *
-       * Purpose:
-       *    Retrieves the name of the logfile for a particular thread. 
-       *
-       * Parameters:
-       *    [IN]  thread    = which thread
-       *    [OUT] fname     = where to store the logfile name
-       *    [IN]  fname_len = the size of the fname buffer
-       *
-       * Returns:
-       *     True if successful.
-       *     False if no such thread exists.
-       *
-       * Side effects:
-       *     None.
-       * ------------------------------------------------------
-       */
-      bool get_logfile(thread_id_t thread, char *fname, size_t fname_len)
-  </font>
-</pre>
-
+_GOOD_: 
+{{{
+  /* Retrieves the name of the logfile for a particular thread. 
+   * Returns false if no such thread exists.
+   */
+  bool get_logfile(IN thread_id_t thread, 
+                   OUT char *fname,
+                   IN size_t fname_len)
+}}}
+<font color=gray>_BAD_:
+{{{
+  /*------------------------------------------------------
+   * Name: get_logfile
+   *
+   * Purpose:
+   *    Retrieves the name of the logfile for a particular thread. 
+   *
+   * Parameters:
+   *    [IN]  thread    = which thread
+   *    [OUT] fname     = where to store the logfile name
+   *    [IN]  fname_len = the size of the fname buffer
+   *
+   * Returns:
+   *     True if successful.
+   *     False if no such thread exists.
+   *
+   * Side effects:
+   *     None.
+   * ------------------------------------------------------
+   */
+  bool get_logfile(thread_id_t thread, char *fname, size_t fname_len)
+}}}
+</font>
+</li>
 
 <li>Use doxygen comments on all function and type declarations that are
-exported as part of the API.  For comments starting with <tt>/**</tt>,
+exported as part of the API.  For comments starting with `/**`,
 leave the rest of the first line empty, unless the entire comment is a
 single line.  Some examples:
-<pre>
-DR_API
-/**
- * Returns the entry point of the function with the given name in the module
- * with the given base. Returns NULL on failure.
- * \note Currently Windows only.
- */
-generic_func_t
-dr_get_proc_address(IN module_handle_t lib, IN const char *name);
+{{{
+  DR_API
+  /**
+   * Returns the entry point of the function with the given name in the module
+   * with the given base. Returns NULL on failure.
+   * \note Currently Windows only.
+   */
+  generic_func_t
+  dr_get_proc_address(IN module_handle_t lib, IN const char *name);
 
-/**
- * Data structure passed with a signal event.  Contains the machine
- * context at the signal interruption point and other signal
- * information.
- */
-typedef struct _dr_siginfo_t {
-    int sig;                /**< The signal number. */
-    void *drcontext;        /**< The context of the thread receiving the signal. */
-    dr_mcontext_t mcontext; /**< The machine state at the signal interruption point. */
-    siginfo_t siginfo;      /**< The signal information provided by the kernel. */
-} dr_siginfo_t;
-</pre>
-
+  /**
+   * Data structure passed with a signal event.  Contains the machine
+   * context at the signal interruption point and other signal
+   * information.
+   */
+  typedef struct _dr_siginfo_t {
+      int sig;                /**< The signal number. */
+      void *drcontext;        /**< The context of the thread receiving the signal. */
+      dr_mcontext_t mcontext; /**< The machine state at the signal interruption point. */
+      siginfo_t siginfo;      /**< The signal information provided by the kernel. */
+  } dr_siginfo_t;
+}}}
+</li>
 
 <li><strong>NEVER</strong> check in commented-out code.  This is
 unacceptable.  If you feel strongly that you need to leave code in that is
-disabled, use conditional compilation (e.g., <tt>#if
-DISABLED_UNTIL_BUG_812_IS_FIXED</tt>), and explain why the code is
+disabled, use conditional compilation (e.g., 
+`#if DISABLED_UNTIL_BUG_812_IS_FIXED`), and explain why the code is
 disabled.
-
+</li>
 
 <li>Sloppy comments full of misspelled words, etc. are an indication of
 carelessness.  We do not want carelessly written code, and we do not
 want carelessly written comments.
+</li>
 
-
-<li>Use <tt>FIXME</tt> in comments to indicate missing features, code that
+<li>Use `FIXME` in comments to indicate missing features, code that
 could be optimized, or anything else that may warrant re-examination later.
-Include the issue number using the syntax i#&lt;number&gt;.  For example:
-<pre>
-/* FIXME i#391: we do not yet handle a corner case where ...
- */
-</pre>
+Include the issue number using the syntax `i#<number>`.  For example:
+{{{
+  /* FIXME i#391: we do not yet handle a corner case where ...
+   */
+}}}
+</li>
 
-
-<li>Mark any temporary or unfinished code unsuitable for committing with
-a <tt>NOCHECKIN</tt> comment.  The "make ugly" target, run by the regression suite, will remind you to clean up the code.
-<pre>
-x = 4; /* NOCHECKIN: temporary debugging change */
-</pre>
-
+<li>Mark any temporary or unfinished code unsuitable for committing with a
+`NOCHECKIN` comment.  The _make ugly_ target, run by the regression suite,
+will remind you to clean up the code.
+{{{
+  x = 4; /* NOCHECKIN: temporary debugging change */
+}}}
+</li>
 
 </ol>
 
@@ -293,17 +350,17 @@ x = 4; /* NOCHECKIN: temporary debugging change */
 variables when you don't need to, so that we can still have good warnings
 about uninitialized variables in the future.  Only if the compiler can't
 analyze code properly is it better to err on the side of a deterministic
-bug and set to 0 or {0}.
+bug and set to 0 or `{0}`.
 
- Use do {} while () loops to help the compiler figure out that variables
+Use `do {} while ()` loops to help the compiler figure out that variables
 will get initialized.  The generated code on those constructs is faster and
 better predicted (although optimizations should be able to transform simple
 loops).
-
+</li>
 
 <li> For suggested use of static analysis tools: PreFAST or /analyze for
 new code, refer to case 3966.
-
+</li>
 
 </ol>
 
@@ -313,106 +370,111 @@ new code, refer to case 3966.
 <ol>
 
 <li>Keep the line length to 90 characters or less.
-
+</li>
 
 <li>Use an indentation level of 4 spaces (no tabs, always expand them to
-spaces when saving the file).  <strong>WARNING</strong>: Emacs defaults are
-not always correct here.  Make sure your .emacs contains the following:
+spaces when saving the file).
 
-<pre>
-; always expand tabs to spaces
-(setq-default indent-tabs-mode 'nil)
+<strong>WARNING</strong>: Emacs defaults are not always correct here.  Make
+sure your .emacs contains the following:
 
-; want "gnu" style but indent of 4:
-(setq c-basic-offset 4)
-(add-hook 'c-mode-hook '(lambda ()
-			  (setq c-basic-offset 4)))
-</pre>
+{{{
+  ; always expand tabs to spaces
+  (setq-default indent-tabs-mode 'nil)
 
+  ; want "gnu" style but indent of 4:
+  (setq c-basic-offset 4)
+  (add-hook 'c-mode-hook '(lambda ()
+                            (setq c-basic-offset 4)))
+}}}
+</li>
 
-<li>K&amp;R-style braces: opening braces at the end of the line preceding
+<li>K&R-style braces: opening braces at the end of the line preceding
 the new code block, closing braces on their own line at the same
 indentation as the line preceding the code block.  Functions are an
 exception -- see below.
-
+</li>
 
 <li>Functions should have their type on a separate line from their name.
 Place the function's opening brace on a line by itself at zero
 indentation.
-<br><em>Example</em>:<br>
-<pre>
-int
-foo(int x, int y)
-{
-    return 42;
-}
-</pre>
-
+{{{
+  int
+  foo(int x, int y)
+  {
+      return 42;
+  }
+}}}
+</li>
 
 <li>Put spaces after commas in parameter and argument lists
-<pre>
-<em>GOOD</em>: foo(x, y, z);
-<font color=gray><em>BAD</em>:  foo(x,y,z);</font>
-</pre>
 
+  _GOOD_: `foo(x, y, z);`
 
-<li>Do not put spaces between a function name or a <tt>for</tt>,
-<tt>if</tt>, <tt>while</tt>, <tt>do</tt>, or <tt>switch</tt> and the
-following parenthesis, or before the closing parenthesis.<br>
-<pre>
-<em>GOOD</em>: if (x == 6)
-<font color=gray><em>BAD</em>:  if( x==6 )</font>
-</pre>
+  <font color=gray>_BAD_:  `foo(x,y,z);`</font>
+</li>
 
+<li>Do not put spaces between a function name or a `for`,
+`if`, `while`, `do`, or `switch` and the
+following parenthesis, or before the closing parenthesis.
+
+  _GOOD_: `if (x == 6)`
+
+  <font color=gray>_BAD_:  `if( x==6 )`</font>
+</li>
 
 <li>Always put the body of an if or loop on a separate line from the
 line containing the keyword.
-<pre>
-<em>GOOD</em>: if (x == 6)
-          y = 5;
 
-<font color=gray><em>BAD</em>:  if (x==6) y = 5;</font>
-</pre>
-
+  _GOOD_:
+{{{
+  if (x == 6)
+      y = 5;
+}}}
+  <font color=gray>_BAD_:
+{{{
+  if (x==6) y = 5;
+}}}
+</font>
+</li>
 
 <li>A multi-line (not just multi-statement) body (of an if, loop, etc.)
 should always be surrounded with braces (to avoid errors in later
 statements arising from indentation mistakes).
-
+</li>
 
 <li>Statements should always begin on a new line (do not put multiple
 statements on the same line).
+</li>
 
-
-<li>Indent nested preprocessor statements.  The # character must be in
+<li>Indent nested preprocessor statements.  The `#` character must be in
 the first column, but the rest of the statement can be indented.
-<br><em>Example:</em></br>
-<pre>
-#ifdef OUTERDEF
-#  ifdef INNERDEF
-#    define INSIDE
-#  endif
-#else
-#  define OUTSIDE
-#endif
-</pre>
+{{{
+  #ifdef OUTERDEF
+  #  ifdef INNERDEF
+  #    define INSIDE
+  #  endif
+  #else
+  #  define OUTSIDE
+  #endif
+}}}
+</li>
 
-
-<li>To make the code easier to read, use the <tt>DODEBUG</tt>,
-<tt>DOSTATS</tt>, or <tt>DOLOG</tt> macros, or the <tt>IF_WINDOWS</tt> and
+<li>To make the code easier to read, use the `DODEBUG`,
+`DOSTATS`, or `DOLOG` macros, or the `IF_WINDOWS` and
 related macros, rather than ifdefs, for common defines.
+</li>
 
+<li> Do not use `DO_ONCE(SYSLOG_INTERNAL`.  Instead use two new macros:
+`DODEBUG_ONCE` and `SYSLOG_INTERNAL_*_ONCE`.
+</li>
 
-<li> Do not use DO_ONCE(SYSLOG_INTERNAL.  Instead use two new macros:
-DODEBUG_ONCE and SYSLOG_INTERNAL_*_ONCE.
-
-
-<li>Use <em>make ugly</em> to examine the code for known poor coding
+<li>Use _make ugly_ to examine the code for known poor coding
 patterns.
-
+</li>
 
 <li>In .asm files, place opcodes on column 8 and start operands on column 17.
-
+</li>
 
 </ol>
 
@@ -422,10 +484,11 @@ patterns.
 <ol>
 
 <li>Write OS-independent code as much as possible and keep it in the
-base <tt>core/</tt> directory.  If code must diverge for Windows versus
+base `core/` directory.  If code must diverge for Windows versus
 Linux, provide an OS-independent interface documented
-in <tt>core/os_shared.h</tt> and implemented separately
-in <tt>core/linux/</tt> and <tt>core/windows/</tt>.
-
+in `core/os_shared.h` and implemented separately
+in `core/linux/` and `core/windows/`.
+</li>
 
 </ol>
+
