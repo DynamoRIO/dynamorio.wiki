@@ -1,0 +1,405 @@
+#summary Debugging tips
+
+= Debugging Tips =
+
+In general, it is much easier to debug with the debug build of DynamoRIO.
+A release build crash may show up as an earlier assert in debug build.
+
+See also the debugging tips in the API documentation (the source is in
+api/docs/intro.dox).  Key points are summarized here:
+
+ * Use debug builds with notifications turned on to diagnose errors
+ * Asserts can be suppressed with the `-ignore_assert_list` option
+ * Use `-no_hide` on Windows
+ * Use read watchpoints instead of breakpoints in application code
+
+
+---------------------------------------------------------------------------
+
+= Debugging On Linux =
+
+On Linux we use gdb for debugging.
+
+== Attaching ==
+
+Use the DynamoRIO runtime option `-pause_on_error` to cause a target
+application to wait and let you attach gdb.
+
+DynamoRIO also has two options for obtaining a call stack on an error:
+
+ * backtrace_symbols_fd() in glibc, which is only useful when our symbols are visible (the default for an INTERNAL=1 DEBUG=1 build; can be overridden through the KEEP_SYMBOLS_FOR_LIBC_BACKTRACE core/Makefile variable)
+ * fork, core dump, and launch gdb on the core, which only works if the core limit in your shell is set to allow core dumps
+
+If you have the appropriate `-coredump_mask` set for the error type in
+question you will get both types of call stacks.
+
+== Launching Within GDB ==
+
+Manually set `LD_PRELOAD` within gdb.  Here's an example:
+
+{{{
+% gdb <target-app>
+(gdb) set env LD_LIBRARY_PATH /work/opensource/dr/exports/lib64/debug
+(gdb) set env LD_PRELOAD libdrpreload.so libdynamorio.so
+(gdb) set follow-fork-mode child
+(gdb) break report_dynamorio_problem
+(gdb) run
+}}}
+
+The `set env` command doesn't interpret other environment variables so you
+may want to do this instead:
+
+{{{
+% echo -e "set env LD_LIBRARY_PATH $DYNAMORIO_HOME/exports/x86_linux_dbg:\
+$LD_LIBRARY_PATH\nset env LD_PRELOAD libdrpreload.so libdynamorio.so" > _gdb_cmds
+% gdb --command=_gdb_cmds <target-app>
+}}}
+
+If you have control of the target application you can build it with the
+start/stop interface so that it invokes DynamoRIO and then run it under gdb
+just like a native application.
+
+When launching under gdb you may see bash launched and then an execve to
+run the target application.
+
+== Switching Stacks ==
+
+The `frame` command has never worked for me: it always prints 
+`#0  0x00000000 in ?? ()`.  Instead I set `$ebp`, and
+sometimes have to also set `$esp` and `$eip` (which can only be set from
+frame 0).  Or you can manually walk frame pointers:
+
+{{{
+(gdb) info symbol *(sc->ebp+4)
+get_memory_info + 647 in section .text
+(gdb) info symbol *(*(sc->ebp)+4)
+check_thread_vm_area + 7012 in section .text
+(gdb) info symbol *(*(*(sc->ebp))+4)
+check_new_page_start + 79 in section .text
+(gdb) info symbol *(*(*(*(sc->ebp)))+4)
+build_bb_ilist + 514 in section .text
+}}}
+
+To get line numbers use `info line` instead:
+
+{{{
+info line *(*(sc->ebp+4))
+}}}
+
+== GDB Deficiencies ==
+
+I haven't been able to get gdb to display memory addresses involving
+segments: I see no information in the documentation on how to do this,
+except for win32 gdb.
+
+
+---------------------------------------------------------------------------
+
+= Debugging On Windows =
+
+== Debugging Tools ==
+
+The Visual Studio debugger is completely inadequate for debugging
+applications running under DynamoRIO.  It frequently fails due to our
+manipulation of its injected thread, it has no command-line interface,
+etc.  We use WinDbg (and its counterparts ntsd and cdb) exclusively.
+WinDbg is a low-level debugger that provides symbolic debugging too.
+
+Install the Debugging Tools for Windows to get the full WinDbg.  We
+recommend using WinDbg version 6.3.0017 (_not_ the newer versions 6.4
+through 6.8, as they have problems displaying callstacks involving
+DynamoRIO code).  Most of the information about how to use this debugger is
+available from its help file.
+
+You also need access to the symbol files both for DynamoRIO and for the
+operating system libraries.  You can use the `.symfix` command to
+automatically download symbols from the Microsoft symbol server.  You
+should specify a local cache directory so that WinDbg doesn't query the
+server every time.  The symbol path and cache directory are stored in a
+global environment variable `_NT_SYMBOL_PATH`.  Here is an example path:
+
+{{{
+c:\build12012\release;srv*c:\symbols*http://msdl.microsoft.com/download/symbols
+}}}
+
+Note that you may want to remove any network paths once you have the
+symbols of interest locally to speed up debugging.
+
+== Attaching ==
+
+To attach to a process on Windows, use the `-msgbox_mask` option and attach
+the debugger while the dialog box has paused the application.  Use
+`-msgbox_mask 15` to attach a program startup, or `-msgbox_mask 12` to
+attach at a later error.
+
+In order to attach press `F6`; this will show a list of all processes
+available and you can choose your application.  You can also view the
+attach list through the File->Attach menu item.  After you have attached
+click 'ok' on the pop up window.
+
+== Launching Within WinDbg ==
+
+To get control of DynamoRIO right when it is invoked, i.e., even before it executes its
+first instruction, invoke WinDbg from the cygwin
+command line as follows.  Make sure WinDbg is in your path.
+
+{{{
+% cd $DYNAMORIO_HOME/exports/lib32
+% windbg ./drinject.exe c:\\path\\to\\exports\\lib32\\dynamorio.dll c:\\path\\to\\targetapp.exe
+}}}
+
+Once the debugger command line comes up, type the following commands; they
+will get you to the first instruction in DynamoRIO and then pause:
+
+{{{
+> .childdbg 1
+> g
+> l+t
+> l+s
+> bp dynamo_auto_start
+> g
+}}}
+
+== The -hide Option ==
+
+With the `-hide` option on (it is on by default) dynamorio.dll does not
+show up in the module list.  This means that it won't show up in WinDbg or
+in other third party tools.  To get WinDbg to use its symbols you first
+need to find what address dynamorio.dll was loaded at (this is typically
+0x15000000 for debug builds and 0x71000000 for release builds; you can use
+!vprot/!vadump to look for MEM_IMAGE memory at those addresses).  Once you
+know the address, use !dh to look at our header and note the image size and
+timestamp fields, which you can use to verify exactly which version of
+DynamoRIO this is.  Now use .reload to load symbols for dynamorio.dll (if
+this is a custom build you may need to point your symbol file path to the
+directory with the right pdb file.  Here's an example:
+
+{{{
+> .sympath c:\derek\dr\tot\exports\lib32;e:\derek\symbols
+> .reload dynamorio.dll=15000000
+}}}
+
+You may need to specify the size and timestamp to the .reload command, but
+I've never needed to do that.
+
+== Debugging .ldmp files ==
+
+.ldmp files are generated automatically by the core in certain failure situations.
+The failure situations on which a .ldmp file is created are specified by the 
+`-dumpcore_mask` option (see the enum in core/os_shared.h), which 
+defaults to 0x1ff in debug builds and to 0x0 in release builds.  An additional 
+parameter `-dumpcore_violation_threshold` controls the maximum number of violation 
+.ldmp files to generate.
+
+Once you have a .ldmp file you can use it to recreate the process for
+debugging purposes.  To do so use the ldmp.exe utility in the tools
+module. The syntax is:
+
+{{{
+% ./ldmp.exe <ldmp_file> <dummy_executable>
+}}}
+
+where `ldmp_file` is the ldmp you wish to view and `dummy_executable` is a fully 
+qualified absolute windows style path to `dummy.exe` (also located in the tools
+module).
+
+A cygwin example:
+{{{
+% ./ldmp.exe ../foo.ldmp c:\\foo\\bar\\tools\\dummy.exe
+}}}
+
+A cmd shell example:
+{{{
+% ldmp ../foo.ldmp c:\foo\bar\tools\dummy.exe
+}}}
+
+Ldmp will print out a process id and a bunch of mapping information.  Use
+WinDbg to attach to the process id specified, making sure to attach
+*NON-INVASIVELY* (you will crash WinDbg with an invasive attach).  You
+should now be ready to debug.
+
+Note that process ids and thread ids will differ from the original process
+as well as peb and teb addresses (though not contents, so you can still use
+!teb and !peb).  Ldmp.exe provides mapping information from original thread
+ids and teb addrs to new thread ids and teb addrs as well as mappings for
+any other memory regions that were moved.  Note that ldmp.exe can only
+recreate threads that were in our all_threads list at the time the ldmp was
+created, though ldmp.exe will try to detect teb regions associated with the
+missing threads.  Handle information will not be available.  MEM_TYPE
+information is also lost, but it is available in the human readable parts
+of the ldmp file.  It is expected that ldmp.exe will be unable to copy over
+the shared_user_data/vsyscall page (so note that if debugging across os
+versions).
+
+Once you are finished you will need to use task manager or DRkill.exe to
+kill the recreated process (will show up as dummy.exe unlike in WinDbg).
+Ldmp files are also somewhat human readable.
+
+== Kernel debugging ==
+
+Some debugging scenarios include services that start very early in the
+system initialization before we are able to start any programs -
+including debuggers.  Also, sometimes even at a later stage a machine
+becomes completely unresponsive.  Our only resort to getting control
+over such a machine is with a kernel debugger.  Later we'll add notes here on
+how to use a kernel debugger.
+
+== System Dumps ==
+
+If a Windows machine is hung without a chance of attaching a user mode
+debugger we can still get a full system dump with a keyboard command.
+
+This dump file requires a pagefile on your boot drive that is at least as
+large as your main system memory.  Also verify that you have free space on
+your drive for the dump file itself.  This means you need at least 2xRAM to
+be able to do this.
+
+How to set it up:
+
+ * Go to Control Panel | System | Advanced | Startup and Recovery Settings
+ * Choose a Complete Memory Dump and note the location: it should be %SystemRoot%\MEMORY.DMP
+ * Keep the overwrite setting checked, but remember after getting a dump to rename it with a meaningful name if you want to keep it
+ * Go to Performance Settings | Advanced | Virtual Memory and make sure you have a large enough pagefile
+
+To set up the key combination, set this registry key:
+
+{{{
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\i8042prt\Parameters]
+"CrashOnCtrlScroll"=dword:00000001
+}}}
+
+The magic key combination is `[Right Ctrl]+[Scroll Lock] [Scroll Lock]`
+
+See http://support.microsoft.com/kb/244139/ for details on changing which
+keys are used, in case you're using a KVM that messes it up.
+
+== Remote Debugging ==
+
+There is also an easy way to debug remotely with WinDbg when you can
+actually start it on the target machine.  This saves you the trouble of
+VNCing or to the target and we should give it a try.  Of course, in this
+mode it is not secure at all - read up on docs for better ways of doing
+this if you like it.
+
+{{{
+% windbg -server tcp:port=1099 -p PID
+% windbg -remote tcp:server=SERVER-NAME,port=1099
+
+% "C:\Progra~1\Debugg~1\ntsd.exe" -server tcp:port=1227 -g -x "C:\WINNT\System32\notepad.exe"
+}}}
+
+You can also set this in 
+{{{
+HKLM\Software\Microsoft\Windows NT\Current version\Image File Options
+}}}
+However, be careful not to try this on services like `winlogon.exe` on
+which it doesn't work.  You will need a recovery CD if you mess it up.
+
+Note that if you have already started a debug session you can easily
+convert it into a remote server with 
+{{{
+> .server tcp:port=1099
+}}}
+and such debugging is much faster than over RDP or VNC, and helpful
+for sharing a debug session with someone else.  
+
+== WinDbg Tips ==
+
+These apply only to debug builds:
+
+ * Dump stats: `dt stats`
+
+ * See info on all locks - most importantly contention stats: `dt innermost_lock -l next_process_lock`
+
+These work in both release and debug:
+
+ * Always save to a logfile via the .logopen command.  After debugging, copy the logfile to the bug directory to keep a record of your analysis.  This is particularly important for a bug you gave up on or didn't have time to complete analysis of.
+
+ * Dump all callstacks:
+   * In user mode debugger: `~*kp`
+   * In kernel mode debugger on XP+: `!process 0 1f [lsass.exe]`
+
+ * Check which build you're using in the target: `lm vm dynamorio`
+
+ * Dump heap units: 
+
+   You need to obtain the heap.units address and then dump the first two
+   fields in the !list command:
+
+     {{{
+     > dt dynamorio!heap units .
+     +0x000 units            : 0x1a151000 
+        +0x000 start_pc         : 0x1a15101c  "1X@"
+        +0x004 end_pc           : 0x1a160fff  ""
+     }}}
+
+   Alternatively:
+
+     {{{
+     > ?? heap.units
+     struct theHeapUnit * 0x1a151000
+
+     > !list -t theHeapUnit.next_global -x "dd" -a "L2" 0x1a151000
+     dd 1a151000 L2
+     1a151000  1a15101c 1a160fff
+
+     dd 1a131000 L2
+     1a131000  1a13101c 1a140fff
+     }}}
+
+ * See current memory state with initial allocation information: `!vadump -v`
+
+ * Use the scripts in the `tools/windbg-scripts` module to simplify analyses of DynamoRIO data structures.
+
+   Invoke by setting up parameters in the pseudo-registers and then using
+   the `$><` command:
+
+   {{{
+   > r $t0=18345270
+   > $><c:\path\to\tools\windbg-scripts\fragment_flags
+   }}}
+
+== Addr2Line ==
+
+The address_query.pl script in the tools module can be used for a
+command-line address-to-line utility. It requires that you have already
+built DRload.exe in the tools module. It will use cdb if you've installed
+the Debugging Tools for Windows in the standard location; otherwise it uses
+the ntsd present on every machine and goes through a temporary log file.
+
+It can take as input stdin, a file, or command-line arguments listing the
+addresses to be queried. Here's the usage:
+
+{{{
+Usage: /i/dr/tools/address_query.pl [-raw] [-f <addrfile>] [-d <debuggerpath>] <DRdllpath> [<addr1> ... <addrN>]
+}}}
+
+Here's an example using a command-line argument:
+{{{
+% address_query.pl /i/dr/builds/11105/exports/x86_win32_rel/dynamorio.dll 0x7000ddb9
+
+0x7000ddb9:
+vmareas.c(2420)+0x1
+(7000dc40)   dynamorio!check_thread_vm_area+0x179   |  (7000e1b0)   dynamorio!prepend_fraglist
+}}}
+
+As another example, if you have a callstack in the file "cstack" with two columns (frame pointers followed by addresses), you could do something like this:
+
+{{{
+% awk '{print $2}' < cstack | address_query.pl /c/derek/dr/builds/11087/exports/x86_win32_rel/dynamorio.dll 
+
+77f830e7:
+(77f82f56)   ntdll!RtlMultiByteToUnicodeN+0x190   |  (77f8e415)   ntdll!RtlpExecuteHandlerForException
+
+77f8d96b:
+(77f8d86d)   ntdll!LdrpResolveDllName+0x11c   |  (77f912cf)   ntdll!RtlpInitDeferedCriticalSection
+
+77f8da9e:
+(77f8da40)   ntdll!LdrpCreateDllSection+0x60   |  (77f912cf)   ntdll!RtlpInitDeferedCriticalSection
+
+77f88a29:
+(77f8b3cf)   ntdll!RtlAllocateHeapSlowly+0x84f   |  (77f85a4e)   ntdll!RtlFreeHandle
+}}}
+
+See the comments at the top of the script for more information. 
+

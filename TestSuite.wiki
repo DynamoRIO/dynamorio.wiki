@@ -153,7 +153,7 @@ builds core from that copy, but currently builds tools/ and libutil/ from
 the main copies.  It creates various logs inside the timestamp directory
 that can be examined to see the details of each failure.
 
-The top-level Makefile as a `make runregression` target to aid in running the suite for
+The top-level Makefile has a `make runregression` target to aid in running the suite for
 a particular code tree.  It supports running the suite on a remote machine using ssh.
 To use it, first set up the remote machine to be able to build DynamoRIO's modules (see
 HowToBuild).  Next, install sshd on the machine (for Windows instructions, see
