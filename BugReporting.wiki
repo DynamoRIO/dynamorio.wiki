@@ -9,7 +9,7 @@ conventions and rules on entering new Issues.
 
 == Issue Title ==
 
-Please use one of these five keywords as the first word in the title of an
+Please use one of these keywords as the first word in the title of an
 Issue involving a bug:
 
  * CRASH
@@ -72,10 +72,10 @@ The most basic information is the most critical:
 
 == Acquiring A Crash Dump On Windows ==
 
-If your runtime options are not set up for an .ldmp, try to attach WinDbg
+If your runtime options are not set up for an .ldmp, try to attach !WinDbg
 and acquire a crash dump.
 
-Run WinDbg and press `F6` to attach to the process (or start as "windbg -p pid").
+Run !WinDbg and press `F6` to attach to the process (or start as "windbg -p pid").
 Then create a dump file:
 
 {{{
