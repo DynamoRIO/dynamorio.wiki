@@ -201,7 +201,7 @@ using library routines).
 </li>
 
 <li>Do not make any alertable system calls on Windows.
-This includes any Wait* API routine.  Use the system calls instead, which
+This includes any `Wait*` API routine.  Use the system calls instead, which
 let you specify whether it should be alertable or not.
 </li>
 

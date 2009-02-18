@@ -113,7 +113,7 @@ For significant changes we can use branches for development, and can commit
 in incremental pieces, but most development is expected to occur on trunk/.
 
 
-== Rejection of Post-Commit Reviews ==
+== Why Not Post-Commit Reviews? ==
 
 Google Code directly supports a post-commit review policy (see
 http://code.google.com/p/support/wiki/CodeReviews):

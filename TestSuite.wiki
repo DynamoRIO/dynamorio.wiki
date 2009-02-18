@@ -1,5 +1,337 @@
 #summary Instructions on setting up and running the regression test suite
 
-= Regression Test Suite Setup =
+= Regression Test Suite =
 
-This page not done yet
+The black box test suite for DynamoRIO resides in the suite/ directory.
+The tests are applications that we execute under control of DynamoRIO to
+ensure we're covering corner cases.
+
+== Test Organization ==
+
+The tests in suite/tests/ are divided into different directories according
+to type of test:
+
+ * client-interface/ = tests of the API
+ * api/ = tests using the IR to test decoding and encoding, and a test of the start/stop interface
+ * common/ = cross-platform basic test applications
+ * linux/ = Linux-specific tests
+ * pthreads/ = more Linux tests, using pthread
+ * win32/ = Windows-specific tests
+ * runall/ = Windows-specific tests using AppInit or follow-children injection
+
+There are also tests that are less directly focused on the API of this
+open-source project, but that are still useful as they contain some crazy
+behavior that is good to test:
+
+ * security-common/ = tests of security policies
+ * security-linux/ = Linux-specific tests of security policies
+ * security-win32/ = Windows-specific tests of security policies
+
+== Test Harness ==
+
+The suite/tests/Makefile is the driver for running individual tests or sets
+of tests.  The suite/runregression script builds all the modules in various
+configurations and runs an entire suite of tests for each build, for
+several different runtime option settings.
+
+== Running Individual Tests ==
+
+From the suite/tests directory, an individual test can be executed using
+targets in the Makefile.  You'll need to have already built the core.
+Specify the name of the test with a suffix that indicates how to invoke it.
+The primary suffixes are:
+
+ * .runnative = run without DynamoRIO
+ * .runinjector = run under DynamoRIO using drdeploy or drinject.exe
+ * .runinterface = build a client against the API and then run a separate application as .runinjector
+ * .runapi = build a standalone application against the API and run it
+ * .runrunall = run under DynamoRIO using AppInit injection (Windows-only)
+
+Typically only one of the non-native suffixies is appropriate for any one
+test.  The client-interface/ tests use .runinterface, the api/ tests use
+.runapi, and the runall/ tests use .runrunall, while all others use
+.runinjector.  For example, to run the segfault test:
+
+{{{
+  cd suite/tests
+  make common/segfault.runinjector
+}}}
+
+The test will then be built and executed, and its output will be diffed
+against expected output.  The result will either be `PASS` or `FAIL`; if it
+fails, the difference in output is displayed.  For example:
+
+{{{
+  % make linux/longjmp.runinjector
+
+  ----- linux/longjmp ----------------------
+  PASS
+}}}
+
+{{{
+  % export DYNAMORIO_OPTIONS="-stderr_mask 15"
+
+  % make common/segfault.runinjector
+
+  ----- common/segfault ----------------------
+  0a1,2
+  > <Starting application segfault (4421)>
+  > <Initial options = -dumpcore_mask 0 >
+  2a5
+  > <Stopping application segfault (4421)>
+  FAIL
+}}}
+
+Note how the DYNAMORIO_OPTIONS environment variable propagates to the test
+run, and in this case ruins the output.  Specific options can also be
+passed to make with the OPS make variable.
+
+The release build of DynamoRIO is used by default.  Specify DEBUG=1 to use
+debug build instead.  For the runall tests, if you haven't built
+drpreinject.dll, the script will go and build it for you.
+
+To switch between 64-bit and 32-bit tests, make sure to run `make clean` as
+the infrastructure does not automatically do this for you and you will end
+up with errors.  Use the typical `ARCH=x64` to ask for 64-bit.
+
+Currently all object files are stored in the suite/tests/`*`/ directories.
+Issue 12 covers moving it all out to keep the source tree clean.
+
+== Test Output ==
+
+As mentioned above, each test produces output to stderr and/or stdout that
+is diffed against an expected output.  There are two ways we calculate the
+expected output.  The first is from a literal file with an .expect
+extension: e.g., suite/tests/common/segfault.expect.  The second is from a
+.template file that is evaluated with respect to the current build and
+runtime option parameters to produce an .expect file for literal diffing:
+e.g., suite/tests/common/decode.template.  The suite/tests/gen_expect.pl
+script does the conversion.  The .template files use their own syntax.
+It's simplest to simply copy an existing file when creating a new one.
+
+== Running Sets of Tests ==
+
+The suite/tests/Makefile has several targets that run all tests in a
+particular set of directories.  Here are some examples:
+
+ * runinterface
+ * runapi
+ * runcommon
+ * runos
+ * runsecurity
+ * runrunall
+ * runrunall-nogui
+ * runnative
+ * run = runinterface + runapi + runnointerface
+ * runnointerface = runbase + runsecurity + runrunall
+ * runbase = runcommon + runos
+
+== Running The Regression Suite ==
+
+The suite/runregression perl script executes a series of builds and test
+runs.  We have two different suites: the short regressions, which are
+required to be run prior to committing code changes (see CommitCriteria),
+and the long regressions, which are meant to be run nightly on different
+platforms.  The runregression script lists the builds and runs to be
+executed, each annotated to indicate whether short or long.
+
+By default, the runregression script runs the short suite, which takes from
+25 to 50 minutes to complete, depending on the speed of the machine.  To
+run the long suite, pass the `-long` option to runregression.  The script
+prints a summary at the end of what passed and failed.
+
+You can change the target passed to the suite/tests/Makefile for each run
+with the `-test` parameter:
+
+{{{
+  ./runregression -test win32/mynewtest.runinjector
+}}}
+
+The runregression script creates a subdirectory in
+`suite/regression-<timestamp>` and copies the core/ directory there.  It
+builds core from that copy, but currently builds tools/ and libutil/ from
+the main copies.  It creates various logs inside the timestamp directory
+that can be examined to see the details of each failure.
+
+The top-level Makefile as a `make runregression` target to aid in running the suite for
+a particular code tree.  It supports running the suite on a remote machine using ssh.
+To use it, first set up the remote machine to be able to build DynamoRIO's modules (see
+HowToBuild).  Next, install sshd on the machine (for Windows instructions, see
+http://www.burningcutlery.com/derek/winsetup/#net).  Now you can say:
+
+{{{
+  make USER=derek.bruening RUNREG_USER=derek CUR_TREE=i14-gcc-underflow RUNREG_HOST=remote-machine runregression
+}}}
+
+The results are tee-ed to your review directory as, in this case,
+`reviews/derek.bruening/2009/i14-gcc-underflow.regr-remote-machine`
+
+== Known Test Failures ==
+
+Unfortunately our test suite is not as clean as it could be.  We have a
+number of known test failures.  The causes include:
+
+ * Non-deterministic test output
+ * Tests that don't build (e.g., for ARCH=x64: see issue 16)
+ * Incorrect or incomplete test output templates
+ * Bugs in the core that we have not had the time to fix
+
+Here are the expected results for the short suite on 64-bit Linux:
+
+{{{
+============================================================
+Summary of results:
+
+make ugly: succeeded
+TOOLS: succeeded
+Build 1: "VMAP=1 DEBUG=1 INTERNAL=1"
+       <no errors>
+       <no warnings>
+  Run 1: spec runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
+   *** TESTS: 70 passed, 8 failed: client-interface/events common/decode
+       common/decode-stress linux/execve linux/execve-null
+       security-common/jmp_from_trace security-common/retnonexisting
+       security-common/TestMemProtChg ***
+Build 2: "VMAP=1 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
+       <no errors>
+       <no warnings>
+Build 3: "VMAP=1 DEBUG=1 INTERNAL=0"
+       <no errors>
+       <no warnings>
+  DOCS: success
+  SAMPLES: success
+Build 4: "ARCH=x64 DEBUG=1 INTERNAL=1"
+       <no errors>
+       <no warnings>
+  Run 2: ARCH=x64 spec runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
+   *** TESTS: 60 passed, 17 failed: common/decode-bad common/protect-dstack linux/mmap
+       linux/thread linux/thread-reset pthreads/ptsig security-common/codemod
+       security-common/jmp_from_trace security-common/retexisting
+       security-common/ret_noncall_trace security-common/retnonexisting
+       security-common/selfmod2 security-common/selfmod-big security-common/selfmod
+       security-common/TestAllocWE security-common/TestMemProtChg
+       security-linux/stacktest ***
+Build 5: "ARCH=x64 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
+       <no errors>
+       <no warnings>
+Build 6: "VMSAFE=1 DEBUG=1 INTERNAL=1"
+       <no errors>
+       <no warnings>
+Build 7: "VPS=1 DEBUG=1 INTERNAL=1"
+       <no errors>
+       <no warnings>
+
+============================================================
+}}}
+
+And on 64-bit Windows XP:
+{{{
+============================================================
+Summary of results:
+
+make ugly: succeeded
+LIBUTIL: succeeded
+TOOLS: succeeded
+Build 1: "VMAP=1 DEBUG=1 INTERNAL=1"
+       <no errors>
+       <no warnings>
+  Run 1: spec runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
+   *** TESTS: 85 passed, 11 failed: client-interface/events client-interface/syscall
+       win32/aslr-dll win32/getthreadcontext win32/hookerfirst win32/reload-race
+       win32/tls dresources.res runall/calc-persist runall/detach_test runall/preunload
+       ***
+Build 2: "VMAP=1 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
+       <no errors>
+       <no warnings>
+Build 3: "VMAP=1 DEBUG=1 INTERNAL=0"
+       <no errors>
+       <no warnings>
+  DOCS: success
+  SAMPLES: success
+  SAMPLE RUN bbcount: success
+  SAMPLE RUN bbsize: success
+  SAMPLE RUN cbr: success
+  SAMPLE RUN countcalls: success
+  SAMPLE RUN div: success
+  SAMPLE RUN empty: success
+  SAMPLE RUN inc2add: success
+  SAMPLE RUN inline: success
+  SAMPLE RUN instrcalls: success
+  SAMPLE RUN prefetch: success
+  SAMPLE RUN signal: success
+  SAMPLE RUN stats: success
+  SAMPLE RUN strace: success
+Build 4: "ARCH=x64 DEBUG=1 INTERNAL=1"
+       <no errors>
+       <no warnings>
+  Run 2: ARCH=x64 spec runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
+   *** TESTS: 48 passed, 48 failed: client-interface/cbr client-interface/cbr2
+       client-interface/cbr3 client-interface/cbr4 client-interface/custom_traces
+       client-interface/decode-bb client-interface/events client-interface/nudge_test
+       client-interface/pc-check client-interface/syscall win32/aslr-dll win32/callback
+       win32/except.exe win32/fpe win32/getthreadcontext.exe win32/hooker-secur32.exe
+       win32/hookerfirst.dll.dll win32/nativeexec.exe win32/oomtest
+       win32/protect-datasec win32/reload-race win32/reload win32/rsbtest.exe
+       win32/setcxtsyscall.exe win32/setthreadcontext.exe win32/threadchurn
+       win32/tls.exe security-common/TestAllocWE security-common/TestMemProtChg
+       security-common/decode-bad-stack_asm.obj security-common/jmp_from_trace
+       security-common/ret_noncall_trace security-common/retexisting
+       security-common/retnonexisting security-common/selfmod-big.exe
+       security-common/selfmod2_asm.obj security-common/vbjmp-rac-test.exe
+       dresources.res security-win32/aslr-ind.dll.dll runall/calc-detach
+       runall/calc-freeze runall/calc-hotp runall/calc-persist runall/calc-reset
+       runall/calc runall/initapc.exe runall/initapc.runrunall runall/notepad ***
+Build 5: "ARCH=x64 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
+       <no errors>
+       <no warnings>
+Build 6: "VMSAFE=1 DEBUG=1 INTERNAL=1"
+       <no errors>
+       <no warnings>
+Build 7: "VPS=1 DEBUG=1 INTERNAL=1"
+       <no errors>
+       <no warnings>
+
+============================================================
+}}}
+
+Test failures that are filed as Issues:
+
+ * Issue 16: tests not building or updated properly for ARCH=x64.  Such tests include all tests that use notepad or calc on Windows:
+    * client-interface/cbr2         
+    * client-interface/cbr          
+    * client-interface/custom_traces
+    * client-interface/decode-bb    
+    * client-interface/nudge_test   
+    * client-interface/pc-check     
+    * all runall/ tests
+
+   Other tests that need to be updated include:
+    * common/protect-dstack
+    * pthreads/ptsig
+    * security-common/retexisting
+    * security-common/selfmod-big
+    * security-linux/stacktest
+
+ * PR 305335: linux CRASH suite/tests/common/decode 32-bit test_modrm16
+ * Issue 20: handle execve of different-architecture child: 32 to 64, 64 to 32
+ * Issue 22: ASSERT in detach_test
+
+= Adding New Tests =
+
+In order to add any tests to the regression suite, first choose the sub
+directory in which you are going to add your tests (see
+[TestSuite#Test_Organization Test Organization]).  Pick a test from that
+directory based on which you are going to model yours and study it well,
+especially the .template file associated with that test case, because that
+determines what the expected output will be for this particular test in
+different runs of the regression suite where the options will be different.
+
+Make sure that your test case has the statement `INIT();` in it; this is
+necessary to catch unhandled exceptions on Windows. Lack of adding this
+line can cause the regression suite to break. Also, use print() rather than
+printf() because the former flushes the output (a problem on cygwin).
+Include `tools.h` in your test.
+
+Once the basic test has been set up and tested, following the process for
+checking in code at CommitCriteria to add your test.
+

@@ -110,6 +110,14 @@ underscores dividing words.
 }}}
 </li>
 
+<li>Preprocessor defines that include a leading or trailing comma should
+have a corresponding leading or trailing underscore:
+{{{
+  #define _IF_WINDOWS(x) , x
+  #define IF_WINDOWS_(x) x, 
+}}}
+</li>
+
 <li>Functions that operate on a data structure should contain that
 structure as a prefix.  For example, all of the routines that operate on
 the `instr_t` struct begin with `instr_`.
