@@ -165,6 +165,12 @@ http://www.burningcutlery.com/derek/winsetup/#net).  Now you can say:
   make USER=derek.bruening RUNREG_USER=derek CUR_TREE=i14-gcc-underflow RUNREG_HOST=remote-machine runregression
 }}}
 
+To run on the local machine:
+
+{{{
+  make USER=derek.bruening CUR_TREE=i14-gcc-underflow RUNREG_HOST=localhost runregression
+}}}
+
 The results are tee-ed to your review directory as, in this case,
 `reviews/derek.bruening/2009/i14-gcc-underflow.regr-remote-machine`
 
