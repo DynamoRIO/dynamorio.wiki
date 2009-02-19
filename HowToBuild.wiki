@@ -116,6 +116,7 @@ In order to build you'll need the following packages:
   * !ImageMagick
   * transfig
   * ghostscript
+  * epstopdf
 
 You can build the core library with only gcc and binutils; the others are for building the documentation.
 
