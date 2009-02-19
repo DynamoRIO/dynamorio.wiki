@@ -176,7 +176,8 @@ number of known test failures.  The causes include:
  * Incorrect or incomplete test output templates
  * Bugs in the core that we have not had the time to fix
 
-Here are the expected results for the short suite on 64-bit Linux:
+Here are the expected results for the short suite on 64-bit Linux that
+supports running 32-bit applications:
 
 {{{
 ============================================================
@@ -187,31 +188,30 @@ TOOLS: succeeded
 Build 1: "VMAP=1 DEBUG=1 INTERNAL=1"
        <no errors>
        <no warnings>
-  Run 1: spec runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
-   *** TESTS: 71 passed, 7 failed: client-interface/events common/decode
-       common/decode-stress linux/execve linux/execve-null
+Build 2: "ARCH=x64 VMAP=1 DEBUG=1 INTERNAL=1"
+       <no errors>
+       <no warnings>
+  Run 1: spec diagnost runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
+   *** TESTS: 74 passed, 4 failed: common/decode common/decode-stress
        security-common/jmp_from_trace security-common/TestMemProtChg ***
-Build 2: "VMAP=1 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
-       <no errors>
-       <no warnings>
-Build 3: "VMAP=1 DEBUG=1 INTERNAL=0"
-       <no errors>
-       <no warnings>
-  DOCS: success
-  SAMPLES: success
-Build 4: "ARCH=x64 DEBUG=1 INTERNAL=1"
-       <no errors>
-       <no warnings>
   Run 2: ARCH=x64 spec runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
-   *** TESTS: 66 passed, 11 failed: common/decode-bad common/protect-dstack
+   *** TESTS: 67 passed, 11 failed: common/decode-bad common/protect-dstack
        security-common/codemod security-common/jmp_from_trace
        security-common/ret_noncall_trace security-common/selfmod2
        security-common/selfmod-big security-common/selfmod
        security-common/TestAllocWE security-common/TestMemProtChg
        security-linux/stacktest ***
-Build 5: "ARCH=x64 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
+Build 3: "VMAP=1 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
        <no errors>
        <no warnings>
+Build 4: "ARCH=x64 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
+       <no errors>
+       <no warnings>
+Build 5: "VMAP=1 DEBUG=1 INTERNAL=0"
+       <no errors>
+       <no warnings>
+  DOCS: success
+  SAMPLES: success
 Build 6: "VMSAFE=1 DEBUG=1 INTERNAL=1"
        <no errors>
        <no warnings>
@@ -233,35 +233,14 @@ TOOLS: succeeded
 Build 1: "VMAP=1 DEBUG=1 INTERNAL=1"
        <no errors>
        <no warnings>
+Build 2: "ARCH=x64 DEBUG=1 INTERNAL=1"
+       <no errors>
+       <no warnings>
   Run 1: spec runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
    *** TESTS: 85 passed, 11 failed: client-interface/events client-interface/syscall
        win32/aslr-dll win32/getthreadcontext win32/hookerfirst win32/reload-race
        win32/tls dresources.res runall/calc-persist runall/detach_test runall/preunload
        ***
-Build 2: "VMAP=1 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
-       <no errors>
-       <no warnings>
-Build 3: "VMAP=1 DEBUG=1 INTERNAL=0"
-       <no errors>
-       <no warnings>
-  DOCS: success
-  SAMPLES: success
-  SAMPLE RUN bbcount: success
-  SAMPLE RUN bbsize: success
-  SAMPLE RUN cbr: success
-  SAMPLE RUN countcalls: success
-  SAMPLE RUN div: success
-  SAMPLE RUN empty: success
-  SAMPLE RUN inc2add: success
-  SAMPLE RUN inline: success
-  SAMPLE RUN instrcalls: success
-  SAMPLE RUN prefetch: success
-  SAMPLE RUN signal: success
-  SAMPLE RUN stats: success
-  SAMPLE RUN strace: success
-Build 4: "ARCH=x64 DEBUG=1 INTERNAL=1"
-       <no errors>
-       <no warnings>
   Run 2: ARCH=x64 spec runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
    *** TESTS: 49 passed, 47 failed: client-interface/cbr client-interface/cbr2
        client-interface/cbr3 client-interface/cbr4 client-interface/custom_traces
@@ -279,9 +258,30 @@ Build 4: "ARCH=x64 DEBUG=1 INTERNAL=1"
        dresources.res security-win32/aslr-ind.dll.dll runall/calc-detach
        runall/calc-freeze runall/calc-hotp runall/calc-persist runall/calc-reset
        runall/calc runall/initapc.exe runall/initapc.runrunall runall/notepad ***
-Build 5: "ARCH=x64 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
+Build 3: "VMAP=1 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
        <no errors>
        <no warnings>
+Build 4: "ARCH=x64 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
+       <no errors>
+       <no warnings>
+Build 5: "VMAP=1 DEBUG=1 INTERNAL=0"
+       <no errors>
+       <no warnings>
+  DOCS: success
+  SAMPLES: success
+  SAMPLE RUN bbcount: success
+  SAMPLE RUN bbsize: success
+  SAMPLE RUN cbr: success
+  SAMPLE RUN countcalls: success
+  SAMPLE RUN div: success
+  SAMPLE RUN empty: success
+  SAMPLE RUN inc2add: success
+  SAMPLE RUN inline: success
+  SAMPLE RUN instrcalls: success
+  SAMPLE RUN prefetch: success
+  SAMPLE RUN signal: success
+  SAMPLE RUN stats: success
+  SAMPLE RUN strace: success
 Build 6: "VMSAFE=1 DEBUG=1 INTERNAL=1"
        <no errors>
        <no warnings>
