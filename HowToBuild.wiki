@@ -36,6 +36,14 @@ Each has its own Makefile.  All except for suite (see issue 12) send their
 intermediate and final output to the top-level build/ and exports/
 directories.  The top-level Makefile can be used to build all the
 components for a particular architecture (ARCH=x64 or ARCH=x86).
+The top-level `make package` target builds a tarball or zip file containing
+all the components of a release package.  To build such a package you'll
+need both 32-bit and 64-bit compilation support in your compiler.
+
+= Architecture =
+
+All Makefiles take in an ARCH variable that specifies whether to build
+32-bit (ARCH=x86) or 64-bit (ARCH=x64).
 
 = Windows Setup =
 
@@ -53,8 +61,15 @@ VSROOT environment variable at it).   For that reason, Visual Studio 2005 is
 preferred.  However, the Vista SDK can be used to build everything else, so
 if you do not need the statistics viewer it will work just fine.
 
-You need to point the SDKROOT environment variable at the base of your
-SDK or Visual Studio installation.
+You need to point the SDKROOT environment variable at the base of your SDK
+or Visual Studio installation.  You can try to escape parentheses and
+spaces but it's probably simplest to use the DOS 8.3 name (assuming you
+haven't disabled 8.3 names on your NTFS filesystem), which you can obtain
+via `cygpath -d`.  For example, in your .bashrc:
+
+{{{
+export SDKROOT=`cygpath -dm 'c:/Program Files (x86)/Microsoft Visual Studio 8/'`
+}}}
 
 If using Visual Studio 2005, copy $SDKROOT/Common7/IDE/mspdb`*` and
 $SDKROOT/Common7/IDE/msobj80.dll to $SDKROOT/VC/Bin.  You do not need to set
@@ -82,6 +97,15 @@ Install cygwin with the following packages:
 
 Open up a cygwin bash shell and build from the command line by typing "make".
 
+If you see this error from cygwin make:
+
+{{{
+*** target pattern contains no `%'.
+}}}
+
+The only workaround I know of is to use an older version of cygwin make:
+3.80 works, while 3.81 sometimes exhibits the error shown above.
+
 = Linux Setup =
 
 In order to build you'll need the following packages:
@@ -97,4 +121,6 @@ You can build the core library with only gcc and binutils; the others are for bu
 
 We have tested the following versions of gcc: 4.3.0, 4.1.2, and 3.4.3.
 
-
+If your machine does not have support for running 32-bit applications
+you'll need to set the `AS` make variable to point at a GNU assembler of at
+least version 2.18.50.

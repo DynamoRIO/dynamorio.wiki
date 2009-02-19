@@ -188,10 +188,9 @@ Build 1: "VMAP=1 DEBUG=1 INTERNAL=1"
        <no errors>
        <no warnings>
   Run 1: spec runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
-   *** TESTS: 70 passed, 8 failed: client-interface/events common/decode
+   *** TESTS: 71 passed, 7 failed: client-interface/events common/decode
        common/decode-stress linux/execve linux/execve-null
-       security-common/jmp_from_trace security-common/retnonexisting
-       security-common/TestMemProtChg ***
+       security-common/jmp_from_trace security-common/TestMemProtChg ***
 Build 2: "VMAP=1 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
        <no errors>
        <no warnings>
@@ -204,11 +203,10 @@ Build 4: "ARCH=x64 DEBUG=1 INTERNAL=1"
        <no errors>
        <no warnings>
   Run 2: ARCH=x64 spec runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
-   *** TESTS: 60 passed, 17 failed: common/decode-bad common/protect-dstack linux/mmap
-       linux/thread linux/thread-reset pthreads/ptsig security-common/codemod
-       security-common/jmp_from_trace security-common/retexisting
-       security-common/ret_noncall_trace security-common/retnonexisting
-       security-common/selfmod2 security-common/selfmod-big security-common/selfmod
+   *** TESTS: 66 passed, 11 failed: common/decode-bad common/protect-dstack
+       security-common/codemod security-common/jmp_from_trace
+       security-common/ret_noncall_trace security-common/selfmod2
+       security-common/selfmod-big security-common/selfmod
        security-common/TestAllocWE security-common/TestMemProtChg
        security-linux/stacktest ***
 Build 5: "ARCH=x64 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
@@ -265,17 +263,17 @@ Build 4: "ARCH=x64 DEBUG=1 INTERNAL=1"
        <no errors>
        <no warnings>
   Run 2: ARCH=x64 spec runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
-   *** TESTS: 48 passed, 48 failed: client-interface/cbr client-interface/cbr2
+   *** TESTS: 49 passed, 47 failed: client-interface/cbr client-interface/cbr2
        client-interface/cbr3 client-interface/cbr4 client-interface/custom_traces
        client-interface/decode-bb client-interface/events client-interface/nudge_test
-       client-interface/pc-check client-interface/syscall win32/aslr-dll win32/callback
-       win32/except.exe win32/fpe win32/getthreadcontext.exe win32/hooker-secur32.exe
-       win32/hookerfirst.dll.dll win32/nativeexec.exe win32/oomtest
-       win32/protect-datasec win32/reload-race win32/reload win32/rsbtest.exe
-       win32/setcxtsyscall.exe win32/setthreadcontext.exe win32/threadchurn
-       win32/tls.exe security-common/TestAllocWE security-common/TestMemProtChg
-       security-common/decode-bad-stack_asm.obj security-common/jmp_from_trace
-       security-common/ret_noncall_trace security-common/retexisting
+       client-interface/pc-check client-interface/syscall win32/aslr-dll
+       win32/callback win32/except.exe win32/fpe win32/getthreadcontext.exe
+       win32/hooker-secur32.exe win32/hookerfirst.dll.dll win32/nativeexec.exe
+       win32/oomtest win32/protect-datasec win32/reload-race win32/reload
+       win32/rsbtest.exe win32/setcxtsyscall.exe win32/setthreadcontext.exe
+       win32/threadchurn win32/tls.exe security-common/TestAllocWE
+       security-common/TestMemProtChg security-common/decode-bad-stack_asm.obj
+       security-common/jmp_from_trace security-common/ret_noncall_trace
        security-common/retnonexisting security-common/selfmod-big.exe
        security-common/selfmod2_asm.obj security-common/vbjmp-rac-test.exe
        dresources.res security-win32/aslr-ind.dll.dll runall/calc-detach
@@ -296,7 +294,7 @@ Build 7: "VPS=1 DEBUG=1 INTERNAL=1"
 
 Test failures that are filed as Issues:
 
- * Issue 16: tests not building or updated properly for ARCH=x64.  Such tests include all tests that use notepad or calc on Windows:
+ * Issue 28: port libutil/ and tools/DRview.c to 64-bit.  This is needed to properly run all tests that use notepad or calc on Windows:
     * client-interface/cbr2         
     * client-interface/cbr          
     * client-interface/custom_traces
@@ -305,12 +303,24 @@ Test failures that are filed as Issues:
     * client-interface/pc-check     
     * all runall/ tests
 
-   Other tests that need to be updated include:
+ * Issue 16: tests not building or updated properly for ARCH=x64.  Such tests include:
     * common/protect-dstack
-    * pthreads/ptsig
-    * security-common/retexisting
-    * security-common/selfmod-big
     * security-linux/stacktest
+    * win32/except
+    * win32/getthreadcontext
+    * win32/hooker-secur32
+    * win32/hookerfirst
+    * win32/nativeexec
+    * win32/rsbtest
+    * win32/setcxtsyscall
+    * win32/setthreadcontext
+    * win32/tls
+    * security-common/decode-bad-stack_asm
+    * security-common/selfmod-big
+    * security-common/selfmod2_asm
+    * security-common/vbjmp-rac-test
+    * security-win32/aslr-ind
+    * runall/initapc
 
  * PR 305335: linux CRASH suite/tests/common/decode 32-bit test_modrm16
  * Issue 20: handle execve of different-architecture child: 32 to 64, 64 to 32
