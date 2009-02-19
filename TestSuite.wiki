@@ -153,6 +153,8 @@ builds core from that copy, but currently builds tools/ and libutil/ from
 the main copies.  It creates various logs inside the timestamp directory
 that can be examined to see the details of each failure.
 
+== Running The Suite Prior To Committing ==
+
 The top-level Makefile has a `make runregression` target to aid in running the suite for
 a particular code tree.  It supports running the suite on a remote machine using ssh.
 To use it, first set up the remote machine to be able to build DynamoRIO's modules (see
@@ -323,8 +325,10 @@ Test failures that are filed as Issues:
     * runall/initapc
 
  * PR 305335: linux CRASH suite/tests/common/decode 32-bit test_modrm16
- * Issue 20: handle execve of different-architecture child: 32 to 64, 64 to 32
  * Issue 22: ASSERT in detach_test
+
+Any effort put into cleaning up the test failures and moving toward zero
+expected failures is greatly appreciated.
 
 = Adding New Tests =
 
