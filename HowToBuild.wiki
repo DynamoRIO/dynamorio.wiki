@@ -94,6 +94,7 @@ Install cygwin with the following packages:
   * ghostscript
   * tar
   * zip
+  * epstopdf
 
 Open up a cygwin bash shell and build from the command line by typing "make".
 
