@@ -422,9 +422,19 @@ indentation.
   <font color=gray>_BAD_:  `foo(x,y,z);`</font>
 </li>
 
-<li>Do not put spaces between a function name or a `for`,
-`if`, `while`, `do`, or `switch` and the
-following parenthesis, or before the closing parenthesis.
+<li>Do not put spaces between a function name and the
+following parenthesis.  Do put a space between a `for`, `if`, `while`,
+`do`, or `switch` and the following parenthesis.  Do not put spaces after
+an opening parenthesis or before a closing parenthesis, unless the interior
+expression is complex and contains multiple layers of parentheses.
+
+  _GOOD_: `foo(x, y, z);`
+
+  <font color=gray>_BAD_:  `foo (x, y, z);`</font>
+
+  <font color=gray>_BAD_:  `foo( x, y, z);`</font>
+
+  <font color=gray>_BAD_:  `foo(x, y, z );`</font>
 
   _GOOD_: `if (x == 6)`
 
