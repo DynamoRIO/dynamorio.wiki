@@ -106,17 +106,40 @@ etc.  We use !WinDbg (and its counterparts ntsd and cdb) exclusively.
 !WinDbg is a low-level debugger that provides symbolic debugging too.
 
 Install the Debugging Tools for Windows to get the full !WinDbg.  We
-recommend using !WinDbg version 6.3.0017 (_not_ the newer versions 6.4
-through 6.8, as they have problems displaying callstacks involving
-DynamoRIO code).  Most of the information about how to use this debugger is
-available from its help file.
+recommend using !WinDbg version 6.3.0017, _not_ the newer versions 6.4
+through 6.11, as they have problems displaying callstacks involving
+DynamoRIO code.  However, if you cannot obtain 6.3.0017 (it is no longer
+supported), get the latest version.  You'll have to go to extra effort to
+get a callstack when attaching at a DynamoRIO messagebox midway through
+execution.
+
+Most of the information about how to use this !WinDbg is available from its
+excellent help file.  Some key commands include:
+
+ * Display callstacks of all threads: `~*kb`
+ * Select thread number N: `~Ns`
+ * Display callstack of current thread with numbered frames: `kn`
+ * Select frame number N: `.frame N`
+ * Display local variables (only useful in debug builds): `dv`
+ * Display local variable x: `dt x`
+ * Display all symbols in module M starting with XYZ: `x M!XYZ*`
+ * Display stack with symbolic references: `dds esp`
+ * Switch context (e.g., to an exception context): `.cxr <CONTEXT address>`
+ * Display loaded modules: `lm`
+ * Open a log file: `.logopen <filename>`
+ * Set a breakpoint: `bp <address>`
+ * Continue execution: `g`
+
+See the `tools/windbg-scripts` scripts and the !WindDbg Tips section below
+for further examples.
 
 You also need access to the symbol files both for DynamoRIO and for the
 operating system libraries.  You can use the `.symfix` command to
 automatically download symbols from the Microsoft symbol server.  You
 should specify a local cache directory so that !WinDbg doesn't query the
-server every time.  The symbol path and cache directory are stored in a
-global environment variable `_NT_SYMBOL_PATH`.  Here is an example path:
+server every time: `.symfix c:\my\symbol\dir`.  The symbol path and cache
+directory are stored in a global environment variable `_NT_SYMBOL_PATH`.
+Here is an example path:
 
 {{{
 c:\build12012\release;srv*c:\symbols*http://msdl.microsoft.com/download/symbols
