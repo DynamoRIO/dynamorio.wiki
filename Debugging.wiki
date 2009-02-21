@@ -50,17 +50,19 @@ The `set env` command doesn't interpret other environment variables so you
 may want to do this instead:
 
 {{{
-% echo -e "set env LD_LIBRARY_PATH $DYNAMORIO_HOME/exports/x86_linux_dbg:\
+% echo -e "set env LD_LIBRARY_PATH $DYNAMORIO_HOME/exports/lib64/debug:\
 $LD_LIBRARY_PATH\nset env LD_PRELOAD libdrpreload.so libdynamorio.so" > _gdb_cmds
 % gdb --command=_gdb_cmds <target-app>
 }}}
 
+When launching under gdb you may see bash launched and then an execve to
+run the target application.  On a 64-bit machine you may need to set the
+LD_LIBRARY_PATH to lib64 even when running a 32-bit application, in order
+to inject into bash and from there the target application.
+
 If you have control of the target application you can build it with the
 start/stop interface so that it invokes DynamoRIO and then run it under gdb
 just like a native application.
-
-When launching under gdb you may see bash launched and then an execve to
-run the target application.
 
 == Switching Stacks ==
 

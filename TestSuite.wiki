@@ -135,10 +135,11 @@ and the long regressions, which are meant to be run nightly on different
 platforms.  The runregression script lists the builds and runs to be
 executed, each annotated to indicate whether short or long.
 
-By default, the runregression script runs the short suite, which takes from
-25 to 50 minutes to complete, depending on the speed of the machine.  To
-run the long suite, pass the `-long` option to runregression.  The script
-prints a summary at the end of what passed and failed.
+By default, the runregression script runs the short suite, which takes
+around 4 minutes to complete on my Linux box but 50 minutes on my Windows
+machine (more tests, slower compiler, cygwin, ...).  To run the long suite,
+pass the `-long` option to runregression.  The script prints a summary at
+the end of what passed and failed.
 
 You can change the target passed to the suite/tests/Makefile for each run
 with the `-test` parameter:
@@ -200,15 +201,14 @@ Build 2: "ARCH=x64 VMAP=1 DEBUG=1 INTERNAL=1"
        <no errors>
        <no warnings>
   Run 1: spec diagnost runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
-   *** TESTS: 74 passed, 4 failed: common/decode common/decode-stress
-       security-common/jmp_from_trace security-common/TestMemProtChg ***
+   *** TESTS: 74 passed, 3 failed: common/decode common/decode-stress
+       security-common/TestMemProtChg ***
   Run 2: ARCH=x64 spec runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
-   *** TESTS: 67 passed, 11 failed: common/decode-bad common/protect-dstack
-       security-common/codemod security-common/jmp_from_trace
-       security-common/ret_noncall_trace security-common/selfmod2
-       security-common/selfmod-big security-common/selfmod
-       security-common/TestAllocWE security-common/TestMemProtChg
-       security-linux/stacktest ***
+   *** TESTS: 68 passed, 10 failed: common/decode-bad common/protect-dstack
+       security-common/codemod security-common/ret_noncall_trace
+       security-common/selfmod2 security-common/selfmod-big
+       security-common/selfmod security-common/TestAllocWE
+       security-common/TestMemProtChg security-linux/stacktest ***
 Build 3: "VMAP=1 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
        <no errors>
        <no warnings>
@@ -244,28 +244,40 @@ Build 1: "VMAP=1 DEBUG=1 INTERNAL=1"
 Build 2: "ARCH=x64 DEBUG=1 INTERNAL=1"
        <no errors>
        <no warnings>
-  Run 1: spec runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
-   *** TESTS: 85 passed, 11 failed: client-interface/events client-interface/syscall
-       win32/aslr-dll win32/getthreadcontext win32/hookerfirst win32/reload-race
-       win32/tls dresources.res runall/calc-persist runall/detach_test runall/preunload
-       ***
-  Run 2: ARCH=x64 spec runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
-   *** TESTS: 49 passed, 47 failed: client-interface/cbr client-interface/cbr2
-       client-interface/cbr3 client-interface/cbr4 client-interface/custom_traces
-       client-interface/decode-bb client-interface/events client-interface/nudge_test
+  Run 1: runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
+   *** TESTS: 92 passed, 16 failed: client-interface/events
+       client-interface/syscall win32/aslr-dll win32/getthreadcontext
+       win32/hookerfirst win32/reload-race win32/setthreadcontext win32/tls
+       security-win32/codemod-threads security-win32/except-execution
+       security-win32/gbop-test security-win32/hooker-ntdll
+       security-win32/hooker runall/calc-persist runall/detach_test
+       runall/preunload ***
+  Run 2: ARCH=x64 runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\" 
+   *** TESTS: 50 passed, 58 failed: client-interface/cbr
+       client-interface/cbr2 client-interface/cbr3 client-interface/cbr4
+       client-interface/custom_traces client-interface/decode-bb
+       client-interface/events client-interface/nudge_test
        client-interface/pc-check client-interface/syscall win32/aslr-dll
        win32/callback win32/except.exe win32/fpe win32/getthreadcontext.exe
-       win32/hooker-secur32.exe win32/hookerfirst.dll.dll win32/nativeexec.exe
-       win32/oomtest win32/protect-datasec win32/reload-race win32/reload
-       win32/rsbtest.exe win32/setcxtsyscall.exe win32/setthreadcontext.exe
-       win32/threadchurn win32/tls.exe security-common/TestAllocWE
-       security-common/TestMemProtChg security-common/decode-bad-stack_asm.obj
+       win32/hooker-secur32.exe win32/hookerfirst.dll.dll
+       win32/nativeexec.exe win32/oomtest win32/protect-datasec
+       win32/reload-race win32/reload win32/rsbtest.exe
+       win32/setcxtsyscall.exe win32/setthreadcontext.exe win32/threadchurn
+       win32/tls.exe security-common/TestAllocWE
+       security-common/TestMemProtChg
+       security-common/decode-bad-stack_asm.obj
        security-common/jmp_from_trace security-common/ret_noncall_trace
        security-common/retnonexisting security-common/selfmod-big.exe
        security-common/selfmod2_asm.obj security-common/vbjmp-rac-test.exe
-       dresources.res security-win32/aslr-ind.dll.dll runall/calc-detach
-       runall/calc-freeze runall/calc-hotp runall/calc-persist runall/calc-reset
-       runall/calc runall/initapc.exe runall/initapc.runrunall runall/notepad ***
+       security-win32/TestNTFlush security-win32/apc-shellcode
+       security-win32/aslr-ind.dll.dll security-win32/codemod-threads.exe
+       security-win32/except-execution.exe security-win32/except-thread.exe
+       security-win32/gbop-test.exe security-win32/hooker-ntdll.exe
+       security-win32/hooker.exe security-win32/indexisting.exe
+       security-win32/patterns.exe security-win32/ret-SEH.exe
+       runall/calc-detach runall/calc-freeze runall/calc-hotp
+       runall/calc-persist runall/calc-reset runall/calc runall/initapc.exe
+       runall/initapc.runrunall runall/notepad runall/preunload ***
 Build 3: "VMAP=1 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
        <no errors>
        <no warnings>

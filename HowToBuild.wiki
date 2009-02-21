@@ -34,16 +34,19 @@ DynamoRIO contains several distinct components:
 
 Each has its own Makefile.  All except for suite (see issue 12) send their
 intermediate and final output to the top-level build/ and exports/
-directories.  The top-level Makefile can be used to build all the
-components for a particular architecture (ARCH=x64 or ARCH=x86).
-The top-level `make package` target builds a tarball or zip file containing
-all the components of a release package.  To build such a package you'll
-need both 32-bit and 64-bit compilation support in your compiler.
+directories.  For each Makefile, specify the desired architecture via the
+ARCH make variable:
 
-= Architecture =
+ * `make ARCH=x64 <target>` = 64-bit
+ * `make ARCH=x86 <target>` = 32-bit (the default, if no ARCH is specified)
 
-All Makefiles take in an ARCH variable that specifies whether to build
-32-bit (ARCH=x86) or 64-bit (ARCH=x64).
+The top-level Makefile has the following targets:
+
+ * _default_: builds all of the components for a particular architecture, including both debug and release versions of the core, the documentation, and tools
+ * `core`: builds just the core, both debug and release
+ * `core-debug`: builds just the debug core
+ * `core-release`: builds just the release core
+ * `package`: builds a tarball or zip file containing all the components of a release package.  To build such a package you'll need both 32-bit and 64-bit compilation support in your compiler.  The ARCH variable is ignored.
 
 = Windows Setup =
 
@@ -65,7 +68,9 @@ You need to point the SDKROOT environment variable at the base of your SDK
 or Visual Studio installation.  You can try to escape parentheses and
 spaces but it's probably simplest to use the DOS 8.3 name (assuming you
 haven't disabled 8.3 names on your NTFS filesystem), which you can obtain
-via `cygpath -d`.  For example, in your .bashrc:
+via `cygpath -d`.  The SDKROOT path *must* be in _mixed mode_, i.e., with
+driver letter but with forward slashes.  You can obtain such a path via
+`cygpath -m`.  Here is an example of how to set SDKROOT in your .bashrc:
 
 {{{
 export SDKROOT=`cygpath -dm 'c:/Program Files (x86)/Microsoft Visual Studio 8/'`
@@ -81,6 +86,12 @@ Install either the Windows 2003 DDK (3790.1830) or the Windows Vista WDK
 (6000) with x64 libraries.  If you're using the Vista SDK instead of Visual
 Studio 2005, you must install the Vista WDK (for ml64.exe, missing from the
 SDK).  Point the DDKROOT environment variable at the base of the DDK/WDK.
+The DDKROOT path *must* be in _mixed mode_, i.e., with driver letter but
+with forward slashes.  You can obtain such a path via `cygpath -m`:
+
+{{{
+export DDKROOT=`cygpath -dm ~/WINDDK/6000/`
+}}}
 
 == Cygwin ==
 
@@ -104,8 +115,45 @@ If you see this error from cygwin make:
 *** target pattern contains no `%'.
 }}}
 
-The only workaround I know of is to use an older version of cygwin make:
-3.80 works, while 3.81 sometimes exhibits the error shown above.
+Then you probably set the DYNAMORIO_BASE or some other make variable to an
+absolute path with a drive letter and colon in it.  If you need to so
+(e.g., you want to run the regression suite with a core/ from another
+checkout than the one containing suite/) then you'll need to use a version
+of make that supports colons in paths.  One such version is 3.80, a copy of
+which is available in the make/ directory.
+
+== Running drinject.exe ==
+
+I use the following in my `.bashrc`:
+
+{{{
+function rundr {
+    arch=$1;
+    shift;
+    build=$1;
+    shift;
+    # optional args to drinject
+    injectargs=""
+    while [ ${1:0:1} == "-" ]; do
+        injectargs="$injectargs $1";
+        shift;
+    done
+    # avoid double-eval issues by quoting app path
+    app=$1;
+    shift;
+    echo "using $DYNAMORIO_HOME/lib${arch}/${build}/dynamorio.dll" >&2;
+    /usr/bin/time $DYNAMORIO_HOME/bin/bin${arch}/drinject.exe ${injectargs} \
+      ${DYNAMORIO_HOME//\//\\\\}\\\\lib${arch}\\\\${build}\\\\dynamorio.dll "$app" $*;
+}
+
+alias rio='rundr 32 release -mem -stats'
+alias drio='rundr 32 debug -mem -stats'
+alias rio64='rundr 64 release -mem -stats'
+alias drio64='rundr 64 debug -mem -stats'
+}}}
+
+
+----------------
 
 = Linux Setup =
 
@@ -126,3 +174,23 @@ We have tested the following versions of gcc: 4.3.0, 4.1.2, and 3.4.3.
 If your machine does not have support for running 32-bit applications
 you'll need to set the `AS` make variable to point at a GNU assembler of at
 least version 2.18.50.
+
+== Running dynamorio ==
+
+Because the built-from-source layout does not quite match the release
+package layout (tools/dynamorio versus bin/drdeploy) I use the following in
+my `.bashrc`:
+
+{{{
+function rio {
+    if test -e $DYNAMORIO_HOME/bin/drdeploy ; then
+        $DYNAMORIO_HOME/bin/drdeploy $*;
+    else
+        $DYNAMORIO_HOME/../tools/dynamorio $*;
+    fi
+}
+alias rio64='rio -64'
+alias drio='rio -debug'
+alias drio64='rio -64 -debug'
+}}}
+
