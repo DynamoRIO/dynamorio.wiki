@@ -41,7 +41,7 @@ Manually set `LD_PRELOAD` within gdb.  Here's an example:
 % gdb <target-app>
 (gdb) set env LD_LIBRARY_PATH /work/opensource/dr/exports/lib64/debug
 (gdb) set env LD_PRELOAD libdrpreload.so libdynamorio.so
-(gdb) set follow-fork-mode child
+(gdb) set break pending on
 (gdb) break report_dynamorio_problem
 (gdb) run
 }}}
@@ -55,10 +55,17 @@ $LD_LIBRARY_PATH\nset env LD_PRELOAD libdrpreload.so libdynamorio.so" > _gdb_cmd
 % gdb --command=_gdb_cmds <target-app>
 }}}
 
+If you do not execute `set break pending on`, gdb will ask you whether to
+place a pending breakpoint: you should answer `y`.  If you are using ddd,
+it does not ask that question, so you must set the pending flag ahead of
+time.
+
 When launching under gdb you may see bash launched and then an execve to
 run the target application.  On a 64-bit machine you may need to set the
 LD_LIBRARY_PATH to lib64 even when running a 32-bit application, in order
-to inject into bash and from there the target application.
+to inject into bash and from there the target application.  Gdb does not
+set breakpoints for the execution of bash prior to the execve, so you can't
+catch early issues that occur when executing bash under DynamoRIO.
 
 If you have control of the target application you can build it with the
 start/stop interface so that it invokes DynamoRIO and then run it under gdb
