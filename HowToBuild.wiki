@@ -18,40 +18,13 @@ version of each tool to a model where we support as many versions as
 possible.  There are many issues there as different versions of a compiler
 bring up different subtle issues.
 
-Eventually we'll have a pre-make configure step, probably using cmake.
-This is covered by issue 19.  For now, we support a limited number of
-tools and we require manual setup in order to build.
-
-= Components =
-
-DynamoRIO contains several distinct components:
-
-  * core/ = the core tool engine shared library
-  * api/ = the documentation and sample clients
-  * tools/ = various tools, including for deployment (dynamorio and drdeploy.exe) and statistics viewing (DRgui)
-  * libutil/ = library used by drdeploy.exe and DRgui
-  * suite/ = tests
-
-Each has its own Makefile.  All except for suite (see issue 12) send their
-intermediate and final output to the top-level build/ and exports/
-directories.  For each Makefile, specify the desired architecture via the
-ARCH make variable:
-
- * `make ARCH=x64 <target>` = 64-bit
- * `make ARCH=x86 <target>` = 32-bit (the default, if no ARCH is specified)
-
-The top-level Makefile has the following targets:
-
- * _default_: builds all of the components for a particular architecture, including both debug and release versions of the core, the documentation, and tools
- * `core`: builds just the core, both debug and release
- * `core-debug`: builds just the debug core
- * `core-release`: builds just the release core
- * `package`: builds a tarball or zip file containing all the components of a release package.  To build such a package you'll need both 32-bit and 64-bit compilation support in your compiler.  The ARCH variable is ignored.
+We have just shifted from Makefiles to CMake.  Please report any issues you
+encounter with the new build system.
 
 = Windows Setup =
 
-You'll need to install 3 different toolchains to build DynamoRIO on Windows.
-We build using GNU make from the cygwin bash command line.
+You'll need to install both a compiler and device driver kit, as well as
+CMake and a few other tools, in order to build DynamoRIO on Windows.
 
 == Compiler ==
 
@@ -62,67 +35,192 @@ The Vista SDK is missing MFC libraries and cannot be used to build DRgui
 (unless you have a Visual Studio 98 installation, in which case point the
 VSROOT environment variable at it).   For that reason, Visual Studio 2005 is
 preferred.  However, the Vista SDK can be used to build everything else, so
-if you do not need the statistics viewer it will work just fine.
+if you do not need the statistics viewer it will work just fine; however,
+currently you must manually set the path to ml64 (see issue 73) and
+manually disable BUILD_DRGUI (see below).
 
-You need to point the SDKROOT environment variable at the base of your SDK
-or Visual Studio installation.  You can try to escape parentheses and
-spaces but it's probably simplest to use the DOS 8.3 name (assuming you
-haven't disabled 8.3 names on your NTFS filesystem), which you can obtain
-via `cygpath -d`.  The SDKROOT path *must* be in _mixed mode_, i.e., with
-driver letter but with forward slashes.  You can obtain such a path via
-`cygpath -m`.  Here is an example of how to set SDKROOT in your .bashrc:
+You need to launch a shell with command line support for using your compiler.
+For example, this could be the `cmd` shell or a Cygwin shell.  You need to
+set the environment variables `INCLUDE`, `LIB`, `LIBPATH`, and `PATH` to
+point at the proper directories for your compiler.  You can use the
+`vcvarsall.bat` script that comes with the compiler to set these variables
+for the `cmd` shell.  Here is an example of how to set them within Cygwin.
+Note the use of _mixed paths_ (i.e., using a drive letter but forward
+slashes) for all variables except for `PATH`:
 
 {{{
-export SDKROOT=`cygpath -dm 'c:/Program Files (x86)/Microsoft Visual Studio 8/'`
-}}}
+export VCROOT=`cygpath -dm "c:/Program Files/Microsoft Visual Studio 8"`
 
-If using Visual Studio 2005, copy $SDKROOT/Common7/IDE/mspdb`*` and
-$SDKROOT/Common7/IDE/msobj80.dll to $SDKROOT/VC/Bin.  You do not need to set
-the INCLUDE or LIB environment variables or change your PATH.
+function compiler32 {
+    export INCLUDE="${VCROOT}/VC/INCLUDE"\;"${VCROOT}/VC/ATLMFC/INCLUDE"\;"${VCROOT}/Include"\;"${VCROOT}/VC/PlatformSDK/Include"
+    export LIB="${VCROOT}/VC/LIB"\;"${VCROOT}/Lib"\;"${VCROOT}/VC/PlatformSDK/Lib"\;"${VCROOT}/VC/atlmfc/lib"
+    export LIBPATH="${VCROOT}/VC/atlmfc/lib"
+    # put prior to /usr/bin for link.exe to beat out cygwin link.exe
+    export PATH=`cygpath -u ${VCROOT}/VC/Bin`:`cygpath -u ${VCROOT}/Common7/Tools/Bin`:${PATH}
+}
+
+function compiler64 {
+    export INCLUDE="${VCROOT}/VC/INCLUDE"\;"${VCROOT}/VC/ATLMFC/INCLUDE"\;"${VCROOT}/Include"\;"${VCROOT}/VC/PlatformSDK/Include"
+    export LIB="${VCROOT}/VC/LIB/amd64"\;"${VCROOT}/Lib"\;"${VCROOT}/VC/PlatformSDK/Lib/AMD64"\;"${VCROOT}/VC/atlmfc/lib/amd64"
+    export LIBPATH="${VCROOT}/VC/atlmfc/lib/amd64"
+    # put prior to /usr/bin for link.exe to beat out cygwin link.exe
+    export PATH=`cygpath -u ${VCROOT}/VC/Bin/amd64`:`cygpath -u ${VCROOT}/Common7/Tools/Bin`:${PATH}
+}
+}}}
 
 == Device Driver Kit ==
 
 Install either the Windows 2003 DDK (3790.1830) or the Windows Vista WDK
 (6000) with x64 libraries.  If you're using the Vista SDK instead of Visual
 Studio 2005, you must install the Vista WDK (for ml64.exe, missing from the
-SDK).  Point the DDKROOT environment variable at the base of the DDK/WDK.
-The DDKROOT path *must* be in _mixed mode_, i.e., with driver letter but
-with forward slashes.  You can obtain such a path via `cygpath -m`:
+SDK).  If you install into a non-default location (i.e., other than
+`$SYSTEMDRIVE/WINDDK/3790.1830` or `$SYSTEMDRIVE/WINDDK/6000`) then you
+must point the DDKROOT environment variable at the base of the DDK/WDK:
 
 {{{
 export DDKROOT=`cygpath -dm ~/WINDDK/6000/`
 }}}
 
-== Cygwin ==
+== CMake ==
 
-Install cygwin with the following packages:
+You need CMake for Windows (_not_ for Cygwin), at least version 2.6.  You
+can download a binary installation here:
 
-  * make
-  * perl
+  http://www.cmake.org/cmake/resources/software.html
+
+Install CMake and put its bin directory on the path for your shell.
+
+== Other Tools ==
+
+In order to build you must have a version of perl.  It can be either a
+Cygwin perl or a native Windows perl.
+
+In order to build the documentation, you will additionally need:
+
   * doxygen
   * !ImageMagick
   * transfig
   * ghostscript
-  * tar
-  * zip
-  * epstopdf
 
-Open up a cygwin bash shell and build from the command line by typing "make".
+These can be either Cygwin packages or native Windows.
 
-If you see this error from cygwin make:
+----------------
 
+= Linux Setup =
+
+In order to build you'll need the following packages:
+
+  * gcc
+  * binutils
+
+In order to build the documentation, you will additionally need:
+
+  * doxygen
+  * !ImageMagick
+  * transfig
+  * ghostscript
+
+We have tested the following versions of gcc: 4.3.0, 4.1.2, and 3.4.3.
+
+If your machine does not have support for running 32-bit applications
+you'll need to set the `AS` make variable to point at a GNU assembler of at
+least version 2.18.50.
+
+----------------
+
+= Building with CMake =
+
+== Components ==
+
+DynamoRIO contains several distinct components:
+
+  * core/ = the core tool engine shared library
+  * api/ = the documentation and sample clients
+  * tools/ = various tools, including for deployment (dynamorio and drdeploy.exe) and statistics viewing (DRgui)
+  * libutil/ = library used by drdeploy.exe and DRgui
+  * suite/ = tests
+
+All components are combined into a single CMake project.  We have not yet
+re-added packaging or tests support after converting the key components
+CMake.
+
+== Configuring Your Build ==
+
+In your shell (set up for building with your compiler), create a build
+directory.  Invoke the CMake GUI from the build directory, pointing at the
+source directory.  For example, if your current directory is the base of
+the DynamoRIO tree:
+
+On Windows, from a Cygwin bash shell:
 {{{
-*** target pattern contains no `%'.
+mkdir build
+cd build
+CMakeSetup ..
 }}}
 
-Then you probably set the DYNAMORIO_BASE or some other make variable to an
-absolute path with a drive letter and colon in it.  If you need to so
-(e.g., you want to run the regression suite with a core/ from another
-checkout than the one containing suite/) then you'll need to use a version
-of make that supports colons in paths.  One such version is 3.80, a copy of
-which is available in the make/ directory.
+On Linux:
+{{{
+mkdir build
+cd build
+ccmake ..
+}}}
 
-== Running drinject.exe ==
+On Windows, select "NMake Makefiles" and press the Configure button once;
+on Linux, press `c` once.
+
+Now you can select the parameters to configure your build.  The main
+parameters are as follows (some may not be present if the configure process
+determined they do not apply: e.g., if you do not have `doxygen` installed
+you cannot selected `BUILD_DOCS`):
+
+ * BUILD_CORE = whether to build the core
+ * BUILD_DOCS = whether to build the documentation
+ * BUILD_DRGUI = whether to build the DRgui statitics viewer (Windows-only)
+ * BUILD_TOOLS = whether to build the tools (primarily Windows)
+ * INSTALL_PREFIX = where to install the results after building
+ * NTDLL_LIBPATH = where ntdll.lib is located (Windows-only)
+ * DEBUG = whether to enable asserts and logging
+ * INTERNAL = for DynamoRIO developer use
+ * X64 = 64-bit.  On Linux you can modify this to change the target bitwidth; on Windows you must change the environment variables to point at the proper compiler (see the Cygwin examples above) prior to invoking CMake, since different toolchain binaries are used for 64-bit versus 32-bit compilation.  Also, our tools and DRgui are currently 32-bit only (see issue 28 and issue 62), so when building a 64-bit Windows core you will need a separate build directory and configuration for 32-bit in order to build the tools.
+ * DISABLE_WARNINGS = useful if your version of gcc produces warnings we have not seen (we compile with warnings-are-errors)
+
+== Building and Installing ==
+
+Press Configure and then OK (or `c` and then `g`) to generate the
+Makefiles.  Then, type `nmake install` on Windows or `make install` on
+Linux.
+
+== Configuring in Batch Mode ==
+
+Instead of interactive configuration you can pass all your parameter
+changes to CMake on the command line.  For example:
+
+On Windows:
+{{{
+mkdir build
+cd build
+cmake -G"NMake Makefiles" -DBUILD_DOCS:BOOL=OFF .. 
+nmake install
+}}}
+
+On Linux:
+{{{
+mkdir build
+cd build
+cmake -DBUILD_DOCS:BOOL=OFF .. 
+make install
+}}}
+
+Developers may wish to pass `-DCMAKE_VERBOSE_MAKEFILE=1` to CMake in order
+to see the compilation command lines.
+
+----------------
+
+= Running DynamoRIO =
+
+Here are some tips beyond the information in the API documentation:
+
+== Running drinject.exe on Windows ==
 
 I use the following in my `.bashrc`:
 
@@ -152,30 +250,7 @@ alias rio64='rundr 64 release -mem -stats'
 alias drio64='rundr 64 debug -mem -stats'
 }}}
 
-
-----------------
-
-= Linux Setup =
-
-In order to build you'll need the following packages:
-
-  * gcc
-  * binutils
-  * doxygen
-  * !ImageMagick
-  * transfig
-  * ghostscript
-  * epstopdf
-
-You can build the core library with only gcc and binutils; the others are for building the documentation.
-
-We have tested the following versions of gcc: 4.3.0, 4.1.2, and 3.4.3.
-
-If your machine does not have support for running 32-bit applications
-you'll need to set the `AS` make variable to point at a GNU assembler of at
-least version 2.18.50.
-
-== Running dynamorio ==
+== Running dynamorio on Linux ==
 
 Because the built-from-source layout does not quite match the release
 package layout (tools/dynamorio versus bin/drdeploy) I use the following in
