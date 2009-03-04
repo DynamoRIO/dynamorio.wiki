@@ -30,7 +30,8 @@ CMake and a few other tools, in order to build DynamoRIO on Windows.
 
 First, you need the compiler, linker, and associated tools.
 You must install either Visual
-Studio 2005 or the Vista SDK (6.1.6000) with x64 libraries and compilers.
+Studio 2005 or the Vista SDK (6.1.6000) (with x64 libraries and compilers
+if you want to build for 64-bit, of course).
 The Vista SDK is missing MFC libraries and cannot be used to build DRgui
 (unless you have a Visual Studio 98 installation, in which case point the
 VSROOT environment variable at it).   For that reason, Visual Studio 2005 is
@@ -112,6 +113,7 @@ In order to build you'll need the following packages:
 
   * gcc
   * binutils
+  * cmake (at least version 2.6)
 
 In order to build the documentation, you will additionally need:
 
@@ -177,6 +179,7 @@ you cannot selected `BUILD_DOCS`):
  * BUILD_DOCS = whether to build the documentation
  * BUILD_DRGUI = whether to build the DRgui statitics viewer (Windows-only)
  * BUILD_TOOLS = whether to build the tools (primarily Windows)
+ * BUILD_SAMPLES = whether to build the client samples
  * INSTALL_PREFIX = where to install the results after building
  * NTDLL_LIBPATH = where ntdll.lib is located (Windows-only)
  * DEBUG = whether to enable asserts and logging
