@@ -69,6 +69,10 @@ function compiler64 {
 }
 }}}
 
+If you use Cygwin, note that you need Visual Studio's bin directories on
+your `PATH` _before_ Cygwin's as there are conflicts: both have `mc.exe`
+and `link.exe`.
+
 == Device Driver Kit ==
 
 Install either the Windows 2003 DDK (3790.1830) or the Windows Vista WDK
@@ -84,8 +88,9 @@ export DDKROOT=`cygpath -dm ~/WINDDK/6000/`
 
 == CMake ==
 
-You need CMake for Windows (_not_ for Cygwin), at least version 2.6.  You
-can download a binary installation here:
+You need CMake for Windows (_not_ for Cygwin as we only support building
+via NMake Makefiles), at least version 2.6.  You can download a binary
+installation here:
 
   http://www.cmake.org/cmake/resources/software.html
 
@@ -105,6 +110,10 @@ In order to build the documentation, you will additionally need:
 
 These can be either Cygwin packages or native Windows.
 
+Ghostscript *must* be on your `PATH`: you cannot simply configure the CMake
+cache variable `GHOSTSCRIPT_EXECUTABLE`, as the fig2dev program executes
+ghostscript assuming it is on the `PATH`.
+
 ----------------
 
 = Linux Setup =
@@ -114,6 +123,7 @@ In order to build you'll need the following packages:
   * gcc
   * binutils
   * cmake (at least version 2.6)
+  * perl
 
 In order to build the documentation, you will additionally need:
 
@@ -124,9 +134,14 @@ In order to build the documentation, you will additionally need:
 
 We have tested the following versions of gcc: 4.3.0, 4.1.2, and 3.4.3.
 
-If your machine does not have support for running 32-bit applications
-you'll need to set the `AS` make variable to point at a GNU assembler of at
+If your machine does not have support for running 32-bit applications and
+its version of binutils is older than 2.18.50 then you'll need to set the
+`CMAKE_ASM_COMPILER` CMake cache variable to point at a GNU assembler of at
 least version 2.18.50.
+
+Ghostscript *must* be on your `PATH`: you cannot simply configure the CMake
+cache variable `GHOSTSCRIPT_EXECUTABLE`, as the fig2dev program executes
+ghostscript assuming it is on the `PATH`.
 
 ----------------
 
@@ -261,8 +276,8 @@ my `.bashrc`:
 
 {{{
 function rio {
-    if test -e $DYNAMORIO_HOME/bin/drdeploy ; then
-        $DYNAMORIO_HOME/bin/drdeploy $*;
+    if test -e $DYNAMORIO_HOME/bin32/drdeploy ; then
+        $DYNAMORIO_HOME/bin32/drdeploy $*;
     else
         $DYNAMORIO_HOME/../tools/dynamorio $*;
     fi

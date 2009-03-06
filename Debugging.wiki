@@ -18,7 +18,10 @@ api/docs/intro.dox).  Key points are summarized here:
 
 = Debugging On Linux =
 
-On Linux we use gdb for debugging.
+On Linux we use gdb for debugging.  Note that we now use debug information
+files that are separate from their corresponding shared libraries: e.g.,
+`libdynamorio.so` and `libdynamorio.so.debug`.  There is a section inside
+the shared library that identifies the debug file.
 
 == Attaching ==
 
@@ -27,7 +30,7 @@ application to wait and let you attach gdb.
 
 DynamoRIO also has two options for obtaining a call stack on an error:
 
- * backtrace_symbols_fd() in glibc, which is only useful when our symbols are visible (the default for an INTERNAL=1 DEBUG=1 build; can be overridden through the KEEP_SYMBOLS_FOR_LIBC_BACKTRACE core/Makefile variable)
+ * backtrace_symbols_fd() in glibc, which is only useful when our symbols are visible (the default for an INTERNAL DEBUG build; can be overridden through the KEEP_SYMBOLS_FOR_LIBC_BACKTRACE CMake cache variable)
  * fork, core dump, and launch gdb on the core, which only works if the core limit in your shell is set to allow core dumps
 
 If you have the appropriate `-coredump_mask` set for the error type in
