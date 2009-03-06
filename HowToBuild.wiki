@@ -40,14 +40,15 @@ if you do not need the statistics viewer it will work just fine; however,
 currently you must manually set the path to ml64 (see issue 73) and
 manually disable BUILD_DRGUI (see below).
 
-You need to launch a shell with command line support for using your compiler.
-For example, this could be the `cmd` shell or a Cygwin shell.  You need to
-set the environment variables `INCLUDE`, `LIB`, `LIBPATH`, and `PATH` to
-point at the proper directories for your compiler.  You can use the
-`vcvarsall.bat` script that comes with the compiler to set these variables
-for the `cmd` shell.  Here is an example of how to set them within Cygwin.
-Note the use of _mixed paths_ (i.e., using a drive letter but forward
-slashes) for all variables except for `PATH`:
+You need to launch a shell with command line support for using your
+compiler.  For example, this could be the `cmd` shell or a Cygwin shell.
+You need to set the environment variables `INCLUDE`, `LIB`, `LIBPATH`, and
+`PATH` to point at the proper directories for your compiler.  You can use
+the `vcvarsall.bat` script that comes with the compiler (in the `VC`
+directory) to set these variables for the `cmd` shell.  For Cygwin bash,
+below is an example of how to set them.  Note the use of _mixed paths_
+(i.e., using a drive letter but forward slashes) for all variables except
+for `PATH`:
 
 {{{
 export VCROOT=`cygpath -dm "c:/Program Files/Microsoft Visual Studio 8"`
@@ -89,12 +90,16 @@ export DDKROOT=`cygpath -dm ~/WINDDK/6000/`
 == CMake ==
 
 You need CMake for Windows (_not_ for Cygwin as we only support building
-via NMake Makefiles), at least version 2.6.  You can download a binary
-installation here:
+via NMake Makefiles and not via GNU Makefiles: see issue 71), at least
+version 2.6.  You can download a binary installation here:
 
   http://www.cmake.org/cmake/resources/software.html
 
 Install CMake and put its bin directory on the path for your shell.
+You may also want to ensure you select NMake:
+{{{
+alias cmake='cmake -G"NMake Makefiles"'
+}}}
 
 == Other Tools ==
 
