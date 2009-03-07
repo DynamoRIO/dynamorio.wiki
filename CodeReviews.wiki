@@ -15,7 +15,7 @@ committed to the svn repository to the /reviews/ top-level directory.
 Reviewer comments are committed as edits on top of the base diff.
 
 By committing the diff to svn, we can use the special syntax to have an
-Issue auto-opened for the review.  The make/CMake_review.cmake script
+Issue auto-opened for the review.  The make/codereview.cmake script
 should be used to create the diff and commit it with the proper log message in
 order to open an Issue.  The svn commit email for the diff can also be used
 as a reminder of the review request.
@@ -46,18 +46,18 @@ REVIEWER variable to specify the target reviewer (using his or her Google
 Code username), and the AUTHOR variable to specify your username.  Here's an
 example:
 
-  cmake -DAUTHOR:STRING=derek.bruening -DREVIEWER:STRING=qin.zhao -DLABEL:STRING=i64-cmake-review -P make/CMake_review.cmake
+  cmake -DAUTHOR:STRING=derek.bruening -DREVIEWER:STRING=qin.zhao -DLABEL:STRING=i64-cmake-review -P make/codereview.cmake
 
 You'll need to either check out /reviews/ at ../reviews from your trunk/
 checkout with the proposed changes, or point at your /reviews/ checkout
 with the REVIEWS CMake variable.
 
-By default, CMake_review.cmake does a dry run and does not commit.  This
+By default, codereview.cmake does a dry run and does not commit.  This
 allows you to examine the diff and notes files, and view any coding style
 violations that the script found, prior to sending out the official review
 request.  Set the COMMIT CMake variable to commit.  Set the REVERT CMake
 variable to abort.  See further comments at the top of the
-CMake_review.cmake script itself.
+codereview.cmake script itself.
 
 If a diff would be easier to read with -b (ignore whitespace), prepare a
 normal diff as well as a separate, clearly marked -b diff that you commit
