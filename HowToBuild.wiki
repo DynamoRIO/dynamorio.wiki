@@ -40,15 +40,16 @@ if you do not need the statistics viewer it will work just fine; however,
 currently you must manually set the path to ml64 (see issue 73) and
 manually disable BUILD_DRGUI (see below).
 
-You need to launch a shell with command line support for using your
+You need to use a shell with command line support for using your
 compiler.  For example, this could be the `cmd` shell or a Cygwin shell.
 You need to set the environment variables `INCLUDE`, `LIB`, `LIBPATH`, and
 `PATH` to point at the proper directories for your compiler.  You can use
 the `vcvarsall.bat` script that comes with the compiler (in the `VC`
-directory) to set these variables for the `cmd` shell.  For Cygwin bash,
-below is an example of how to set them.  Note the use of _mixed paths_
-(i.e., using a drive letter but forward slashes) for all variables except
-for `PATH`:
+directory) to set these variables for the `cmd` shell.  For a Cygwin bash
+shell, you need to translate the `vcvars` commands into bash commands.
+Below is an example of some bash functions that can be invoked to set the
+proper environment variables.  Note the use of _mixed paths_ (i.e., using a
+drive letter but forward slashes) for all variables except for `PATH`:
 
 {{{
 export VCROOT=`cygpath -dm "c:/Program Files/Microsoft Visual Studio 8"`
@@ -89,17 +90,13 @@ export DDKROOT=`cygpath -dm ~/WINDDK/6000/`
 
 == CMake ==
 
-You need CMake for Windows (_not_ for Cygwin as we only support building
-via NMake Makefiles and not via GNU Makefiles: see issue 71), at least
-version 2.6.  You can download a binary installation here:
+You need CMake for Windows (_not_ for Cygwin, as we need to pass paths with
+drive letters to our compiler), at least version 2.6.  You can download a
+binary installation here:
 
   http://www.cmake.org/cmake/resources/software.html
 
 Install CMake and put its bin directory on the path for your shell.
-You may also want to ensure you select NMake:
-{{{
-alias cmake='cmake -G"NMake Makefiles"'
-}}}
 
 == Other Tools ==
 
@@ -162,9 +159,9 @@ DynamoRIO contains several distinct components:
   * libutil/ = library used by drdeploy.exe and DRgui
   * suite/ = tests
 
-All components are combined into a single CMake project.  We have not yet
-re-added packaging or tests support after converting the key components
-CMake.
+All components are combined into a single CMake project, except for suite/:
+we have not yet re-added tests support after converting the key components
+CMake (see issue 65).
 
 == Configuring Your Build ==
 
@@ -187,8 +184,9 @@ cd build
 ccmake ..
 }}}
 
-On Windows, select "NMake Makefiles" and press the Configure button once;
-on Linux, press `c` once.
+On Windows, select "NMake Makefiles" (though see below for instructions to
+use "Unix Makefiles") and press the Configure button once; on Linux, press
+`c` once.
 
 Now you can select the parameters to configure your build.  The main
 parameters are as follows (some may not be present if the configure process
@@ -236,6 +234,45 @@ make install
 
 Developers may wish to pass `-DCMAKE_VERBOSE_MAKEFILE=1` to CMake in order
 to see the compilation command lines.
+
+== Using Unix Makefiles On Windows For Parallel Builds ==
+
+On Windows you can target "Unix Makefiles" in order to use GNU make and
+build in parallel (NMake does not support parallel builds; see also issue
+71).  If you have gcc installed you will have to explicitly specify what
+compiler tools to use, like this:
+
+{{{
+cmake -G"Unix Makefiles" -DCMAKE_MAKE_PROGRAM=$SYSTEMDRIVE/cygwin/usr/local/bin/make.exe -DCMAKE_C_COMPILER:FILEPATH=$SDKROOT/VC/Bin/cl.exe -DCMAKE_CXX_COMPILER:FILEPATH=$SDKROOT/VC/Bin/cl.exe -DCMAKE_MC_COMPILER:FILEPATH=$SDKROOT/Common7/Tools/Bin/mc.exe -DCMAKE_RC_COMPILER:FILEPATH=$SDKROOT/Common7/Tools/Bin/rc.exe -DCMAKE_CPP:FILEPATH=$SDKROOT/VC/Bin/cl.exe -DCMAKE_LINKER:FILEPATH=$SDKROOT/VC/Bin/link.exe -DCMAKE_ASM_COMPILER:FILEPATH=$SDKROOT/VC/Bin/ml.exe ..
+}}}
+
+If you see this error from cygwin make: 
+{{{ 
+*** target pattern contains no `%'. 
+}}} 
+
+Then you need to switch to a version of make that supports colons in paths.
+One such version is 3.80, a copy of which (compiled for cygwin) is
+available in the make/ directory.  I recommend copying it into your
+/usr/local/bin directory and pointing at it with CMAKE_MAKE_PROGRAM, as
+shown in the above example.
+
+Now you can build in parallel, which reduces build time:
+
+{{{
+make -j6 install
+}}}
+
+Build time on Windows can be further improved by disabling progress and
+status messages (see issue 71).  Currently there is no CMake option to do
+so (we have filed a bug with the CMake developers), but you can hack it by
+editing the CMake-generated files:
+
+{{{
+for i in `find . -name \*build.make`; do sed -i '/cmake_echo/d;/progress/d' $i; done
+}}}
+
+See issue 71 for some representative performance numbers.
 
 ----------------
 
