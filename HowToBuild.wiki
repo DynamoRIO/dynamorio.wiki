@@ -239,11 +239,11 @@ to see the compilation command lines.
 
 On Windows you can target "Unix Makefiles" in order to use GNU make and
 build in parallel (NMake does not support parallel builds; see also issue
-71).  If you have gcc installed you will have to explicitly specify what
-compiler tools to use, like this:
+71).  If you have gcc installed you will have to explicitly tell the CMake
+generator to prefer cl:
 
 {{{
-cmake -G"Unix Makefiles" -DCMAKE_MAKE_PROGRAM=$SYSTEMDRIVE/cygwin/usr/local/bin/make.exe -DCMAKE_C_COMPILER:FILEPATH=$SDKROOT/VC/Bin/cl.exe -DCMAKE_CXX_COMPILER:FILEPATH=$SDKROOT/VC/Bin/cl.exe -DCMAKE_MC_COMPILER:FILEPATH=$SDKROOT/Common7/Tools/Bin/mc.exe -DCMAKE_RC_COMPILER:FILEPATH=$SDKROOT/Common7/Tools/Bin/rc.exe -DCMAKE_CPP:FILEPATH=$SDKROOT/VC/Bin/cl.exe -DCMAKE_LINKER:FILEPATH=$SDKROOT/VC/Bin/link.exe -DCMAKE_ASM_COMPILER:FILEPATH=$SDKROOT/VC/Bin/ml.exe ..
+cmake -G"Unix Makefiles" -DCMAKE_GENERATOR_CC=cl -DCMAKE_GENERATOR_CXX=cl ..
 }}}
 
 If you see this error from cygwin make: 
@@ -254,8 +254,12 @@ If you see this error from cygwin make:
 Then you need to switch to a version of make that supports colons in paths.
 One such version is 3.80, a copy of which (compiled for cygwin) is
 available in the make/ directory.  I recommend copying it into your
-/usr/local/bin directory and pointing at it with CMAKE_MAKE_PROGRAM, as
-shown in the above example.
+/usr/local/bin directory and either putting /usr/local/bin ahead of
+/usr/bin on your `PATH` or passing it to CMake explicitly:
+
+{{{
+cmake -DCMAKE_MAKE_PROGRAM=$SYSTEMDRIVE/cygwin/usr/local/bin/make.exe
+}}}
 
 Now you can build in parallel, which reduces build time:
 

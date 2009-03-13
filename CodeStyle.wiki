@@ -340,8 +340,8 @@ Include the issue number using the syntax `i#<number>`.  For example:
 </li>
 
 <li>Mark any temporary or unfinished code unsuitable for committing with a
-`NOCHECKIN` comment.  The _make ugly_ target, run by the regression suite,
-will remind you to clean up the code.
+`NOCHECKIN` comment.  The `make/codereview.cmake` script will remind you to clean
+up the code.
 {{{
   x = 4; /* NOCHECKIN: temporary debugging change */
 }}}
@@ -487,8 +487,9 @@ related macros, rather than ifdefs, for common defines.
 `DODEBUG_ONCE` and `SYSLOG_INTERNAL_*_ONCE`.
 </li>
 
-<li>Use _make ugly_ to examine the code for known poor coding
-patterns.
+<li>Use `make/codereview.cmake`'s style checks to examine the code for
+known poor coding patterns.  In the future we may add checks using `astyle`
+(issue 83).
 </li>
 
 <li>In .asm files, place opcodes on column 8 and start operands on column 17.
