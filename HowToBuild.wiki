@@ -198,6 +198,7 @@ you cannot selected `BUILD_DOCS`):
  * BUILD_DRGUI = whether to build the DRgui statitics viewer (Windows-only)
  * BUILD_TOOLS = whether to build the tools (primarily Windows)
  * BUILD_SAMPLES = whether to build the client samples
+ * BUILD_TESTS = whether to build the tests
  * INSTALL_PREFIX = where to install the results after building
  * NTDLL_LIBPATH = where ntdll.lib is located (Windows-only)
  * DEBUG = whether to enable asserts and logging
@@ -233,7 +234,8 @@ make install
 }}}
 
 Developers may wish to pass `-DCMAKE_VERBOSE_MAKEFILE=1` to CMake in order
-to see the compilation command lines.
+to see the compilation command lines.  They can alternatively be seen for
+any individual build with `make VERBOSE=1`.
 
 == Using Unix Makefiles On Windows For Parallel Builds ==
 
@@ -269,8 +271,9 @@ make -j6 install
 
 Build time on Windows can be further improved by disabling progress and
 status messages (see issue 71).  Currently there is no CMake option to do
-so (we have filed a bug with the CMake developers), but you can hack it by
-editing the CMake-generated files:
+so (we have filed a bug with the CMake developers and it will be available
+in 2.6.4 as -DCMAKE_RULE_MESSAGES=OFF), but you can hack it by editing the
+CMake-generated files:
 
 {{{
 for i in `find . -name \*build.make`; do sed -i '/cmake_echo/d;/progress/d' $i; done
@@ -304,7 +307,7 @@ function rundr {
     app=$1;
     shift;
     echo "using $DYNAMORIO_HOME/lib${arch}/${build}/dynamorio.dll" >&2;
-    /usr/bin/time $DYNAMORIO_HOME/bin/bin${arch}/drinject.exe ${injectargs} \
+    /usr/bin/time $DYNAMORIO_HOME/bin${arch}/drinject.exe ${injectargs} \
       ${DYNAMORIO_HOME//\//\\\\}\\\\lib${arch}\\\\${build}\\\\dynamorio.dll "$app" $*;
 }
 

@@ -46,7 +46,7 @@ REVIEWER variable to specify the target reviewer (using his or her Google
 Code username), and the AUTHOR variable to specify your username.  Here's an
 example:
 
-  cmake -DAUTHOR:STRING=derek.bruening -DREVIEWER:STRING=qin.zhao -DLABEL:STRING=i64-cmake-review -P make/codereview.cmake
+  cmake -DAUTHOR=derek.bruening -DREVIEWER=qin.zhao -DLABEL=i64-cmake-review -P make/codereview.cmake
 
 You'll need to either check out /reviews/ at ../reviews from your trunk/
 checkout with the proposed changes, or point at your /reviews/ checkout
@@ -87,6 +87,33 @@ look at the full source file and related files.  Emacs diff-mode can make
 it easy to open up the files being modified from the diff itself.  You can
 also perform a local patch of the diff and then use emacs ediff-buffers for
 a more visually pleasing view of the diff.
+
+Our convention is to indicate in the first comment in the .diff (and in the
+commit log for the .diff comments) whether the change is ok to be committed
+after implementing the suggested changes, or whether another round of
+reviews should occur.  Usually a comment like "Looks good" is used.
+
+=== Responding to Review Comments ===
+
+Edit the .diff file directly to answer questions and clarify issues, using
+your name as a prefix.  E.g.:
+
+  {{{
+  +     ASSERT(found);
+  derek: shouldn't this just be a CURIOSITY?
+  qin: no, if this happens then our assumptions are all wrong
+  }}}
+
+For general or high-level discussions, comments in the Issue covering the
+review can be used rather than prefixed lines at the top of the .diff
+file.
+
+=== Subsequent Review Iterations ===
+
+A second round of a review can be sent out by repeating the
+make/codereview.cmake invocation, which will open up a new Issue.  The
+first round's diff and notes will be overwritten but can be easily
+retrieved from the svn repository.
 
 == Review Etiquette ==
 
