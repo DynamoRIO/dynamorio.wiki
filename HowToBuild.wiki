@@ -237,6 +237,30 @@ Developers may wish to pass `-DCMAKE_VERBOSE_MAKEFILE=1` to CMake in order
 to see the compilation command lines.  They can alternatively be seen for
 any individual build with `make VERBOSE=1`.
 
+== Re-Configuring ==
+
+You can re-run the configure step, using the same parameters that you
+originally used, in two ways:
+
+{{{
+  make rebuild_cache
+}}}
+
+Or:
+
+{{{
+  ctest .
+}}}
+
+With the latter command you can also change the configuration, but be sure
+to do a `make clean` prior to building as CMake does not performance
+dependence checking on this type of modification.  As an example:
+
+{{{
+  ctest -DDEBUG=ON -DINTERNAL=ON .
+  make clean
+}}}
+
 == Using Unix Makefiles On Windows For Parallel Builds ==
 
 On Windows you can target "Unix Makefiles" in order to use GNU make and
@@ -324,15 +348,30 @@ package layout (tools/dynamorio versus bin/drdeploy) I use the following in
 my `.bashrc`:
 
 {{{
-function rio {
-    if test -e $DYNAMORIO_HOME/bin32/drdeploy ; then
-        $DYNAMORIO_HOME/bin32/drdeploy $*;
-    else
-        $DYNAMORIO_HOME/../tools/dynamorio $*;
+function usebuild {
+    export DYNAMORIO_HOME=$PWD;
+    echo "DYNAMORIO_HOME=$DYNAMORIO_HOME";
+}
+function runrio {
+    arch=${1:-64};
+    shift;
+    if test -e $DYNAMORIO_HOME/bin${arch}/drdeploy ; then
+        $DYNAMORIO_HOME/bin${arch}/drdeploy -${arch} $*;
+    elif test -e $DYNAMORIO_HOME/bin/runstats ; then
+        # from within a build dir: no lib32/debug, etc.
+        # no -debug
+        arg1=${1/-debug/};
+        shift;
+        $DYNAMORIO_HOME/bin/runstats \
+            -env LD_LIBRARY_PATH "${DYNAMORIO_HOME}/lib:${LD_LIBRARY_PATH}" \
+            -env LD_PRELOAD "libdrpreload.so libdynamorio.so" $arg1 $*;
+   else
+        $DYNAMORIO_HOME/../tools/dynamorio -${arch} $*;
     fi
 }
-alias rio64='rio -64'
-alias drio='rio -debug'
-alias drio64='rio -64 -debug'
+alias rio='runrio 32'
+alias rio64='runrio 64'
+alias drio='runrio 32 -debug'
+alias drio64='runrio 64 -debug'
 }}}
 
