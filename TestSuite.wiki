@@ -56,9 +56,12 @@ The latest sources of CTest (what will become 2.6.4) have an option -W that
 can be used to increase the displayed name length.
 
 From a build directory that was built with BUILD_TESTS you can run the set
-of tests for that build with the `test` Makefile target:
+of tests for that build with the `test` Makefile target.  You need to build
+first with a plain `make` command as the `test` target does not check for
+that.
 
 {{{
+  make -j6
   make test
 }}}
 
