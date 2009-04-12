@@ -14,3 +14,5 @@ being committed to the repository:
     The nightly regression test suites will catch errors on other plaforms,
     so be sure to monitor them after your commit.
 
+Be sure to include the Issue number in the commit log message, and to
+resolve the Issue with a message indicating the commit revision number.

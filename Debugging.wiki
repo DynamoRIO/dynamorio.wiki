@@ -25,8 +25,11 @@ the shared library that identifies the debug file.
 
 == Attaching ==
 
-Use the DynamoRIO runtime option `-pause_on_error` to cause a target
-application to wait and let you attach gdb.
+Use one of the DynamoRIO runtime options `-msgbox_mask` or
+`-pause_on_error` to cause a target application to wait and let you attach
+gdb.  To attach early on, use a debug internal build and set the mask for
+informational messages. See the option descriptions in the API
+documentation.
 
 DynamoRIO also has two options for obtaining a call stack on an error:
 

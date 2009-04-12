@@ -280,7 +280,7 @@ Build 7: "VPS=1 DEBUG=1 INTERNAL=1"
 
 Test failures that are filed as Issues:
 
- * Issue 28: port libutil/ and tools/DRview.c to 64-bit.  This is needed to properly run all tests that use notepad or calc on Windows:
+ * Issue 65: port runall test infrastructure to cmake.  This is needed to properly run all tests that use notepad or calc on Windows:
     * client-interface/cbr2         
     * client-interface/cbr          
     * client-interface/custom_traces
