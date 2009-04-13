@@ -327,8 +327,14 @@ Test failures that are filed as Issues:
     * common/protect-dstack
     * win32/fpe
 
- * Issue 105: linux CRASH suite/tests/common/decode 32-bit test_modrm16
  * Issue 22: ASSERT in detach_test
+ * Issue 105: linux CRASH suite/tests/common/decode 32-bit test_modrm16
+ * Issue 110: threadexit test failure due to concurrent output: switch to direct system call output 
+ * Issue 122: ASSERT (TOT win32.getthreadcontext, win32.tls.exe, security-win32.except-execution) synch.c:379 false (translation failure) 
+ * Issue 123: ASSERT (TOTx64 common.decode-stress) x86/arch.c:3520 !spill_xcx_outstanding || mc.xcx == ... 
+ * Issue 124: ASSERT (TOT security-win32.codemod-threads) utils.c:1413 false (unknown hash function?) 
+ * Issue 125: re-enable tests: linux.vfork, linux.vfork-fib, win32.debugger, security-common.selfmod-big 
+ * Issue 126: remove non-determinism from client.events test 
 
 Any effort put into cleaning up the test failures and moving toward zero
 expected failures is greatly appreciated.
