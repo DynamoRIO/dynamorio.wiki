@@ -9,10 +9,11 @@ being committed to the repository:
 
   * The short regression test suite must pass (excluding known pre-existing failures listed in TestSuite) on at least one flavor of 64-bit Windows _and_ one flavor of 64-bit Linux that supports running 32-bit applications.  The suite must be run with the *final* version of your code: i.e., *after* addressing review comments, updating, and merging.  If you make any further changes you must re-run the suite.
 
-    See TestSuite for information on setting up and running the test suite.  Use the `make runregression` target of the top-level Makefile to run the suite on your tree (see the example invocation in TestSuite).
+    See TestSuite for information on setting up and running the test suite via the `suite/runsuite.cmake` script.
 
     The nightly regression test suites will catch errors on other plaforms,
     so be sure to monitor them after your commit.
 
-Be sure to include the Issue number in the commit log message, and to
-resolve the Issue with a message indicating the commit revision number.
+When you are ready to commit, be sure to include the Issue number in the
+commit log message, and to resolve the Issue with a message indicating the
+commit revision number.

@@ -121,6 +121,16 @@ The suite/tests/CMakeLists.txt file controls which runs are executed for
 each build, while suite/runsuite.cmake lists the builds.  The long suite
 can be executed by using the suite/runsuite_long.cmake wrapper script.
 
+On Windows, runsuite.cmake assumes that the environment variables are
+set up for building, just like when configuring a single build
+directory.  The script will change from 32-bit to 64-bit and vice
+versa when necessary; to do so, it assumes the typical Visual Studio
+layout of `amd64` subdirectories.  The script currently only supports
+the Unix Makefiles target and requires a version of `make.exe` and of
+`cp.exe`.  We normally run it within a Cygwin shell.  Since this suite
+is meant only for developer use we do not plan to support other
+generators or tools unless a new developer requests them.
+
 The runsuite.cmake script is meant to be executed from an empty directory.
 It creates a subdirectory for each build in the suite.  Use `ctest -S` to
 execute the script.  Here is an example:
@@ -134,7 +144,18 @@ execute the script.  Here is an example:
 You can pass -V to ctest to see the results as the test suite runs.  Note
 that it is normal to have ctest output strings such as "No tests were
 found!!!" as we have builds for which we run no tests (particularly in the
-short suite).
+short suite).  It is also expected to have an error at the end of the
+suite (if run with -V):
+
+{{{
+CMake Error: Some required settings in the configuration file were missing:
+CTEST_SOURCE_DIRECTORY = E:/derek/opensource/withwiki/trunk/suite/..
+CTEST_BINARY_DIRECTORY = (Null)
+CTEST_COMMAND = c:/PROGRA~2/CMAKE2~1.6/bin/ctest.exe
+}}}
+
+This warning is an artifact of how CTest assumes we've set things up and
+can be ignored.
 
 At the end of the suite a file called results.txt will be created and
 displayed.  It shows configure failures, build failures, and test failures.
@@ -174,18 +195,15 @@ RESULTS
 
 debug-external-32: build successful; no tests for this build
 debug-external-64: build successful; no tests for this build
-debug-internal-32: all 79 tests passed
-debug-internal-64: 66 tests passed, **** 10 tests failed: ****
+debug-internal-32: all 80 tests passed
+debug-internal-64: 70 tests passed, **** 7 tests failed: ****
         code_api|common.decode-bad
         code_api|common.protect-dstack
         code_api|security-common.codemod
-        code_api|security-common.decode-bad-stack
         code_api|security-common.ret_noncall_trace
         code_api|security-common.TestAllocWE
         code_api|security-common.TestMemProtChg
         code_api|client.cleancall
-        code_api|api.ir
-        code_api|api.startstop
 release-external-32: build successful; no tests for this build
 release-external-64: build successful; no tests for this build
 vmsafe-debug-internal-32: build successful; no tests for this build
@@ -194,93 +212,84 @@ vps-debug-internal-32: build successful; no tests for this build
 
 And on 64-bit Windows XP:
 
-WARNING: this has not yet been updated for the new CTest setup, which does
-not yet support Windows.  That support will be added soon.
-
 {{{
-============================================================
-Summary of results:
+> ctest -S ../withwiki/trunk/suite/runsuite.cmake
 
-make ugly: succeeded
-LIBUTIL: succeeded
-TOOLS: succeeded
-Build 1: "VMAP=1 DEBUG=1 INTERNAL=1"
-       <no errors>
-       <no warnings>
-Build 2: "ARCH=x64 DEBUG=1 INTERNAL=1"
-       <no errors>
-       <no warnings>
-  Run 1: runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\"
-   *** TESTS: 92 passed, 16 failed: client-interface/events
-       client-interface/syscall win32/aslr-dll win32/getthreadcontext
-       win32/hookerfirst win32/reload-race win32/setthreadcontext win32/tls
-       security-win32/codemod-threads security-win32/except-execution
-       security-win32/gbop-test security-win32/hooker-ntdll
-       security-win32/hooker runall/calc-persist runall/detach_test
-       runall/preunload ***
-  Run 2: ARCH=x64 runallbuthotp : DYNAMORIO_OPTIONS=\"-code_api\" 
-   *** TESTS: 50 passed, 58 failed: client-interface/cbr
-       client-interface/cbr2 client-interface/cbr3 client-interface/cbr4
-       client-interface/custom_traces client-interface/decode-bb
-       client-interface/events client-interface/nudge_test
-       client-interface/pc-check client-interface/syscall win32/aslr-dll
-       win32/callback win32/except.exe win32/fpe win32/getthreadcontext.exe
-       win32/hooker-secur32.exe win32/hookerfirst.dll.dll
-       win32/nativeexec.exe win32/oomtest win32/protect-datasec
-       win32/reload-race win32/reload win32/rsbtest.exe
-       win32/setcxtsyscall.exe win32/setthreadcontext.exe win32/threadchurn
-       win32/tls.exe security-common/TestAllocWE
-       security-common/TestMemProtChg
-       security-common/decode-bad-stack_asm.obj
-       security-common/jmp_from_trace security-common/ret_noncall_trace
-       security-common/retnonexisting security-common/selfmod-big.exe
-       security-common/selfmod2_asm.obj security-common/vbjmp-rac-test.exe
-       security-win32/TestNTFlush security-win32/apc-shellcode
-       security-win32/aslr-ind.dll.dll security-win32/codemod-threads.exe
-       security-win32/except-execution.exe security-win32/except-thread.exe
-       security-win32/gbop-test.exe security-win32/hooker-ntdll.exe
-       security-win32/hooker.exe security-win32/indexisting.exe
-       security-win32/patterns.exe security-win32/ret-SEH.exe
-       runall/calc-detach runall/calc-freeze runall/calc-hotp
-       runall/calc-persist runall/calc-reset runall/calc runall/initapc.exe
-       runall/initapc.runrunall runall/notepad runall/preunload ***
-Build 3: "VMAP=1 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
-       <no errors>
-       <no warnings>
-Build 4: "ARCH=x64 DEBUG=0 INTERNAL=0 EXTERNAL_INJECTOR=1"
-       <no errors>
-       <no warnings>
-Build 5: "VMAP=1 DEBUG=1 INTERNAL=0"
-       <no errors>
-       <no warnings>
-  DOCS: success
-  SAMPLES: success
-  SAMPLE RUN bbcount: success
-  SAMPLE RUN bbsize: success
-  SAMPLE RUN cbr: success
-  SAMPLE RUN countcalls: success
-  SAMPLE RUN div: success
-  SAMPLE RUN empty: success
-  SAMPLE RUN inc2add: success
-  SAMPLE RUN inline: success
-  SAMPLE RUN instrcalls: success
-  SAMPLE RUN prefetch: success
-  SAMPLE RUN signal: success
-  SAMPLE RUN stats: success
-  SAMPLE RUN strace: success
-Build 6: "VMSAFE=1 DEBUG=1 INTERNAL=1"
-       <no errors>
-       <no warnings>
-Build 7: "VPS=1 DEBUG=1 INTERNAL=1"
-       <no errors>
-       <no warnings>
+The following tests FAILED:
+No tests were found!!!
+No tests were found!!!
+No tests were found!!!
+No tests were found!!!
+No tests were found!!!
+No tests were found!!!
+==================================================
+RESULTS
 
-============================================================
+debug-external-32: build successful; no tests for this build
+debug-external-64: build successful; no tests for this build
+debug-internal-32: 69 tests passed, **** 24 tests failed: ****
+        code_api|win32.aslr-dll 
+        code_api|win32.delaybind 
+        code_api|win32.multisec 
+        code_api|win32.partial_map 
+        code_api|win32.rebased 
+        code_api|win32.reload 
+        code_api|win32.reload-newaddr 
+        code_api|win32.reload-race 
+        code_api|win32.section-max 
+        code_api|win32.getthreadcontext =>  Application E:\derek\opensource\build_suite\build_debug-internal-32\suite\tests\bin\win32.getthreadcontext.exe (2528).  Internal Error Internal DynamoRIO Error: E:/derek/opensource/withwiki/trunk/core/synch.c:379 false 
+        code_api|win32.hookerfirst 
+        code_api|win32.tls =>  Application E:\derek\opensource\build_suite\build_debug-internal-32\suite\tests\bin\win32.tls.exe (2004).  Internal Error Internal DynamoRIO Error: E:/derek/opensource/withwiki/trunk/core/synch.c:379 false 
+        code_api|security-win32.aslr-ind 
+        code_api|security-win32.codemod-threads =>  Application E:\derek\opensource\build_suite\build_debug-internal-32\suite\tests\bin\security-win32.codemod-threads.exe (1592).  Internal Error Internal DynamoRIO Error: E:/derek/opensource/withwiki/trunk/core/utils.c:1413 false 
+        code_api|security-win32.except-execution =>  Application E:\derek\opensource\build_suite\build_debug-internal-32\suite\tests\bin\security-win32.except-execution.exe (3020).  Internal Error Internal DynamoRIO Error: E:/derek/opensource/withwiki/trunk/core/synch.c:379 false 
+        code_api|security-win32.gbop-test 
+        code_api|security-win32.hooker-ntdll 
+        code_api|security-win32.secalign-fixed 
+        code_api|security-win32.sec-fixed 
+        code_api|security-win32.sec-xdata 
+        code_api|client.syscall 
+        code_api|client.events 
+        code_api,thread_private|client.events 
+        code_api,disable_traces|client.events 
+debug-internal-64: 43 tests passed, **** 28 tests failed: ****
+        code_api|common.decode-stress =>  Application E:\derek\opensource\build_suite\build_debug-internal-64\suite\tests\bin\common.decode.exe (212).  Internal Error Internal DynamoRIO Error: E:/derek/opensource/withwiki/trunk/core/x86/arch.c:3520 !spill_xcx_outstanding || mc.xcx == (reg_t) get_tls(os_tls_offset((ushort)reg_spill_tls_offs(REG_XCX))) 
+        code_api|win32.aslr-dll 
+        code_api|win32.callback 
+        code_api|win32.delaybind 
+        code_api|win32.multisec 
+        code_api|win32.oomtest 
+        code_api|win32.partial_map 
+        code_api|win32.protect-datasec 
+        code_api|win32.rebased 
+        code_api|win32.reload 
+        code_api|win32.reload-newaddr 
+        code_api|win32.reload-race 
+        code_api|win32.section-max 
+        code_api|security-win32.apc-shellcode 
+        code_api|security-win32.secalign-fixed 
+        code_api|security-win32.sec-fixed 
+        code_api|security-win32.sec-xdata 
+        code_api|security-win32.TestNTFlush 
+        code_api|security-common.ret_noncall_trace 
+        code_api|security-common.TestAllocWE 
+        code_api|security-common.TestMemProtChg 
+        code_api|client.cleancall 
+        code_api|client.syscall 
+        code_api|client.events 
+        code_api|client.cbr3 
+        code_api|client.cbr4 
+        code_api,thread_private|client.events 
+        code_api,disable_traces|client.events 
+release-external-32: build successful; no tests for this build
+release-external-64: build successful; no tests for this build
+vmsafe-debug-internal-32: build successful; no tests for this build
+vps-debug-internal-32: build successful; no tests for this build
 }}}
 
 Test failures that are filed as Issues:
 
- * Issue 65: port runall test infrastructure to cmake.  This is needed to properly run all tests that use notepad or calc on Windows:
+ * Issue 120: port runall test infrastructure to cmake.  This is needed to properly run all tests that use notepad or calc on Windows (these tests are currently disabled so they do not show up as failures):
     * client-interface/cbr2         
     * client-interface/cbr          
     * client-interface/custom_traces
@@ -289,9 +298,11 @@ Test failures that are filed as Issues:
     * client-interface/pc-check     
     * all runall/ tests
 
- * Issue 16: tests not building or updated properly for ARCH=x64.  Such tests include:
-    * common/protect-dstack
+ * Issue 16: tests not building or updated properly for X64.  Such tests include (these tests are currently disabled so they do not show up as failures):
     * security-linux/stacktest
+    * security-common/selfmod-big
+    * security-common/selfmod2
+    * security-common/vbjmp-rac-test
     * win32/except
     * win32/getthreadcontext
     * win32/hooker-secur32
@@ -301,14 +312,22 @@ Test failures that are filed as Issues:
     * win32/setcxtsyscall
     * win32/setthreadcontext
     * win32/tls
-    * security-common/decode-bad-stack_asm
-    * security-common/selfmod-big
-    * security-common/selfmod2_asm
-    * security-common/vbjmp-rac-test
     * security-win32/aslr-ind
+    * security-win32/codemod-threads
+    * security-win32/except-thread
+    * security-win32/except-execution
+    * security-win32/gbop-test
+    * security-win32/hooker
+    * security-win32/hooker-ntdll
+    * security-win32/indexisting
+    * security-win32/patterns
+    * security-win32/ret-SEH
     * runall/initapc
+ * Issue 16: tests not running updated properly on X64.  Such tests include:
+    * common/protect-dstack
+    * win32/fpe
 
- * PR 305335: linux CRASH suite/tests/common/decode 32-bit test_modrm16
+ * Issue 105: linux CRASH suite/tests/common/decode 32-bit test_modrm16
  * Issue 22: ASSERT in detach_test
 
 Any effort put into cleaning up the test failures and moving toward zero
