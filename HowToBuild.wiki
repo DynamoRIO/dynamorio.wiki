@@ -186,12 +186,14 @@ On Linux:
 {{{
 mkdir build
 cd build
-ccmake ..
+cmake-gui ..
 }}}
+
+Alternatively, `ccmake`, the curses-based GUI, can be used on Linux.
 
 On Windows, select "NMake Makefiles" (though see below for instructions to
 use "Unix Makefiles") and press the Configure button once; on Linux, press
-`c` once.
+Configure and then select "Unix Makefiles" (or, in `ccmake`, press `c` once).
 
 Now you can select the parameters to configure your build.  The main
 parameters are as follows (some may not be present if the configure process
@@ -266,7 +268,7 @@ originally used, in two ways:
 Or:
 
 {{{
-  ctest .
+  cmake .
 }}}
 
 With the latter command you can also change the configuration, but be sure
@@ -274,7 +276,7 @@ to do a `make clean` prior to building as CMake does not performance
 dependence checking on this type of modification.  As an example:
 
 {{{
-  ctest -DDEBUG=ON -DINTERNAL=ON .
+  cmake -DDEBUG=ON -DINTERNAL=ON .
   make clean
 }}}
 
@@ -320,7 +322,9 @@ CMake-generated files:
 for i in `find . -name \*build.make`; do sed -i '/cmake_echo/d;/progress/d' $i; done
 }}}
 
-See issue 71 for some representative performance numbers.
+See issue 71 for some representative performance numbers, and for
+instructions on building with Mingw and the MSYS shell, which is a little
+faster than building under Cygwin.
 
 ----------------
 
