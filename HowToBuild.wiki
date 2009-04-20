@@ -112,10 +112,7 @@ In order to build the documentation, you will additionally need:
   * transfig
   * ghostscript
 
-These can be either Cygwin packages or native Windows.  However, if you use
-Cygwin transfig then you _cannot_ use a build path with spaces in it as
-Cygwin transfig passes paths directly to ghostscript and our build system
-cannot intervene to re-escape the space.
+These can be either Cygwin packages or native Windows.
 
 Ghostscript *must* be on your `PATH`: you cannot simply configure the CMake
 cache variable `GHOSTSCRIPT_EXECUTABLE`, as the fig2dev program executes
