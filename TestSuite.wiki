@@ -216,6 +216,8 @@ And on 64-bit Windows XP:
 > ctest -S ../withwiki/trunk/suite/runsuite.cmake
 
 The following tests FAILED:
+
+The following tests FAILED:
 No tests were found!!!
 No tests were found!!!
 No tests were found!!!
@@ -227,7 +229,7 @@ RESULTS
 
 debug-external-32: build successful; no tests for this build
 debug-external-64: build successful; no tests for this build
-debug-internal-32: 69 tests passed, **** 24 tests failed: ****
+debug-internal-32: 72 tests passed, **** 21 tests failed: ****
         code_api|win32.aslr-dll 
         code_api|win32.delaybind 
         code_api|win32.multisec 
@@ -237,23 +239,20 @@ debug-internal-32: 69 tests passed, **** 24 tests failed: ****
         code_api|win32.reload-newaddr 
         code_api|win32.reload-race 
         code_api|win32.section-max 
-        code_api|win32.getthreadcontext =>  Application E:\derek\opensource\build_suite\build_debug-internal-32\suite\tests\bin\win32.getthreadcontext.exe (2528).  Internal Error Internal DynamoRIO Error: E:/derek/opensource/withwiki/trunk/core/synch.c:379 false 
+        code_api|win32.getthreadcontext =>  Application E:\derek\opensource\build_suite\build_debug-internal-32\suite\tests\bin\win32.getthreadcontext.exe (1424).  Internal Error Internal DynamoRIO Error: E:/derek/dr/linux/opensource/core/synch.c:379 false 
         code_api|win32.hookerfirst 
-        code_api|win32.tls =>  Application E:\derek\opensource\build_suite\build_debug-internal-32\suite\tests\bin\win32.tls.exe (2004).  Internal Error Internal DynamoRIO Error: E:/derek/opensource/withwiki/trunk/core/synch.c:379 false 
+        code_api|win32.tls =>  Application E:\derek\opensource\build_suite\build_debug-internal-32\suite\tests\bin\win32.tls.exe (2920).  Internal Error Internal DynamoRIO Error: E:/derek/dr/linux/opensource/core/synch.c:379 false 
         code_api|security-win32.aslr-ind 
-        code_api|security-win32.codemod-threads =>  Application E:\derek\opensource\build_suite\build_debug-internal-32\suite\tests\bin\security-win32.codemod-threads.exe (1592).  Internal Error Internal DynamoRIO Error: E:/derek/opensource/withwiki/trunk/core/utils.c:1413 false 
-        code_api|security-win32.except-execution =>  Application E:\derek\opensource\build_suite\build_debug-internal-32\suite\tests\bin\security-win32.except-execution.exe (3020).  Internal Error Internal DynamoRIO Error: E:/derek/opensource/withwiki/trunk/core/synch.c:379 false 
+        code_api|security-win32.except-execution =>  Application E:\derek\opensource\build_suite\build_debug-internal-32\suite\tests\bin\security-win32.except-execution.exe (1972).  Internal Error Internal DynamoRIO Error: E:/derek/dr/linux/opensource/core/synch.c:379 false 
         code_api|security-win32.gbop-test 
         code_api|security-win32.hooker-ntdll 
         code_api|security-win32.secalign-fixed 
         code_api|security-win32.sec-fixed 
         code_api|security-win32.sec-xdata 
+        code_api|security-win32.TestNTFlush 
         code_api|client.syscall 
-        code_api|client.events 
-        code_api,thread_private|client.events 
-        code_api,disable_traces|client.events 
-debug-internal-64: 43 tests passed, **** 28 tests failed: ****
-        code_api|common.decode-stress =>  Application E:\derek\opensource\build_suite\build_debug-internal-64\suite\tests\bin\common.decode.exe (212).  Internal Error Internal DynamoRIO Error: E:/derek/opensource/withwiki/trunk/core/x86/arch.c:3520 !spill_xcx_outstanding || mc.xcx == (reg_t) get_tls(os_tls_offset((ushort)reg_spill_tls_offs(REG_XCX))) 
+debug-internal-64: 46 tests passed, **** 25 tests failed: ****
+        code_api|common.decode-stress =>  Application E:\derek\opensource\build_suite\build_debug-internal-64\suite\tests\bin\common.decode.exe (2168).  Internal Error Internal DynamoRIO Error: E:/derek/dr/linux/opensource/core/x86/arch.c:3520 !spill_xcx_outstanding || mc.xcx == (reg_t) get_tls(os_tls_offset((ushort)reg_spill_tls_offs(REG_XCX))) 
         code_api|win32.aslr-dll 
         code_api|win32.callback 
         code_api|win32.delaybind 
@@ -270,17 +269,14 @@ debug-internal-64: 43 tests passed, **** 28 tests failed: ****
         code_api|security-win32.secalign-fixed 
         code_api|security-win32.sec-fixed 
         code_api|security-win32.sec-xdata 
-        code_api|security-win32.TestNTFlush 
+        code_api|security-win32.TestNTFlush =>  Application E:\derek\opensource\build_suite\build_debug-internal-64\suite\tests\bin\security-win32.TestNTFlush.exe (2784).  Internal Error Internal DynamoRIO Error: E:/derek/dr/linux/opensource/core/vmareas.c:917 !(start  v-buf[i].end  end  v-buf[i].start) || !TEST(VECTOR_NEVER_OVERLAP, v-flags) 
         code_api|security-common.ret_noncall_trace 
         code_api|security-common.TestAllocWE 
         code_api|security-common.TestMemProtChg 
         code_api|client.cleancall 
         code_api|client.syscall 
-        code_api|client.events 
         code_api|client.cbr3 
         code_api|client.cbr4 
-        code_api,thread_private|client.events 
-        code_api,disable_traces|client.events 
 release-external-32: build successful; no tests for this build
 release-external-64: build successful; no tests for this build
 vmsafe-debug-internal-32: build successful; no tests for this build
