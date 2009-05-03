@@ -161,16 +161,25 @@ DynamoRIO contains several distinct components:
   * libutil/ = library used by drdeploy.exe and DRgui
   * suite/ = tests
 
-All components are combined into a single CMake project, except for suite/:
-we have not yet re-added tests support after converting the key components
-CMake (see issue 65).
+All components are combined into a single CMake project.
 
 == Configuring Your Build ==
 
-In your shell (set up for building with your compiler), create a build
-directory.  Invoke the CMake GUI from the build directory, pointing at the
-source directory.  For example, if your current directory is the base of
-the DynamoRIO tree:
+First, configure your compiler.  On Windows this means setting up the
+environment variables (including `PATH`).  On Linux, if your compiler
+supports both 64-bit and 32-bit targets, you can select the non-default
+type by setting both the `CFLAGS` and `CXXFLAGS` environment variables
+to the flag used to change your compiler's target.  For example:
+
+{{{
+export CFLAGS=-m32
+export CXXFLAGS=-m32
+}}}
+
+Next, in your shell (which you have set up for building with your
+compiler), create a build directory.  Invoke the CMake GUI from the build
+directory, pointing at the source directory.  For example, if your current
+directory is the base of the DynamoRIO tree:
 
 On Windows, from a Cygwin bash shell:
 {{{
@@ -199,7 +208,7 @@ you cannot selected `BUILD_DOCS`):
 
  * BUILD_CORE = whether to build the core
  * BUILD_DOCS = whether to build the documentation
- * BUILD_DRGUI = whether to build the DRgui statitics viewer (Windows-only)
+ * BUILD_DRGUI = whether to build the DRgui statitics viewer (Windows-only).  Note that DRgui is currently 32-bit only (issue 62), so when building a 64-bit Windows core you will need a separate build directory and configuration for 32-bit in order to build DRgui.
  * BUILD_TOOLS = whether to build the tools (primarily Windows)
  * BUILD_SAMPLES = whether to build the client samples
  * BUILD_TESTS = whether to build the tests
@@ -207,7 +216,6 @@ you cannot selected `BUILD_DOCS`):
  * NTDLL_LIBPATH = where ntdll.lib is located (Windows-only)
  * DEBUG = whether to enable asserts and logging
  * INTERNAL = for DynamoRIO developer use
- * X64 = 64-bit.  On Linux you can modify this to change the target bitwidth; on Windows you must change the environment variables to point at the proper compiler (see the Cygwin examples above) prior to invoking CMake, since different toolchain binaries are used for 64-bit versus 32-bit compilation.  Also, note that DRgui is currently 32-bit only (issue 62), so when building a 64-bit Windows core you will need a separate build directory and configuration for 32-bit in order to build DRgui.
  * DISABLE_WARNINGS = useful if your version of gcc produces warnings we have not seen (we compile with warnings-are-errors)
 
 Press Configure and then OK (or `c` and then `g`) to complete the
