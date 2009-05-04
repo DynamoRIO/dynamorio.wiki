@@ -168,12 +168,11 @@ All components are combined into a single CMake project.
 First, configure your compiler.  On Windows this means setting up the
 environment variables (including `PATH`).  On Linux, if your compiler
 supports both 64-bit and 32-bit targets, you can select the non-default
-type by setting both the `CFLAGS` and `CXXFLAGS` environment variables
-to the flag used to change your compiler's target.  For example:
+type by setting the `CFLAGS` environment variable to the flag used to
+change your compiler's target.  For example:
 
 {{{
 export CFLAGS=-m32
-export CXXFLAGS=-m32
 }}}
 
 Next, in your shell (which you have set up for building with your
