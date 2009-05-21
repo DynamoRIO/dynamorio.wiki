@@ -136,11 +136,7 @@ In order to build the documentation, you will additionally need:
   * transfig
   * ghostscript
 
-The tested development workstation setup is Ubuntu 9.04 Desktop 64-bit.  The tested versions of gcc are 4.3.0, 4.1.2, and 3.4.3.  Make sure to install the following packages.
-
-{{{
-sudo apt-get install cmake ia32lib g++ g++-multilib doxygen fig2dev imagemagick
-}}}
+We have tested the following versions of gcc: 4.3.0, 4.1.2, and 3.4.3.
 
 If your machine does not have support for running 32-bit applications and
 its version of binutils is older than 2.18.50 then you'll need to set the
@@ -150,6 +146,17 @@ least version 2.18.50.
 Ghostscript *must* be on your `PATH`: you cannot simply configure the CMake
 cache variable `GHOSTSCRIPT_EXECUTABLE`, as the fig2dev program executes
 ghostscript assuming it is on the `PATH`.
+
+== Setup for Simultaneous 64-bit and 32-bit Building ==
+
+In order to build both 32-bit and 64-bit on the same platform you'll need
+compiler support for targeting both architectures.  For an Ubuntu 64-bit
+installation, select 8.10 or later in order to get cmake version 2.6.
+Then install these packages:
+
+{{{
+sudo apt-get install cmake ia32-libs g++ g++-multilib doxygen transfig imagemagick
+}}}
 
 ----------------
 

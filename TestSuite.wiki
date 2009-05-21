@@ -113,6 +113,9 @@ the build when running the preprocessor.
 The suite/runsuite.cmake script is used to execute a series of builds and
 test runs.  Running `make test` in a single build directory is not
 sufficient to test all of the configurations that we support.
+The test suite requires a development environment that is capable of
+compiling for both 64-bit and 32-bit (see HowToBuild for instructions on
+setting up Ubuntu appropriately).
 
 We have two different suites: the short suite, which is required to be run
 prior to committing code changes (see CommitCriteria), and the long suite,
@@ -196,12 +199,12 @@ RESULTS
 debug-external-32: build successful; no tests for this build
 debug-external-64: build successful; no tests for this build
 debug-internal-32: all 80 tests passed
-debug-internal-64: 70 tests passed, **** 7 tests failed: ****
+debug-internal-64: 72 tests passed, **** 7 tests failed: ****
         code_api|common.decode-bad
         code_api|common.protect-dstack
         code_api|security-common.codemod
         code_api|security-common.ret_noncall_trace
-        code_api|security-common.TestAllocWE
+        code_api|security-common.TestAllocWE =>  Application security-common.TestAllocWE (28078).  Internal Error Internal DynamoRIO Error: /work/dr/tot/opensource/core/x86/arch.c:2747 tdcontext != get_thread_private_dcontext() || INTERNAL_OPTION(stress_recreate_pc) || TEST(FRAG_SELFMOD_SANDBOXED, flags) ||TEST(FRAG_WAS_DELETED, flags)
         code_api|security-common.TestMemProtChg
         code_api|client.cleancall
 release-external-32: build successful; no tests for this build
