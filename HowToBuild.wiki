@@ -241,6 +241,14 @@ uint32, uint64, int32, int64):
 This is really a check for the existence of a typedef and it is normal for
 some such checks to print a "failure" message.
 
+On Windows, if you have both `cl` and `gcc` on your path, you can ensure
+that CMake selects `cl` by setting the `CC` and `CXX` environment
+variables.  For example:
+
+{{{
+CC=cl CXX=cl cmake ..
+}}}
+
 == Building and Installing ==
 
 After the configuration step is complete, type `nmake install` on Windows
