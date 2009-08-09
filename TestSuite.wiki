@@ -38,7 +38,7 @@ enable them, turn on the BUILD_TESTS CMake variable.  For example:
 CTest is used to run the tests with various runtime options.  Each test is
 named to indicate the runtime options and the executable.  The options are
 first, separate by commas, with a pipe delimiting the end of the options.
-The executable has a dot instead of a slash.  Here are some example:
+The executable has a dot instead of a slash.  Here are some examples:
 
 {{{
   code_api|security-common.decode-bad-stack
@@ -119,7 +119,8 @@ setting up Ubuntu appropriately).
 
 We have two different suites: the short suite, which is required to be run
 prior to committing code changes (see CommitCriteria), and the long suite,
-which is meant to be run as a nightly test suite on different platforms.
+which is meant to be run as a nightly test suite on different platforms
+(see [TestSuite#Nightly_Suite Nightly Suite]).
 The suite/tests/CMakeLists.txt file controls which runs are executed for
 each build, while suite/runsuite.cmake lists the builds.  The long suite
 can be executed by using the suite/runsuite_long.cmake wrapper script.
@@ -357,3 +358,12 @@ Include `tools.h` in your test.
 Once the basic test has been set up and tested, following the process for
 checking in code at CommitCriteria to add your test.
 
+= Nightly Suite =
+
+The long test suite is run on several different platforms to serve as a
+nightly or weekly regression test suite.  The results are submitted to a
+CDash server.  Currently the CDash results are accessible only by DynamoRIO
+developers.
+
+To set up the nightly suite on a new machine, follow the instructions in
+the suite/nightly.cmake file.
