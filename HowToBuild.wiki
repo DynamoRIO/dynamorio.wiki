@@ -158,6 +158,14 @@ Then install these packages:
 sudo apt-get install cmake ia32-libs g++ g++-multilib doxygen transfig imagemagick
 }}}
 
+For 64-bit Fedora, you'll need this package to build the samples:
+
+{{{
+yum -y install glibc-devel.i586
+}}}
+
+That package may be named `glibc-devel.i386` for older Fedora versions.
+
 ----------------
 
 = Building with CMake =
@@ -249,6 +257,13 @@ variables.  For example:
 CC=cl CXX=cl cmake ..
 }}}
 
+To improve compilation speed on Windows, if you have CMake 2.8 or later,
+you can turn off the progress and status messages with this CMake define:
+
+{{{
+-DCMAKE_RULE_MESSAGES:BOOL=OFF
+}}}
+
 == Building and Installing ==
 
 After the configuration step is complete, type `nmake install` on Windows
@@ -317,6 +332,16 @@ cmake -G"Unix Makefiles" -DCMAKE_GENERATOR_CC=cl -DCMAKE_GENERATOR_CXX=cl ..
 If you see this error from cygwin make: 
 {{{ 
 *** target pattern contains no `%'. 
+}}} 
+
+Or during cmake configuration:
+{{{ 
+Detecting C compiler ABI info - failed
+}}} 
+
+That may not fail the configuration and you may see a later fatal failure:
+{{{ 
+if had incorrect arguments: ${sizeof_void} EQUAL 8 (Unknown arguments specified).
 }}} 
 
 Then you need to switch to a version of make that supports colons in paths.
