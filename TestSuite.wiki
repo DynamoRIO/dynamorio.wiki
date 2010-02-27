@@ -173,7 +173,8 @@ comes from the .tiff intermediate files.
 == Known Test Failures ==
 
 Unfortunately our test suite is not as clean as it could be.  We have a
-number of known test failures.  The causes include:
+number of known test failures on Windows and temporarily-disabled tests on
+both platforms.  The causes include:
 
  * Non-deterministic test output
  * Tests that don't build (e.g., for ARCH=x64: see issue 16)
@@ -187,7 +188,6 @@ can be ignored):
 {{{
 > ctest -S /work/opensource/withwiki/trunk/suite/runsuite.cmake
 
-The following tests FAILED:
 No tests were found!!!
 No tests were found!!!
 No tests were found!!!
@@ -199,14 +199,8 @@ RESULTS
 
 debug-external-32: build successful; no tests for this build
 debug-external-64: build successful; no tests for this build
-debug-internal-32: all 80 tests passed
-debug-internal-64: 72 tests passed, **** 6 tests failed: ****
-        code_api|common.decode-bad
-        code_api|security-common.codemod
-        code_api|security-common.ret_noncall_trace
-        code_api|security-common.TestAllocWE =>  Application security-common.TestAllocWE (28078).  Internal Error Internal DynamoRIO Error: /work/dr/tot/opensource/core/x86/arch.c:2747 tdcontext != get_thread_private_dcontext() || INTERNAL_OPTION(stress_recreate_pc) || TEST(FRAG_SELFMOD_SANDBOXED, flags) ||TEST(FRAG_WAS_DELETED, flags)
-        code_api|security-common.TestMemProtChg
-        code_api|client.cleancall
+debug-internal-32: all 83 tests passed
+debug-internal-64: all 82 tests passed
 release-external-32: build successful; no tests for this build
 release-external-64: build successful; no tests for this build
 vmsafe-debug-internal-32: build successful; no tests for this build
