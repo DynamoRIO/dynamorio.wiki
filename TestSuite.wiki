@@ -200,9 +200,8 @@ RESULTS
 debug-external-32: build successful; no tests for this build
 debug-external-64: build successful; no tests for this build
 debug-internal-32: all 80 tests passed
-debug-internal-64: 72 tests passed, **** 7 tests failed: ****
+debug-internal-64: 72 tests passed, **** 6 tests failed: ****
         code_api|common.decode-bad
-        code_api|common.protect-dstack
         code_api|security-common.codemod
         code_api|security-common.ret_noncall_trace
         code_api|security-common.TestAllocWE =>  Application security-common.TestAllocWE (28078).  Internal Error Internal DynamoRIO Error: /work/dr/tot/opensource/core/x86/arch.c:2747 tdcontext != get_thread_private_dcontext() || INTERNAL_OPTION(stress_recreate_pc) || TEST(FRAG_SELFMOD_SANDBOXED, flags) ||TEST(FRAG_WAS_DELETED, flags)
@@ -324,7 +323,6 @@ Test failures that are filed as Issues:
     * security-win32/ret-SEH
     * runall/initapc
  * Issue 16: tests not running updated properly on X64.  Such tests include:
-    * common/protect-dstack
     * win32/fpe
 
  * Issue 22: ASSERT in detach_test
