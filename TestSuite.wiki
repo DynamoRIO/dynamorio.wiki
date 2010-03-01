@@ -231,24 +231,19 @@ debug-internal-32: 87 tests passed, **** 4 tests failed: ****
         code_api|security-win32.hooker-ntdll 
         code_api|security-win32.hooker 
         code_api|security-win32.TestNTFlush 
-debug-internal-64: 57 tests passed, **** 12 tests failed: ****
-        code_api|common.decode-stress =>  Application F:\derek\build_suite\build_debug-internal-64\suite\tests\bin\common.decode.exe (2728).  Internal Error Internal DynamoRIO Error: E:/derek/opensource/withwiki/trunk/core/x86/arch.c:3594 !spill_xcx_outstanding || mc.xcx == (reg_t) get_tls(os_tls_offset((ushort)reg_spill_tls_offs(REG_XCX))) 
-        code_api|win32.protect-datasec 
-        code_api|win32.section-max 
-        code_api|win32.reload-race =>                                   <Value>CURIOSITY : (0)  fragment_add_ibl_target unknown reason in file E:/derek/opensource/withwiki/trunk/core/fragment.c line 4425;CURIOSITY : (0)  fragment_add_ibl_target unknown reason in file E:/derek/opensource/withwiki/trunk/core/fragment.c line 4425;CURIOSITY : (0)  fragment_add_ibl_target unknown reason in file E:/derek/opensource/withwiki/trunk/core/fragment.c line 4425;CURIOSITY : (0)  fragment_add_ibl_target unknown reason in file E:/derek/opensource/withwiki/trunk/core/fragment.c line 4425
+debug-internal-64: 63 tests passed, **** 6 tests failed: ****
         code_api|security-win32.apc-shellcode 
         code_api|win32.reload 
-        code_api|security-win32.TestNTFlush =>  Application F:\derek\build_suite\build_debug-internal-64\suite\tests\bin\security-win32.TestNTFlush.exe (2496).  Internal Error Internal DynamoRIO Error: E:/derek/opensource/withwiki/trunk/core/vmareas.c:917 !(start  v-buf[i].end  end  v-buf[i].start) || !TEST(VECTOR_NEVER_OVERLAP, v-flags) 
-        code_api|security-common.TestMemProtChg 
+        code_api|win32.reload-race =>  Application F:\derek\build_suite\build_debug-internal-64\suite\tests\bin\win32.reload-race.exe (2536).  Internal Error Internal DynamoRIO Error: E:/derek/opensource/withwiki/trunk/core/vmareas.c:981 TEST(VM_UNMOD_IMAGE, v-buf[i].vm_flags) || !TEST(VM_UNMOD_IMAGE, vm_flags)                           <Value>CURIOSITY : !executable_vm_area_overlap(base, base + size, (0) ) in file E:/derek/opensource/withwiki/trunk/core/vmareas.c line 5767
+        code_api|security-win32.TestNTFlush =>  Application F:\derek\build_suite\build_debug-internal-64\suite\tests\bin\security-win32.TestNTFlush.exe (2964).  Internal Error Internal DynamoRIO Error: E:/derek/opensource/withwiki/trunk/core/vmareas.c:917 !(start  v-buf[i].end  end  v-buf[i].start) || !TEST(VECTOR_NEVER_OVERLAP, v-flags) 
         code_api|security-common.TestAllocWE 
-        code_api|win32.callback 
-        code_api|client.cbr4 
-        code_api|client.cbr3 
+        code_api|security-common.TestMemProtChg 
 release-external-32: build successful; no tests for this build
 release-external-64: build successful; no tests for this build
 vmsafe-debug-internal-32: build successful; no tests for this build
 vps-debug-internal-32: build successful; no tests for this build
 }}}
+
 
 Test failures that are filed as Issues:
 
@@ -292,10 +287,10 @@ Test failures that are filed as Issues:
  * Issue 22: ASSERT in detach_test
  * Issue 105: linux CRASH suite/tests/common/decode 32-bit test_modrm16
  * Issue 110: threadexit test failure due to concurrent output: switch to direct system call output 
- * Issue 123: ASSERT (TOTx64 common.decode-stress) x86/arch.c:3520 !spill_xcx_outstanding || mc.xcx == ... 
  * Issue 124: ASSERT (TOT security-win32.codemod-threads) utils.c:1413 false (unknown hash function?) 
  * Issue 125: re-enable tests: linux.vfork, linux.vfork-fib, win32.debugger, security-common.selfmod-big 
  * Issue 126: remove non-determinism from client.events test 
+ * Issue 267: CURIOSITY win32.reload-race test: fragment_add_ibl_target unknown reason
 
 Any effort put into cleaning up the test failures and moving toward zero
 expected failures is greatly appreciated.
