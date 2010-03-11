@@ -16,4 +16,7 @@ being committed to the repository:
 
 When you are ready to commit, be sure to include the Issue number in the
 commit log message, and to resolve the Issue with a message indicating the
-commit revision number.
+commit revision number.  If you use the exact string "Fixes issue NNNNN"
+(where NNNNN is replaced by an Issue number) the svn commit will
+auto-update the Issue to say "Fixed".  You can see other options at
+http://code.google.com/p/support/wiki/IssueTracker#Integration_with_version_control.

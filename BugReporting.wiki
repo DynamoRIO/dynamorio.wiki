@@ -18,6 +18,15 @@ Issue involving a bug:
    exception address.  If you were able to acquire the DynamoRIO file and
    line number (via tools/address_query.pl), include that as well.
 
+   If the bug may prove hard to reproduce for a developer, whether because
+   it is non-deterministic or it involves an unusual application or
+   libraries or platform, provide a "livedump".  The `-dumpcore_mask`
+   runtime option controls when livedumps are created.  Run with
+   `-dumpcore_mask 0x8bff` to ask for livedumps on common failures such
+   as DynamoRIO crashes and client crashes.  Compress the resulting
+   <logdir>/<appname>.<pid>.00000000.ldmp file (it should shrink quite
+   a bit) and attach to the Issue report.
+
  * APP CRASH
 
    An application crash. The application's behavior under DynamoRIO is
