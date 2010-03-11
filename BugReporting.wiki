@@ -24,7 +24,7 @@ Issue involving a bug:
    runtime option controls when livedumps are created.  Run with
    `-dumpcore_mask 0x8bff` to ask for livedumps on common failures such
    as DynamoRIO crashes and client crashes.  Compress the resulting
-   <logdir>/<appname>.<pid>.00000000.ldmp file (it should shrink quite
+   `<logdir>/<appname>.<pid>.00000000.ldmp` file (it should shrink quite
    a bit) and attach to the Issue report.
 
  * APP CRASH
