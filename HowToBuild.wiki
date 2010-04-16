@@ -176,8 +176,8 @@ DynamoRIO contains several distinct components:
 
   * core/ = the core tool engine shared library
   * api/ = the documentation and sample clients
-  * tools/ = various tools, including for deployment (dynamorio and drdeploy.exe) and statistics viewing (DRgui)
-  * libutil/ = library used by drdeploy.exe and DRgui
+  * tools/ = various tools, including for deployment (drdeploy.in and drdeploy.c) and statistics viewing (DRgui)
+  * libutil/ = library used by drdeploy.c and DRgui
   * suite/ = tests
 
 All components are combined into a single CMake project.
@@ -381,11 +381,9 @@ faster than building under Cygwin.
 
 Here are some tips beyond the information in the API documentation:
 
-== Running drinject.exe on Windows ==
+== Running drrun.exe on Windows ==
 
-I use the following in my `.bashrc` (using the internal version of
-drinject, `drinjectx`, which takes options from the DYNAMORIO_OPTIONS
-environment variable):
+I use the following in my `.bashrc`:
 
 {{{
 function rundr {
@@ -393,6 +391,13 @@ function rundr {
     shift;
     build=$1;
     shift;
+    # support running from build dir
+    if test -e $DYNAMORIO_HOME/bin/drrun ; then
+        arch=""
+    fi
+    if test -e $DYNAMORIO_HOME/lib/dynamorio.dll ; then
+        build=""
+    fi
     # optional args to drinject
     injectargs=""
     while [ ${1:0:1} == "-" ]; do
@@ -403,8 +408,7 @@ function rundr {
     app=$1;
     shift;
     echo "using $DYNAMORIO_HOME/lib${arch}/${build}/dynamorio.dll" >&2;
-    /usr/bin/time $DYNAMORIO_HOME/bin${arch}/drinjectx.exe ${injectargs} \
-      ${DYNAMORIO_HOME//\//\\\\}\\\\lib${arch}\\\\${build}\\\\dynamorio.dll "$app" $*;
+    /usr/bin/time $DYNAMORIO_HOME/bin${arch}/drrun.exe ${injectargs} -use_dll ${DYNAMORIO_HOME}/lib${arch}/${build}/dynamorio.dll -ops "$DYNAMORIO_OPTIONS" "$app" $*;
 }
 
 alias rio='rundr 32 release -mem -stats'
@@ -416,8 +420,8 @@ alias drio64='rundr 64 debug -mem -stats'
 == Running dynamorio on Linux ==
 
 Because the built-from-source layout does not quite match the release
-package layout (tools/dynamorio versus bin/drdeploy) I use the following in
-my `.bashrc`:
+package layout (bin and lib vs bin{32,64} and lib{32,64}/{debug,release}) I
+use the following in my `.bashrc`:
 
 {{{
 function usebuild {
@@ -427,8 +431,8 @@ function usebuild {
 function runrio {
     arch=${1:-64};
     shift;
-    if test -e $DYNAMORIO_HOME/bin${arch}/drdeploy ; then
-        $DYNAMORIO_HOME/bin${arch}/drdeploy -${arch} $*;
+    if test -e $DYNAMORIO_HOME/bin${arch}/drrun ; then
+        $DYNAMORIO_HOME/bin${arch}/drrun -${arch} $*;
     elif test -e $DYNAMORIO_HOME/bin/runstats ; then
         # from within a build dir: no lib32/debug, etc.
         # no -debug
@@ -437,8 +441,8 @@ function runrio {
         $DYNAMORIO_HOME/bin/runstats \
             -env LD_LIBRARY_PATH "${DYNAMORIO_HOME}/lib:${LD_LIBRARY_PATH}" \
             -env LD_PRELOAD "libdrpreload.so libdynamorio.so" $arg1 $*;
-   else
-        $DYNAMORIO_HOME/../tools/dynamorio -${arch} $*;
+    else
+        echo Error: invalid home $DYNAMORIO_HOME
     fi
 }
 alias rio='runrio 32'
