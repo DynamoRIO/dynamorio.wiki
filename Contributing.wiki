@@ -6,6 +6,13 @@ If you would like to contribute an individual source code change to
 DynamoRIO, open an Issue of type Code Review (Type-Review) and attach the
 diff of the change.
 
+To contribute a new client framework or set of client utility routines,
+consider adding a new DynamoRIO Extension.  A DynamoRIO Extension is a
+shared or static library that is packaged with DynamoRIO for easy use by
+clients.  Its sources live in the DynamoRIO repository in the ext/
+directory, and its documentation is included as a section in the DynamoRIO
+documentation.
+
 If you would like to become a project member and contribute directly, you
 will need to agree to the following conditions.  By accepting write access
 to the repository you are implicitly agreeing to these conditions:

@@ -13,6 +13,13 @@ removed.  Once it is proven to be worthwhile and robust, the option can be
 turned on by default.
 </li>
 
+<li>For new client frameworks, or utility routines that are not present in
+DynamoRIO itself, consider adding the feature(s) as a DynamoRIO Extension.
+A DynamoRIO Extension is a shared or static library that is packaged with
+DynamoRIO for easy use by clients.  Its sources live in the DynamoRIO
+repository in the ext/ directory, and its documentation is included as a
+section in the DynamoRIO documentation.</li>
+
 <li>Code reviews are required for any commit, regardless of how trivial.
 </li>
 
