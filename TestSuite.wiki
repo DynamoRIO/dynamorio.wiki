@@ -171,8 +171,28 @@ It also looks for DynamoRIO crashes, asserts, and curiosities and displays
 those.
 
 Note that the build directories are quite large.  For a short suite on
-Linux they occupy about 800MB altogether.  Over one-third of that space
-comes from the .tiff intermediate files.
+Linux they occupy about 600MB altogether.
+
+== Pre-Commit Test Suite Over Ssh  ==
+
+The runsuite_ssh.cmake script can be used to launch the pre-commit test
+suite on a remote machine over ssh.  Remote Windows machines are supported
+when using cygwin sshd on the remote machine.  Both rsync and ssh must be
+installed on the local and remote machines, and RSA-key passwordless
+authentication is recommended.
+
+{{{
+  cd /my/checkout && cmake -DHOST=dr-ubuntu -P suite/runsuite_ssh.cmake
+}}}
+
+For a remote Windows machine, cygpath must be on the path, and the
+REMOTE_WINDOWS variable must be set to properly convert paths:
+
+{{{
+  cmake -DHOST=mylaptop -DUSER=derek -DREMOTE_WINDOWS=ON -P /my/checkout/suite/runsuite_ssh.cmake
+}}}
+
+The comments at the top of runsuite_ssh.cmake describe additional options.
 
 == Known Test Failures ==
 
