@@ -355,6 +355,9 @@ available in the make/ directory.  I recommend copying it into your
 cmake -DCMAKE_MAKE_PROGRAM=$SYSTEMDRIVE/cygwin/usr/local/bin/make.exe
 }}}
 
+If you have a very recent cygwin installation you may need to put
+cygintl-2.dll from the make/ directory into /usr/local/bin as well.
+
 Now you can build in parallel, which reduces build time:
 
 {{{
