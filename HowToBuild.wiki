@@ -47,11 +47,15 @@ compiler.  For example, this could be the `cmd` shell or a Cygwin shell.
 You need to set the environment variables `INCLUDE`, `LIB`, `LIBPATH`, and
 `PATH` to point at the proper directories for your compiler.  You can use
 the `vcvarsall.bat` script that comes with the compiler (in the `VC`
-directory) to set these variables for the `cmd` shell.  For a Cygwin bash
-shell, you need to translate the `vcvars` commands into bash commands.
-Below is an example of some bash functions that can be invoked to set the
-proper environment variables.  Note the use of _mixed paths_ (i.e., using a
-drive letter but forward slashes) for all variables except for `PATH`:
+directory) to set these variables for the `cmd` shell.  For 64-bit, be sure
+to use `vcvarsall.bat amd64`, or directly run `vcvarsamd64.bat`.  Do NOT
+use `vcvarsall.bat x86_amd64` or `vcvarsx86_amd64.bat`.
+
+For a Cygwin bash shell, you need to translate the `vcvars` commands into
+bash commands.  Below is an example of some bash functions that can be
+invoked to set the proper environment variables.  Note the use of _mixed
+paths_ (i.e., using a drive letter but forward slashes) for all variables
+except for `PATH`:
 
 {{{
 export VCROOT=`cygpath -dm "c:/Program Files/Microsoft Visual Studio 8"`
