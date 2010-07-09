@@ -274,7 +274,7 @@ you can turn off the progress and status messages with this CMake define:
 After the configuration step is complete, type `nmake install` on Windows
 or `make install` on Linux.
 
-== Examples of Building DynamoRIO in Windows-XP 64bit in cmd  ==
+== An Example of Building DynamoRIO in Windows-XP 64bit in cmd  ==
  * step 1: set INCLUDE, LIB, LIBPATH, and PATH
 {{{
 E:\>"c:\Program Files (x86)\Microsoft Visual Studio 8\VC\vcvarsall.bat" 
