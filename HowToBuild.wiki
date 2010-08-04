@@ -281,7 +281,7 @@ E:\>"c:\Program Files (x86)\Microsoft Visual Studio 8\VC\vcvarsall.bat"
 }}} 
  or for 64-bit build 
 {{{
-E:\>"c:\Program Files (x86)\Microsoft Visual Studio 8\VC\vcvarsall.bat amd64"
+E:\>"c:\Program Files (x86)\Microsoft Visual Studio 8\VC\vcvarsall.bat" amd64
 }}} 
  * step 2: get dynamorio source to e:\dynamorio via svn
  * step 3: in e:\dynamorio, create a directory for building
