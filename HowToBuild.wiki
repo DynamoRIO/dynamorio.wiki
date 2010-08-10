@@ -291,7 +291,7 @@ cd build
 }}}
  * step 4: configure using cmake
 {{{
-E:\>"c:\Program Files (x86)\CMake 2.6\bin\CMakeSetup.exe" ..\
+E:\dynamorio\build\>"c:\Program Files (x86)\CMake 2.6\bin\CMakeSetup.exe" ..\
 }}}
    * step 4.1: click "Configure" button
    * step 4.2: select "NMake Makefiles"
@@ -299,7 +299,7 @@ E:\>"c:\Program Files (x86)\CMake 2.6\bin\CMakeSetup.exe" ..\
    * step 4.4: generate configuration file
  * step 5: build and install
 {{{
-E:\>nmake install
+E:\dynamorio\build\>nmake install
 }}}
 
 == Configuring in Batch Mode ==
