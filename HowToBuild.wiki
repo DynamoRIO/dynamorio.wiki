@@ -200,7 +200,9 @@ export CFLAGS=-m32
 }}}
 
 Next, in your shell (which you have set up for building with your
-compiler), create a build directory.  Invoke the CMake GUI from the build
+compiler), create a build directory. 
+You cannot build DynamoRIO from source code directory directly!
+Invoke the CMake GUI from the build
 directory, pointing at the source directory.  For example, if your current
 directory is the base of the DynamoRIO tree:
 
@@ -218,7 +220,7 @@ cd build
 cmake-gui ..
 }}}
 
-Alternatively, `ccmake`, the curses-based GUI, can be used on Linux.
+Alternatively, `ccmake`, the curses-based GUI, can be used on Linux. 
 
 On Windows, select "NMake Makefiles" (though see below for instructions to
 use "Unix Makefiles") and press the Configure button once; on Linux, press
