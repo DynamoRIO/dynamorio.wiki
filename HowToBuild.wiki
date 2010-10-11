@@ -346,7 +346,7 @@ Or:
 }}}
 
 With the latter command you can also change the configuration, but be sure
-to do a `make clean` prior to building as CMake does not performance
+to do a `make clean` prior to building as CMake does not perform
 dependence checking on this type of modification.  As an example:
 
 {{{
