@@ -1,5 +1,6 @@
 #summary Instructions for building DynamoRIO
 #labels Phase-Deploy
+<wiki:toc max_depth="2" />
 
 = Work In Progress =
 
