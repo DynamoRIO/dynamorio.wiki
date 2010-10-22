@@ -1,4 +1,5 @@
 #summary Policies for contributors to DynamoRIO
+<wiki:toc max_depth="2" />
 
 = Contributing to DynamoRIO =
 

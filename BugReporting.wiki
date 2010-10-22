@@ -1,4 +1,5 @@
 #summary How to file an Issue
+<wiki:toc max_depth="2" />
 
 = Issue Tracking =
 

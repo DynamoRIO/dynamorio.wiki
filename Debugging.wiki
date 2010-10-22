@@ -1,4 +1,5 @@
 #summary Debugging tips
+<wiki:toc max_depth="2" />
 
 = Debugging Tips =
 

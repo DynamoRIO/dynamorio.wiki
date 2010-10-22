@@ -1,4 +1,5 @@
 #summary Code review policies
+<wiki:toc max_depth="2" />
 
 = Code Reviews =
 
