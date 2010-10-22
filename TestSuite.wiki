@@ -1,4 +1,5 @@
 #summary Instructions on setting up and running the regression test suite
+<wiki:toc max_depth="2" />
 
 = Regression Test Suite =
 
