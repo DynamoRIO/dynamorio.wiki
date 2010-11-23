@@ -57,6 +57,12 @@ You'll need to either check out /reviews/ at ../reviews from your trunk/
 checkout with the proposed changes, or point at your /reviews/ checkout
 with the REVIEWS CMake variable.
 
+The make/codereview.cmake script is not able to query for passwords.  If
+you have not run upload.py before, or have asked not to cache cookies, you
+will need to run it manually.  The command line will be displayed by
+make/codereview.cmake.  If you do not have svn authentication cached, the
+svn command at the end of make/codereview.cmake will hang.
+
 By default, codereview.cmake does a dry run and does not commit nor send to
 Rietveld.  This allows you to examine the diff file and view any coding
 style violations that the script found prior to sending out the official
