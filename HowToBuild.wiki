@@ -2,9 +2,9 @@
 #labels Phase-Deploy
 <wiki:toc max_depth="2" />
 
-= Work In Progress =
+= History =
 
-DynamoRIO's build system is a work-in-progress, being converted from a
+DynamoRIO's build system is was recently converted from a
 proprietary product to an open source project.  For a proprietary product,
 the proper approach is to standardize the entire toolchain and place it
 either in the repository or on a server, in order to accurately build on
@@ -17,10 +17,9 @@ supported versions for each tool for each version of DynamoRIO).  Thus,
 we're in the process of moving from a model of only supporting a single
 version of each tool to a model where we support as many versions as
 possible.  There are many issues there as different versions of a compiler
-bring up different subtle issues.
-
-We have just shifted from Makefiles to CMake.  Please report any issues you
-encounter with the new build system.
+bring up different subtle issues.  We are using CMake to help out here, but
+we still only support certain compilers.  Please report any issues you
+encounter with the new build system so we can broaden its supported platforms.
 
 = Windows Setup =
 
@@ -30,14 +29,15 @@ CMake and a few other tools, in order to build DynamoRIO on Windows.
 == Compiler ==
 
 First, you need the compiler, linker, and associated tools.
-You must install either Visual
-Studio 2005 or the Vista SDK (6.1.6000) (with x64 libraries and compilers
-if you want to build for 64-bit, of course).  If using Visual Studio,
+You must install either Visual Studio 2008, Visual
+Studio 2005, or the Vista SDK (6.1.6000) (with x64 libraries and compilers
+if you want to build for 64-bit, of course: including those is NOT the default
+for a Visual Studio install!).  If using Visual Studio 2005,
 you'll need Visual Studio 2005 Service Pack 1 to build the tests; if not
 building the tests, the service pack is not needed.
 The Vista SDK is missing MFC libraries and cannot be used to build DRgui
 (unless you have a Visual Studio 98 installation, in which case point the
-VSROOT environment variable at it).   For that reason, Visual Studio 2005 is
+VSROOT environment variable at it).   For that reason, Visual Studio is
 preferred.  However, the Vista SDK can be used to build everything else, so
 if you do not need the statistics viewer it will work just fine; however,
 currently you must manually set the path to ml64 (see issue 73) and
@@ -141,7 +141,7 @@ In order to build the documentation, you will additionally need:
   * transfig
   * ghostscript
 
-We have tested the following versions of gcc: 4.3.0, 4.1.2, and 3.4.3.
+We have tested the following versions of gcc: 4.4.3, 4.3.0, 4.1.2, and 3.4.3.
 
 If your machine does not have support for running 32-bit applications and
 its version of binutils is older than 2.18.50 then you'll need to set the
