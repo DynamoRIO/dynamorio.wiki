@@ -4,7 +4,7 @@
 
 = History =
 
-DynamoRIO's build system is was recently converted from a
+DynamoRIO's build system was recently converted from a
 proprietary product to an open source project.  For a proprietary product,
 the proper approach is to standardize the entire toolchain and place it
 either in the repository or on a server, in order to accurately build on
@@ -17,7 +17,9 @@ supported versions for each tool for each version of DynamoRIO).  Thus,
 we're in the process of moving from a model of only supporting a single
 version of each tool to a model where we support as many versions as
 possible.  There are many issues there as different versions of a compiler
-bring up different subtle issues.  We are using CMake to help out here, but
+bring up different subtle issues, especially with software like DynamoRIO
+that is different from typical applications in how it is built and used.
+We are using CMake to help out here, but
 we still only support certain compilers.  Please report any issues you
 encounter with the new build system so we can broaden its supported platforms.
 
