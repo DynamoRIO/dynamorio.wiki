@@ -31,6 +31,10 @@ your new feature.
 regression suite runs for the option.
 </li>
 
+<li>If your feature involves new API routines, consider adding a new
+sample client that uses the feature.
+</li>
+
 <li>If your feature is user-visible, add it to api/docs/release.dox in
 the list of new features added to the next release.
 </li>

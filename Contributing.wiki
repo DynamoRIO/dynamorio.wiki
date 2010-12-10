@@ -18,16 +18,14 @@ If you would like to become a project member and contribute directly, you
 will need to agree to the following conditions.  By accepting write access
 to the repository you are implicitly agreeing to these conditions:
 
-  * *Copyright Assignment*
+  * *Copyright*
 
-    You agree to assign the copyright to your contributions to Derek
-    Bruening.  This simplifies the licensing.  The ACKNOWLEDGEMENTS file is
-    used to credit authors.
+    You agree to grant the DynamoRIO maintainers the right to distribute
+    your contributions under an OSI-approved BSD license.
 
-    For significant contributions, such as adding an entire client, we can
-    negotiate an alternative ahead of time: you keep the copyright but
-    agree to grant Derek Bruening the right to distribute the contributions
-    under an OSI-approved BSD license.
+    For minor contributions, you agree to assign copyright to the existing
+    copyright holders, to maintain flexibility in future open-source
+    licensing.  We use the ACKNOWLEDGEMENTS file to credit authors.
 
   * *Abide By Policies*
 

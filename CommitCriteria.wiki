@@ -1,6 +1,15 @@
 #summary Requirements prior to checking in code changes
 <wiki:toc max_depth="2" />
 
+= Staging Large Commits =
+
+We do not want enormous diffs that are impractical to review because an
+entire polished feature was developed in isolation.  We're not using
+branches, so for a large feature the procedure is to review and commit
+incremental pieces but have everything off by default, either via runtime
+option or ifdef or both, until stable.  Unfinished parts that are committed
+should be clearly labeled as such.
+
 = Pre-Commit Requirements =
 
 Any code change to DynamoRIO must satisfy the following criteria before
