@@ -1,9 +1,6 @@
 #summary Tips for editing DynamoRIO code.
 
-= Introduction =
-
-This page has some tips for editing DynamoRIO code.
-
+<wiki:toc max_depth="1" />
 
 = Ctags =
 
