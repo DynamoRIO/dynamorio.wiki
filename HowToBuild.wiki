@@ -357,6 +357,53 @@ dependence checking on this type of modification.  As an example:
   make clean
 }}}
 
+== Using Visual Studio For Parallel Builds ==
+
+As of version 577, DynamoRIO supports building from Visual Studio.  The /MP
+flag is set by default for not only parallel project builds but parallel file
+builds.  The fastest DynamoRIO build is a Visual Studio build from
+the command line.
+
+First, DynamoRIO requires CMake version 2.8.2 or higher to build from
+Visual Studio.  If you have less than CMake 2.8.4, you'll need to patch
+this file:
+
+{{{
+C:/Program Files (x86)/CMake 2.8/share/cmake-2.8/Modules/CMakeDetermineASMCompiler.cmake
+}}}
+
+according to the instructions here:
+
+http://public.kitware.com/Bug/view.php?id=11464
+
+Be sure to edit the file as Administrator to avoid the confusing Program
+Files virtual store on Vista or higher.
+
+Then you can generate the Visual Studio project files with something like this:
+
+{{{
+cmake -G"Visual Studio 9 2008" -DDEBUG=ON -DCMAKE_RULE_MESSAGES:BOOL=OFF ../src
+}}}
+
+You can build from the command line (actually for any generator) with this:
+
+{{{
+cmake --build .
+}}}
+
+Due to a cmake bug (http://www.cmake.org/Bug/view.php?id=11830), for a
+release build you need to explicitly say you want release:
+
+{{{
+cmake --build . --config Release 
+}}}
+
+To request a particular target:
+
+{{{
+cmake --build . --target dynamorio
+}}}
+
 == Using Unix Makefiles On Windows For Parallel Builds ==
 
 On Windows you can target "Unix Makefiles" in order to use GNU make and
@@ -415,6 +462,11 @@ for i in `find . -name \*build.make`; do sed -i '/cmake_echo/d;/progress/d' $i; 
 See issue 71 for some representative performance numbers, and for
 instructions on building with Mingw and the MSYS shell, which is a little
 faster than building under Cygwin.
+
+Note that with more recent Visual Studio versions and machines with more
+than two cores we have seen some strange build errors that may be pdb
+creation races.  We recommend using the Visual Studio generator instead if
+you are hitting these problems.
 
 ----------------
 
