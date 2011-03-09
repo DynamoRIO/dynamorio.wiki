@@ -221,6 +221,15 @@ directory with the right pdb file.  Here's an example:
 You may need to specify the size and timestamp to the .reload command, but
 I've never needed to do that.
 
+== Private Libraries ==
+
+Libraries loaded for a client are not on the system library list.
+To identify these modules use the following command:
+
+{{{
+!list -t dynamorio!privmod_t.next -x "dt" -a "dynamorio!privmod_t" @@(dynamorio!modlist)
+}}}
+
 == Debugging .ldmp files ==
 
 .ldmp files are generated automatically by the core in certain failure situations.
