@@ -247,16 +247,11 @@ RESULTS
 
 debug-external-32: build successful; no tests for this build
 debug-external-64: build successful; no tests for this build
-debug-internal-32: 87 tests passed, **** 4 tests failed: ****
-        code_api|win32.hookerfirst 
-        code_api|security-win32.hooker-ntdll 
-        code_api|security-win32.hooker 
-        code_api|security-win32.TestNTFlush 
-debug-internal-64: 63 tests passed, **** 6 tests failed: ****
-        code_api|security-win32.apc-shellcode 
+debug-internal-32: 90 tests passed, **** 2 tests failed: ****
         code_api|win32.reload 
-        code_api|win32.reload-race =>  Application F:\derek\build_suite\build_debug-internal-64\suite\tests\bin\win32.reload-race.exe (2536).  Internal Error Internal DynamoRIO Error: E:/derek/opensource/withwiki/trunk/core/vmareas.c:981 TEST(VM_UNMOD_IMAGE, v-buf[i].vm_flags) || !TEST(VM_UNMOD_IMAGE, vm_flags)                           <Value>CURIOSITY : !executable_vm_area_overlap(base, base + size, (0) ) in file E:/derek/opensource/withwiki/trunk/core/vmareas.c line 5767
-        code_api|security-win32.TestNTFlush =>  Application F:\derek\build_suite\build_debug-internal-64\suite\tests\bin\security-win32.TestNTFlush.exe (2964).  Internal Error Internal DynamoRIO Error: E:/derek/opensource/withwiki/trunk/core/vmareas.c:917 !(start  v-buf[i].end  end  v-buf[i].start) || !TEST(VECTOR_NEVER_OVERLAP, v-flags) 
+        code_api|security-win32.hooker 
+debug-internal-64: 67 tests passed, **** 3 tests failed: ****
+        code_api|security-win32.apc-shellcode 
         code_api|security-common.TestAllocWE 
         code_api|security-common.TestMemProtChg 
 release-external-32: build successful; no tests for this build
