@@ -54,7 +54,9 @@ directory) to set these variables for the `cmd` shell.  For 64-bit, be sure
 to use `vcvarsall.bat amd64`, or directly run `vcvarsamd64.bat`.  Do NOT
 use `vcvarsall.bat x86_amd64` or `vcvarsx86_amd64.bat`.
 
-For a Cygwin bash shell, you need to translate the `vcvars` commands into
+For a Cygwin bash shell, if you wish to use nmake or gnu make (not
+necessary if you use visual studio from the command line), you need to
+translate the `vcvars` commands into
 bash commands.  Below is an example of some bash functions that can be
 invoked to set the proper environment variables.  Note the use of _mixed
 paths_ (i.e., using a drive letter but forward slashes) for all variables
@@ -86,11 +88,13 @@ and `link.exe`.
 
 == Device Driver Kit ==
 
-Install either the Windows 2003 DDK (3790.1830) or the Windows Vista WDK
-(6000) with x64 libraries.  If you're using the Vista SDK instead of Visual
+Install the Windows 7 WDK (7600.16385.1), the  Windows Vista WDK
+(6000), or the Windows 2003 DDK (3790.1830), with x64 libraries.  If you're
+using the Vista SDK instead of Visual 
 Studio 2005, you must install the Vista WDK (for ml64.exe, missing from the
 SDK).  If you install into a non-default location (i.e., other than
-`$SYSTEMDRIVE/WINDDK/3790.1830` or `$SYSTEMDRIVE/WINDDK/6000`) then you
+`$SYSTEMDRIVE/WINDDK/7600.16385.1`, or `$SYSTEMDRIVE/WINDDK/6000`, or
+`$SYSTEMDRIVE/WINDDK/3790.1830`) then you
 must point the DDKROOT environment variable at the base of the DDK/WDK:
 
 {{{
