@@ -383,6 +383,10 @@ http://public.kitware.com/Bug/view.php?id=11464
 Be sure to edit the file as Administrator to avoid the confusing Program
 Files virtual store on Vista or higher.
 
+Also, it seems there is a bug in CMake version 2.8.5 involving assembler type identification.  Use 2.8.6, or the patch here:
+
+http://public.kitware.com/Bug/view.php?id=12358
+
 Then you can generate the Visual Studio project files with something like this:
 
 {{{
