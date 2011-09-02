@@ -11,7 +11,14 @@ api/docs/intro.dox).  Key points are summarized here:
 
  * Use debug builds with notifications turned on to diagnose errors
  * Asserts can be suppressed with the `-ignore_assert_list` option
- * Use `-no_hide` on Windows
+ * Use the load_syms.txt or load_syms64.txt script to locate libraries on Windows (`-no_hide` is no longer necessary (it never helped with the   client library anyway)).  Pre-install these are in tools/windbg-scripts/load_syms and tools/windbg-scripts/load_syms64. I simply change my windbg shortcuts to point at these via -c:
+
+   {{{
+   "C:\Program Files (x86)\Debugging Tools for Windows\windbg.exe" -pt 1 -c "$><E:\derek\dr\git\src\tools\windbg-scripts\load_syms"
+
+   "C:\Program Files\Debugging Tools for Windows (x64)\windbg.exe" -pt 1 -c "$><E:\derek\dr\git\src\tools\windbg-scripts\load_syms64"
+   }}}
+
  * Use read watchpoints instead of breakpoints in application code
 
 
@@ -450,4 +457,3 @@ As another example, if you have a callstack in the file "cstack" with two column
 }}}
 
 See the comments at the top of the script for more information. 
-
