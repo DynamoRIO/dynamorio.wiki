@@ -2,65 +2,105 @@
 #labels Phase-Deploy
 <wiki:toc max_depth="2" />
 
-= History =
+= Building on Linux =
 
-DynamoRIO's build system was recently converted from a
-proprietary product to an open source project.  For a proprietary product,
-the proper approach is to standardize the entire toolchain and place it
-either in the repository or on a server, in order to accurately build on
-old branches.
+== Quick Start ==
 
-However, for an open source project we want to support building on as wide
-a variety of toolchains as possible, and we don't really need to fix bugs
-in old versions (though we could support that by specifying a full range of
-supported versions for each tool for each version of DynamoRIO).  Thus,
-we're in the process of moving from a model of only supporting a single
-version of each tool to a model where we support as many versions as
-possible.  There are many issues there as different versions of a compiler
-bring up different subtle issues, especially with software like DynamoRIO
-that is different from typical applications in how it is built and used.
-We are using CMake to help out here, but
-we still only support certain compilers.  Please report any issues you
-encounter with the new build system so we can broaden its supported platforms.
+To build DynamoRIO in release mode Linux, use the following commands as a guide.
 
-= Windows Setup =
+{{{
+# Install dependencies for Ubuntu Lucid.  Adjust this command as appropriate for
+# other distributions.
+$ sudo apt-get install cmake ia32-libs g++ g++-multilib doxygen transfig imagemagick ghostscript
+# Get sources.
+$ svn checkout http://dynamorio.googlecode.com/svn/trunk/ dynamorio
+# Make a separate build directory.  Building in the source directory is not
+# supported.
+$ cd dynamorio && mkdir build && cd build
+# Generate makefiles with CMake.  Pass in the path to your source directory.
+$ cmake ..
+# Build.
+$ make
+# Run echo under DR to see if it works.
+$ ./bin64/release/drrun echo hello world
+hello world
+}}}
 
-You'll need to install both a compiler and device driver kit, as well as
-CMake and a few other tools, in order to build DynamoRIO on Windows.
+== Useful Configuration Options ==
 
-== Compiler ==
+If you plan to make changes to the source code, you may wish to configure
+DynamoRIO in debug mode.  Passing -DCMAKE_BUILD_TYPE=Debug to cmake does *not*
+produce a debug build currently.  Pass -DDEBUG=1 instead.
 
-First, you need the compiler, linker, and associated tools.
-You must install either Visual Studio 2008, Visual
-Studio 2005, or the Vista SDK (6.1.6000) (with x64 libraries and compilers
-if you want to build for 64-bit, of course: including those is NOT the default
-for a Visual Studio install!).  If using Visual Studio 2005,
-you'll need Visual Studio 2005 Service Pack 1 to build the tests; if not
-building the tests, the service pack is not needed.
-The Vista SDK is missing MFC libraries and cannot be used to build DRgui
-(unless you have a Visual Studio 98 installation, in which case point the
-VSROOT environment variable at it).   For that reason, Visual Studio is
-preferred.  However, the Vista SDK can be used to build everything else, so
-if you do not need the statistics viewer it will work just fine; however,
-currently you must manually set the path to ml64 (see issue 73) and
-manually disable BUILD_DRGUI (see below).
+To build a 32-bit version of DynamoRIO on a 64-bit platform, add -m32 to CFLAGS
+and CXXFLAGS in your environment when you first generate your Makefiles with
+CMake.  Adding -m32 to the environment and re-running CMake in an existing build
+directory will not re-configure the makefiles to produce a 32-bit build, so you
+will need to create a separate build directory.
 
-You need to use a shell with command line support for using your
-compiler.  For example, this could be the `cmd` shell or a Cygwin shell.
-You need to set the environment variables `INCLUDE`, `LIB`, `LIBPATH`, and
-`PATH` to point at the proper directories for your compiler.  You can use
-the `vcvarsall.bat` script that comes with the compiler (in the `VC`
-directory) to set these variables for the `cmd` shell.  For 64-bit, be sure
-to use `vcvarsall.bat amd64`, or directly run `vcvarsamd64.bat`.  Do NOT
-use `vcvarsall.bat x86_amd64` or `vcvarsx86_amd64.bat`.
+By default we build with -Werror on Linux, so if your build fails due to
+compiler warnings that we have not encountered, you should enable the
+DISABLE_WARNINGS option to allow the build to proceed.
 
-For a Cygwin bash shell, if you wish to use nmake or gnu make (not
-necessary if you use visual studio from the command line), you need to
-translate the `vcvars` commands into
-bash commands.  Below is an example of some bash functions that can be
-invoked to set the proper environment variables.  Note the use of _mixed
-paths_ (i.e., using a drive letter but forward slashes) for all variables
-except for `PATH`:
+If you wish to run the test suite, you should enable BUILD_TESTS.
+
+----------------
+
+= Building on Windows =
+
+== Quick Start ==
+
+To build DynamoRIO on Windows, first install the following software.
+
+  * Visual Studio.  If you only need a 32-bit build of DynamoRIO, you can use [http://www.microsoft.com/visualstudio/en-us/products/2010-editions/visual-cpp-express Visual Studio 2010 Express], which is free.  X64 support is only included in the non-free editions.  VS 2005, 2008, and 2010 are believed to work, although 2008 is tested the most.
+  * [http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=8279 Windows SDK].  This link is for v7.1, there may be a more recent SDK.
+  * [http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=11800 Windows Driver Kit].
+  * [http://cmake.org/cmake/resources/software.html CMake].  When prompted, we recommend adding it to your PATH.
+  * Subversion.  We recommend [http://tortoisesvn.tigris.org/ TortoiseSVN].
+  * Perl.  We recommend [http://strawberryperl.com/ Strawberry Perl].
+  * (optional) [http://cygwin.com Cygwin].  Only needed for building documentation.  Select the imagemagick, transfig, and doxygen packages if you do install it.
+
+Once these programs are installed, you need to generate your project and solution files for Visual Studio using CMake.  The easiest way to do this is to launch a cmd prompt with the right environment from the Visual Studio folder in the Start menu.  You should find it under a path similar to "Start > All Programs > Microsoft Visual Studio 2008 > Visual Studio Tools > Visual Studio 2008 Command Prompt".  If you need a 64-bit build, choose "Visual Studio 2008 x64 Win64 Command Prompt".  Alternatively, execute the appropriate vcvars.bat command for your compiler.  Use the following commands as a guide to build.
+
+{{{
+# Get sources.
+$ svn checkout http://dynamorio.googlecode.com/svn/trunk/ dynamorio
+# Make a separate build directory.  Building in the source directory is not
+# supported.
+$ cd dynamorio && mkdir build && cd build
+# Configure using cmake.  Pass in the path to your source directory.
+$ cmake -G"Visual Studio 9 2008" ..
+# Build from the command line.  Alternatively, open ALL_BUILD.vcproj in Visual
+# Studio and build from there.  You must pass --config to work around a cmake
+# bug.  (http://www.cmake.org/Bug/view.php?id=11830)
+$ cmake --build . --config Release
+# Run calc.exe under DR to see if it worked.
+$ bin32\drrun.exe calc.exe
+}}}
+
+== Useful Configuration Options ==
+
+If you plan to make changes to the source code, you may wish to configure
+DynamoRIO in debug mode.  Passing -DCMAKE_BUILD_TYPE=Debug to cmake does *not*
+produce a debug build currently.  Use the following commands to produce a debug
+build:
+
+{{{
+$ cmake -G"Visual Studio 9 2008" .. -DDEBUG=1
+$ cmake --build . --config Debug
+}}}
+
+To build a 32-bit version of DynamoRIO on a 64-bit platform, set up your
+environment to use the x64 tools.  As mentioned above, you can launch the
+command prompt from the Visual Studio Start menu folder, or run
+"vcvarsall.bat amd64" script.
+
+== Using Cygwin ==
+
+If you wish to run your build commands in a Cygwin bash shell, you will need to
+set up your environment the way that Visual Studio sets up the environment.  You
+can place the following bash commands in your .bashrc to set up your
+environment.
 
 {{{
 export VCROOT=`cygpath -dm "c:/Program Files/Microsoft Visual Studio 8"`
@@ -82,100 +122,19 @@ function compiler64 {
 }
 }}}
 
-If you use Cygwin, note that you need Visual Studio's bin directories on
-your `PATH` _before_ Cygwin's as there are conflicts: both have `mc.exe`
-and `link.exe`.
+However, if you get errors about mspdb80.dll or windows.h, this
+probably means that the environment isn't set up correctly.  Open a cmd prompt
+with the correct Visual C++ environment variables and compare the INCLUDE, LIB,
+LIBPATH, and PATH environment variables in the two shells.
 
-== Device Driver Kit ==
+Note that you need Visual Studio's bin directories on your `PATH` _before_
+Cygwin's as there are conflicts: both have `mc.exe` and `link.exe`.
 
-Install the Windows 7 WDK (7600.16385.1), the  Windows Vista WDK
-(6000), or the Windows 2003 DDK (3790.1830), with x64 libraries.  If you're
-using the Vista SDK instead of Visual 
-Studio 2005, you must install the Vista WDK (for ml64.exe, missing from the
-SDK).  If you install into a non-default location (i.e., other than
-`$SYSTEMDRIVE/WINDDK/7600.16385.1`, or `$SYSTEMDRIVE/WINDDK/6000`, or
-`$SYSTEMDRIVE/WINDDK/3790.1830`) then you
-must point the DDKROOT environment variable at the base of the DDK/WDK:
+#= Building a Distributable Package =
 
-{{{
-export DDKROOT=`cygpath -dm ~/WINDDK/6000/`
-}}}
-
-== CMake ==
-
-You need CMake for Windows (_not_ for Cygwin, as we need to pass paths with
-drive letters to our compiler), at least version 2.6.  You can download a
-binary installation here:
-
-  http://www.cmake.org/cmake/resources/software.html
-
-Install CMake and put its bin directory on the path for your shell.
-
-== Other Tools ==
-
-In order to build you must have a version of perl.  It can be either a
-Cygwin perl or a native Windows perl.
-
-In order to build the documentation, you will additionally need:
-
-  * doxygen
-  * !ImageMagick
-  * transfig
-  * ghostscript
-
-These can be either Cygwin packages or native Windows.
-
-Ghostscript *must* be on your `PATH`: you cannot simply configure the CMake
-cache variable `GHOSTSCRIPT_EXECUTABLE`, as the fig2dev program executes
-ghostscript assuming it is on the `PATH`.
-
-----------------
-
-= Linux Setup =
-
-In order to build you'll need the following packages:
-
-  * gcc
-  * binutils
-  * cmake (at least version 2.6)
-  * perl
-
-In order to build the documentation, you will additionally need:
-
-  * doxygen
-  * !ImageMagick
-  * transfig
-  * ghostscript
-
-We have tested the following versions of gcc: 4.4.3, 4.3.0, 4.1.2, and 3.4.3.
-
-If your machine does not have support for running 32-bit applications and
-its version of binutils is older than 2.18.50 then you'll need to set the
-`CMAKE_ASM_COMPILER` CMake cache variable to point at a GNU assembler of at
-least version 2.18.50.
-
-Ghostscript *must* be on your `PATH`: you cannot simply configure the CMake
-cache variable `GHOSTSCRIPT_EXECUTABLE`, as the fig2dev program executes
-ghostscript assuming it is on the `PATH`.
-
-== Setup for Simultaneous 64-bit and 32-bit Building ==
-
-In order to build both 32-bit and 64-bit on the same platform you'll need
-compiler support for targeting both architectures.  For an Ubuntu 64-bit
-installation, select 8.10 or later in order to get cmake version 2.6.
-Then install these packages:
-
-{{{
-sudo apt-get install cmake ia32-libs g++ g++-multilib doxygen transfig imagemagick
-}}}
-
-For 64-bit Fedora, you'll need this package to build the samples:
-
-{{{
-yum -y install glibc-devel.i586
-}}}
-
-That package may be named `glibc-devel.i386` for older Fedora versions.
+#If you've been working with DynamoRIO's packaged binaries, you may find it
+#easiest to install all of the dependencies listed above for you platform and
+#then run the packaging script.
 
 ----------------
 
@@ -296,6 +255,7 @@ make
 }}}
 
 == An Example of Building DynamoRIO in Windows-XP 64bit in cmd  ==
+
  * step 1: set INCLUDE, LIB, LIBPATH, and PATH by running the Visual Studio Command Prompt, under the Visual Studio Tools in the Visual   Studio start menu entry.  Alternatively, from a plain cmd window:
 {{{
 E:\>"c:\Program Files (x86)\Microsoft Visual Studio 8\VC\vcvarsall.bat" 
