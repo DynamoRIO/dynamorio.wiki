@@ -220,18 +220,15 @@ cd build
 cmake-gui ..
 }}}
 
-Press Configure.  On Windows, select `Visual Studio 9 2008` or `Visual
-Studio 8 2005`.  On Linux, select `Unix Makefiles`.
+Press Configure.  On Windows, select `Visual Studio 9 2008` or `Visual Studio 8 2005`.  On Linux, select `Unix Makefiles`.
 
 If you are using CMake 2.6 on Windows, the application is named
 `CMakeSetup` instead of `cmake-gui`.  If you are on Linux, `ccmake`, a
-curses-based GUI, can be used instead of `cmake-gui`; it generates `Unix
-Makefiles` by default.  In `ccmake`, press `c` to configure.
+curses-based GUI, can be used instead of `cmake-gui`; it generates `Unix Makefiles` by default.  In `ccmake`, press `c` to configure.
 
 On Windows, if you are using CMake 2.6, or building an old version of
 DynamoRIO (prior to r577), you will need to use `NMake Makefiles` instead
-of a Visual Studio generator.  If you are in Cygwin, you can use `Unix
-Makefiles`, but the resulting build will be slower than using a Visual
+of a Visual Studio generator.  If you are in Cygwin, you can use `Unix Makefiles`, but the resulting build will be slower than using a Visual
 Studio generator.
 
 Now you can select the parameters to configure your build.  The main
@@ -281,8 +278,7 @@ you can turn off the progress and status messages with this CMake define:
 
 == Building ==
 
-After the configuration step is complete, type `cmake --build . --config
-Release` (or `cmake --build .` if you turned on DEBUG, or `nmake` if you
+After the configuration step is complete, type `cmake --build . --config Release` (or `cmake --build .` if you turned on DEBUG, or `nmake` if you
 are using `NMake Makefiles`) or `make` on Linux.
 
 == An Example of Building DynamoRIO in Windows-XP 64bit in cmd  ==
