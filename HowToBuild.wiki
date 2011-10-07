@@ -29,8 +29,12 @@ hello world
 == Useful Configuration Options ==
 
 If you plan to make changes to the source code, you may wish to configure
-DynamoRIO in debug mode.  Passing -DCMAKE_BUILD_TYPE=Debug to cmake does *not*
-produce a debug build currently.  Pass -DDEBUG=1 instead.
+DynamoRIO in debug mode, pass -DDEBUG=1 while using cmake.
+{{{
+cmake -DDEBUG=1 ..
+}}}
+Passing -DCMAKE_BUILD_TYPE=Debug to cmake does *not*
+produce a debug build currently.  
 
 To build a 32-bit version of DynamoRIO on a 64-bit platform, add -m32 to CFLAGS
 and CXXFLAGS in your environment when you first generate your Makefiles with
