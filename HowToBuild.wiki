@@ -11,7 +11,7 @@ To build DynamoRIO in release mode Linux, use the following commands as a guide.
 {{{
 # Install dependencies for Ubuntu Lucid.  Adjust this command as appropriate for
 # other distributions.
-$ sudo apt-get install cmake ia32-libs g++ g++-multilib doxygen transfig imagemagick ghostscript
+$ sudo apt-get install cmake ia32-libs g++ g++-multilib doxygen transfig imagemagick ghostscript subversion
 # Get sources.
 $ svn checkout http://dynamorio.googlecode.com/svn/trunk/ dynamorio
 # Make a separate build directory.  Building in the source directory is not
