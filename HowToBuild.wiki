@@ -211,27 +211,28 @@ compiler), create a build directory.
 You cannot build DynamoRIO from source code directory directly!
 Invoke the CMake GUI from the build
 directory, pointing at the source directory.  For example, if your current
-directory is the base of the DynamoRIO tree:
+directory is the base of the DynamoRIO tree, on either Windows or Linux,
+run:
 
-On Windows, from a Cygwin bash shell:
-{{{
-mkdir build
-cd build
-CMakeSetup ..
-}}}
-
-On Linux:
 {{{
 mkdir build
 cd build
 cmake-gui ..
 }}}
 
-Alternatively, `ccmake`, the curses-based GUI, can be used on Linux. 
+Press Configure.  On Windows, select `Visual Studio 9 2008` or `Visual
+Studio 8 2005`.  On Linux, select `Unix Makefiles`.
 
-On Windows, select "NMake Makefiles" (though see below for instructions to
-use "Unix Makefiles") and press the Configure button once; on Linux, press
-Configure and then select "Unix Makefiles" (or, in `ccmake`, press `c` once).
+If you are using CMake 2.6 on Windows, the application is named
+`CMakeSetup` instead of `cmake-gui`.  If you are on Linux, `ccmake`, a
+curses-based GUI, can be used instead of `cmake-gui`; it generates `Unix
+Makefiles` by default.  In `ccmake`, press `c` to configure.
+
+On Windows, if you are using CMake 2.6, or building an old version of
+DynamoRIO (prior to r577), you will need to use `NMake Makefiles` instead
+of a Visual Studio generator.  If you are in Cygwin, you can use `Unix
+Makefiles`, but the resulting build will be slower than using a Visual
+Studio generator.
 
 Now you can select the parameters to configure your build.  The main
 parameters are as follows (some may not be present if the configure process
@@ -278,20 +279,23 @@ you can turn off the progress and status messages with this CMake define:
 -DCMAKE_RULE_MESSAGES:BOOL=OFF
 }}}
 
-== Building and Installing ==
+== Building ==
 
-After the configuration step is complete, type `nmake install` on Windows
-or `make install` on Linux.
+After the configuration step is complete, type `cmake --build . --config
+Release` (or `cmake --build .` if you turned on DEBUG, or `nmake` if you
+are using `NMake Makefiles`) or `make` on Linux.
 
 == An Example of Building DynamoRIO in Windows-XP 64bit in cmd  ==
- * step 1: set INCLUDE, LIB, LIBPATH, and PATH
+ * step 1: set INCLUDE, LIB, LIBPATH, and PATH by running the Visual
+   Studio Command Prompt, under the Visual Studio Tools in the Visual
+   Studio start menu entry.  Alternatively, from a plain cmd window:
 {{{
 E:\>"c:\Program Files (x86)\Microsoft Visual Studio 8\VC\vcvarsall.bat" 
 }}} 
  or for 64-bit build 
 {{{
 E:\>"c:\Program Files (x86)\Microsoft Visual Studio 8\VC\vcvarsall.bat" amd64
-}}} 
+}}}
  * step 2: get dynamorio source to e:\dynamorio via svn
  * step 3: in e:\dynamorio, create a directory for building
 {{{
@@ -300,15 +304,14 @@ cd build
 }}}
  * step 4: configure using cmake
 {{{
-E:\dynamorio\build\>"c:\Program Files (x86)\CMake 2.6\bin\CMakeSetup.exe" ..\
+E:\dynamorio\build\>"c:\Program Files (x86)\CMake 2.8\bin\cmake-gui.exe" ..\
 }}}
    * step 4.1: click "Configure" button
-   * step 4.2: select "NMake Makefiles"
-   * step 4.3: choose different configuration, e.g. enable/disable debugging build
-   * step 4.4: generate configuration file
+   * step 4.2: select "Visual Studio 9 2008"
+   * step 4.3: generate configuration file
  * step 5: build and install
 {{{
-E:\dynamorio\build\>nmake install
+E:\dynamorio\build\>cmake --build . --config Release
 }}}
 
 == Configuring in Batch Mode ==
@@ -320,8 +323,8 @@ On Windows:
 {{{
 mkdir build
 cd build
-cmake -G"NMake Makefiles" -DBUILD_DOCS:BOOL=OFF .. 
-nmake install
+cmake -G"Visual Studio 9 2008" -DBUILD_DOCS:BOOL=OFF .. 
+cmake --build . --config Release
 }}}
 
 On Linux:
@@ -329,7 +332,7 @@ On Linux:
 mkdir build
 cd build
 cmake -DBUILD_DOCS:BOOL=OFF .. 
-make install
+make
 }}}
 
 Developers may wish to pass `-DCMAKE_VERBOSE_MAKEFILE=1` to CMake in order
@@ -361,7 +364,7 @@ dependence checking on this type of modification.  As an example:
   make clean
 }}}
 
-== Using Visual Studio For Parallel Builds ==
+== Details of CMake Visual Studio Generators ==
 
 As of version 577, DynamoRIO supports building from Visual Studio.  The /MP
 flag is set by default for not only parallel project builds but parallel file
@@ -412,11 +415,20 @@ To request a particular target:
 cmake --build . --target dynamorio
 }}}
 
+or
+
+{{{
+cmake --build . --target install
+}}}
+
 == Using Unix Makefiles On Windows For Parallel Builds ==
 
 On Windows you can target "Unix Makefiles" in order to use GNU make and
 build in parallel (NMake does not support parallel builds; see also issue
-71).  If you have gcc installed you will have to explicitly tell the CMake
+71).  However, note that Visual Studio generators support parallel builds
+and are faster than using Cygwin make.
+
+If you have gcc installed you will have to explicitly tell the CMake
 generator to prefer cl:
 
 {{{
