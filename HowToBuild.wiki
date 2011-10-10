@@ -21,7 +21,9 @@ $ cd dynamorio && mkdir build && cd build
 $ cmake ..
 # Build.
 $ make -j
-# Run echo under DR to see if it works.
+# Run echo under DR to see if it works.  If you configured for a debug or 32-bit
+# build, your path will be different.  For example, a 32-bit debug build would
+# put drrun in ./bin32/debug/.
 $ ./bin64/release/drrun echo hello world
 hello world
 }}}
