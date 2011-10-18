@@ -35,7 +35,7 @@ To build DynamoRIO on Windows, first install the following software.
   * Visual Studio.  If you only need a 32-bit build of DynamoRIO, you can use [http://www.microsoft.com/visualstudio/en-us/products/2010-editions/visual-cpp-express Visual Studio 2010 Express], which is free.  x64 support is only included in the non-free editions.  VS 2005, 2008, and 2010 are believed to work, although 2008 is tested the most.
   * [http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=8279 Windows SDK].  This link is for v7.1, there may be a more recent SDK.  (If you have the Professional version of Visual Studio instead of Express you should not need the SDK.)
   * [http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=11800 Windows Driver Kit].
-  * [http://cmake.org/cmake/resources/software.html CMake].  When prompted, we recommend adding it to your PATH.
+  * [http://cmake.org/cmake/resources/software.html CMake]. 2.8.4 is recommended. When prompted, we recommend adding it to your PATH.
   * Subversion.  We recommend [http://tortoisesvn.tigris.org/ TortoiseSVN].
   * Perl.  We recommend [http://strawberryperl.com/ Strawberry Perl].
   * (optional) [http://cygwin.com Cygwin].  Only needed for building documentation.  Select the imagemagick, transfig, and doxygen packages if you do install it.  (You can also select cygwin's perl and subversion as alternatives to the links above.)
@@ -198,7 +198,7 @@ export DDKROOT=`cygpath -dm ~/WINDDK/6000/`
 
 == CMake ==
 
-You need CMake for Windows (_not_ for Cygwin, as we need to pass paths
+You need CMake (2.8.4 is recommended) for Windows (_not_ for Cygwin, as we need to pass paths
 with drive letters to our compiler), at least version 2.6.  You will
 need at least version 2.8.2 in order to use the Visual Studio
 generators. You can download a binary installation here:
