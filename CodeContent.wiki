@@ -55,6 +55,21 @@ scheme when adding a new lock: add it to the list in `core/utils.h`.
 </ol>
 
 
+<h3>Backward Compatibility</h3>
+
+<ol>
+<li>Remember that the DynamoRIO API is an interface used by many people.
+Do not take changes to the interface lightly.  In general strive to
+avoid breaking either source compatibility or binary compatibility,
+though for us source is more important.
+</li>
+<li>If we decided that changing an interface is required, please
+update the changelog in api/docs/release.dox with a description of
+the change and a note that it breaks either binary or source
+compatibility.
+</li>
+</ol>
+
 <h3>Security</h3>
 
 <ol>
