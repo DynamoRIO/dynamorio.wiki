@@ -1,0 +1,52 @@
+#summary Instructions for releasing a new version of DynamoRIO
+#labels Phase-Implementation
+
+IN PROGRESS
+
+= Versioning =
+
+TODO explain current versioning approach
+
+Be aware of version checks in make/DynamoRIOConfigVersion.cmake.in
+
+And in top-level cmakelists:
+# 3.0 broke backcompat so it's now the oldest compat
+set(OLDEST_COMPATIBLE_VERSION "300")
+
+Which controls the soversion loop in core/cmakelists though that sometimes needs multiple calls if we're compatible across major revisions.  And should be auto-propagated to the instrument.c and dr_api.h versioning.
+
+= Building Candidate Packages =
+
+{{{
+ctest -V -S ../withwiki/trunk/make/package.cmake,build=1\;version=3.0.0
+ctest -V -S e:/derek/dr/withwiki/trunk/make/package.cmake,build=1\;version=3.0.0
+}}}
+
+= Sanity Checks =
+
+Since samples aren't in suite I often test them:
+{{{
+for i in samples/bin64/*.so; do echo -e "\n===============\n$i"; bin64/drrun -client $i 0x1 "" ls; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin64/*.log
+for i in samples/bin32/*.so; do echo -e "\n===============\n$i"; bin32/drrun -client $i 0x1 "" ls; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin32/*.log
+}}}
+
+Also it's good to sanity-check on all platforms: 2K (I ignore NT these days), XP32, 2003, XP64, Vista32, Vista64, Win732, Win764
+
+And verify there are no weird libc symbol imports on Linux: I often build w/ an old gcc and compare imports.  I used to have access to some old linux distros with old glibc for sanity checks.
+
+= Upload Packages =
+
+I use googlecode_upload.py rather than manually through a browser.
+
+Examples:
+{{{
+googlecode_upload.py -s "API for building Windows tools" -p dynamorio -u <your-username> -l Featured,Type-Archive,OpSys-Windows DynamoRIO-Windows-2.2.0-1.zip
+googlecode_upload.py -s "API for building Linux tools" -p dynamorio -u <your-username> -l Featured,Type-Archive,OpSys-Linux DynamoRIO-Linux-2.2.0-2.tar.gz
+}}}
+
+Then I mark the prior releases as no longer "Featured".
+
+= Update Documentation =
+
+Update the online docs, though only I have access to dynamorio.org
+currently.
