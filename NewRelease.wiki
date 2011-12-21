@@ -1,19 +1,15 @@
 #summary Instructions for releasing a new version of DynamoRIO
 #labels Phase-Implementation
 
-IN PROGRESS
-
 = Versioning =
 
-TODO explain current versioning approach
+We use a 3-field version number, major.minor.patchlevel.  The major is incremented on an interface change that breaks backward compatible, or on a significant interface addition.  The minor is incremented on an interface addition (i.e., new features) that does not break compatibility.  The patchlevel is 0 for an official release or the subversion revision number for a developer build.  If we put out a bugfix release, the patchlevel will be a small integer smaller than any revision number.
 
-Be aware of version checks in make/DynamoRIOConfigVersion.cmake.in
+After releasing an official release, we leave the major.minor unchanged.  Even if we add new features during development before the next release, we leave the major.minor the same.  However, if we break backward compatibility during development, we expect to increment the major number on the next release and we immediately change the minor number to 90.  A subsequent break before the next release would increment that to 91, and so forth.  This allows users to perform dependence checking on the existing major.minor and not have interfaces change.
 
-And in top-level cmakelists:
-# 3.0 broke backcompat so it's now the oldest compat
-set(OLDEST_COMPATIBLE_VERSION "300")
+Users must perform dependence checks only versus either an official release or the very latest development version.  This allows us to release a bugfix version X.Y.1 and not have users who depend on that bugfix be confused by a development version X.Y.NNNN that does not have the fix yet has a higher version number.
 
-Which controls the soversion loop in core/cmakelists though that sometimes needs multiple calls if we're compatible across major revisions.  And should be auto-propagated to the instrument.c and dr_api.h versioning.
+When incrementing the major and minor versions, changes may need to be made to the version checks in make/DynamoRIOConfigVersion.cmake.in, the OLDEST_COMPATIBLE_VERSION variable in the top-level CMakeLists.txt, and the soversion loop in core/CMakeLists.txt.
 
 = Building Candidate Packages =
 
