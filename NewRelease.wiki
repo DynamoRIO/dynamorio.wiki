@@ -28,6 +28,15 @@ for i in samples/bin64//*.so; do echo -e "\n===============\n$i"; bin64/drrun -c
 for i in samples/bin32/*.so; do echo -e "\n===============\n$i"; bin32/drrun -client $i 0x1 "" ls; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin32/*.log
 }}}
 
+For testing 32-bit on a 64-bit kernel I usually have a 32-bit hello, world app sitting around.
+
+For Windows:
+
+{{{
+for i in samples/bin64/*.dll; do echo -e "\n===============\n$i"; bin64/drrun -client $i 0x1 "" e:/src/dr/test/hello64.exe; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin64/*.log
+for i in samples/bin32/*.dll; do echo -e "\n===============\n$i"; bin32/drrun -client $i 0x1 "" e:/src/dr/test/hello.exe; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin32/*.log
+}}}
+
 On Windows, test the statistics GUI with a moderately large app, like calc, running with the stats client.
 
 Also it's good to sanity-check on all platforms: 2K (I ignore NT these days), XP32, 2003, XP64, Vista32, Vista64, Win732, Win764, for Windows.  For Linux, check at least one Ubuntu and one Fedora platform, ideally both 32-bit kernel and 64-bit kernel.
