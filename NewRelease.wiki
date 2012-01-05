@@ -20,15 +20,19 @@ ctest -V -S e:/derek/dr/withwiki/trunk/make/package.cmake,build=1\;version=3.0.0
 
 = Sanity Checks =
 
+Perform at least the "README test" on all platforms: paste the commands from the README into your shell and make sure they behave as expected.
+
 Since samples aren't in suite I often test them:
 {{{
-for i in samples/bin64/*.so; do echo -e "\n===============\n$i"; bin64/drrun -client $i 0x1 "" ls; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin64/*.log
+for i in samples/bin64//*.so; do echo -e "\n===============\n$i"; bin64/drrun -client $i 0x1 "" ls; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin64/*.log
 for i in samples/bin32/*.so; do echo -e "\n===============\n$i"; bin32/drrun -client $i 0x1 "" ls; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin32/*.log
 }}}
 
-Also it's good to sanity-check on all platforms: 2K (I ignore NT these days), XP32, 2003, XP64, Vista32, Vista64, Win732, Win764
+On Windows, test the statistics GUI with a moderately large app, like calc.
 
-And verify there are no weird libc symbol imports on Linux: I often build w/ an old gcc and compare imports.  I used to have access to some old linux distros with old glibc for sanity checks.
+Also it's good to sanity-check on all platforms: 2K (I ignore NT these days), XP32, 2003, XP64, Vista32, Vista64, Win732, Win764, for Windows.  For Linux, check at least one Ubuntu and one Fedora platform, ideally both 32-bit kernel and 64-bit kernel.
+
+Verify there are no weird libc symbol imports on Linux: I often build w/ an old gcc and compare imports.  I used to have access to some old linux distros with old glibc for sanity checks.
 
 = Upload Packages =
 
