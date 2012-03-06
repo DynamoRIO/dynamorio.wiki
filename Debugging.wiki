@@ -20,6 +20,7 @@ api/docs/intro.dox).  Key points are summarized here:
    }}}
 
  * Use read watchpoints instead of breakpoints in application code
+ * On Windows, if an application invokes OutputDebugString() while under a debugger, DynamoRIO can end up losing control of the application.
 
 
 ---------------------------------------------------------------------------
