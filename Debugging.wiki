@@ -10,6 +10,7 @@ See also the debugging tips in the API documentation (the source is in
 api/docs/intro.dox).  Key points are summarized here:
 
  * Use debug builds with notifications turned on to diagnose errors
+ * Try running without any client to isolate where the error is
  * Asserts can be suppressed with the `-ignore_assert_list` option
  * Use the load_syms.txt or load_syms64.txt script to locate libraries on Windows (`-no_hide` is no longer necessary (it never helped with the   client library anyway)).  Pre-install these are in tools/windbg-scripts/load_syms and tools/windbg-scripts/load_syms64. I simply change my windbg shortcuts to point at these via -c:
 
