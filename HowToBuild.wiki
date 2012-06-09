@@ -32,13 +32,13 @@ hello world
 
 To build DynamoRIO on Windows, first install the following software.
 
-  * Visual Studio.  If you only need a 32-bit build of DynamoRIO, you can use [http://www.microsoft.com/visualstudio/en-us/products/2010-editions/visual-cpp-express Visual Studio 2010 Express], which is free.  x64 support is only included in the non-free editions.  VS 2005, 2008, and 2010 are believed to work, although 2008 is tested the most.
+  * Visual Studio.  If you only need a 32-bit build of DynamoRIO, you can use [http://www.microsoft.com/visualstudio/en-us/products/2010-editions/visual-cpp-express Visual Studio 2010 Express], which is free.  x64 support is only included in the non-free editions.  VS 2005, 2008, and 2010 are all supported.
   * [http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=8279 Windows SDK].  This link is for v7.1, there may be a more recent SDK.  (If you have the Professional version of Visual Studio instead of Express you should not need the SDK.)
   * [http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=11800 Windows Driver Kit].
   * [http://cmake.org/cmake/resources/software.html CMake]. 2.8.4 is recommended. When prompted, we recommend adding it to your PATH.
-  * Subversion.  We recommend [http://tortoisesvn.tigris.org/ TortoiseSVN].
-  * Perl.  We recommend [http://strawberryperl.com/ Strawberry Perl].
-  * (optional) [http://cygwin.com Cygwin].  Only needed for building documentation.  Select the imagemagick, transfig, and doxygen packages if you do install it.  (You can also select cygwin's perl and subversion as alternatives to the links above.)
+  * Subversion.  We recommend either [http://tortoisesvn.tigris.org/ TortoiseSVN] or Cygwin svn.
+  * Perl.  We recommend either [http://strawberryperl.com/ Strawberry Perl] or Cygwin perl.
+  * (optional) [http://cygwin.com Cygwin].  Only needed for building documentation.  Select the imagemagick, transfig, and doxygen packages if you do install it.  (You can also select Cygwin's perl and subversion as alternatives to the links above.)
 
 Once these programs are installed, you need to generate your project and solution files for Visual Studio using CMake.  The easiest way to do this is to launch a cmd prompt with the right environment from the Visual Studio folder in the Start menu.  You should find it under a path similar to "Start > All Programs > Microsoft Visual Studio 2008 > Visual Studio Tools > Visual Studio 2008 Command Prompt".  If you need a 64-bit build, choose "Visual Studio 2008 x64 Win64 Command Prompt" and pass -G"Visual Studio 9 2008 Win64" to cmake.  An alternative to the command prompt is to execute the appropriate vcvars.bat command for your compiler in your shell of choice.  Use the following commands as a guide to build 32-bit DynamoRIO in release mode.
 
