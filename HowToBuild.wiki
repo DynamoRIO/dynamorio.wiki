@@ -1,6 +1,6 @@
 #summary Instructions for building DynamoRIO
 #labels Phase-Deploy
-<wiki:toc max_depth="2" />
+<wiki:toc max_depth="3" />
 
 = Quick Start =
 
@@ -542,7 +542,7 @@ or
 cmake --build . --target install
 }}}
 
-=== Using MSBuild For Better Error Messages And Faster Builds
+== Using MSBuild For Better Error Messages And Faster Builds ==
 
 By default, CMake will use devenv when building for Visual Studio generators.
 An exception is CMake 2.8.4, which uses MSBuild by default, but does not build
@@ -571,7 +571,7 @@ To request verbose build information, use the "/v:diag" flag:
 cmake --build . --target Release -- /m /v:diag
 }}}
 
-Here is a sample bash functions to make building easier within Cygwin:
+Here is a sample bash function to make building easier within Cygwin:
 
 {{{
 function build {
