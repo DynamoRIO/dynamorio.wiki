@@ -4,6 +4,11 @@
 
 Perf and oprofile are the two prominent sampling profilers on Linux today.  Perf is newer and has a nicer interface, but oprofile seems to be more robust.  We've had trouble getting symbols for libdynamorio.so.3.2.
 
+Before doing any micro-optimization based on the profile, make sure to disable CPU frequency scaling before taking measurements:
+{{{
+for N in /sys/devices/system/cpu/cpu[0-9] ; do echo performance | sudo tee $N/cpufreq/scaling_governor ; done
+}}}
+
 == oprofile ==
 
 To install oprofile, type:
