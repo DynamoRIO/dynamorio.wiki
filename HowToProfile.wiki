@@ -14,7 +14,7 @@ sudo apt-get install oprofile
 sudo /usr/bin/opcontrol --no-vmlinux
 }}}
 
-To make sudo opcontrol work w/o a password, type sudo visudo and add one line to the /etc/sudoers file:
+To make sudo opcontrol work w/o a password, type `sudo visudo` and add one line to the `/etc/sudoers` file:
 {{{
 your_username ALL=NOPASSWD: /usr/bin/opcontrol
 }}}
