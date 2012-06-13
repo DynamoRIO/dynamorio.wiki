@@ -21,13 +21,13 @@ your_username ALL=NOPASSWD: /usr/bin/opcontrol
 
 To run oprofile, you can use a script like the following to start and stop it around the command you wish to run:
 {{{
-opcontrol --shutdown || true  # Shutdown existing oprofile daemon, if any
-opcontrol --reset  # Throw away previously collected data
-opcontrol -c 0  # Replace 0 with N if you need callgraph
-opcontrol --start
+sudo opcontrol --shutdown || true  # Shutdown existing oprofile daemon, if any
+sudo opcontrol --reset  # Throw away previously collected data
+sudo opcontrol -c 0  # Replace 0 with N if you need callgraph
+sudo opcontrol --start
 your_command_here
-opcontrol --stop
-opcontrol --dump  # Dumps data into local file
+sudo opcontrol --stop
+sudo opcontrol --dump  # Dumps data into local file
 
 # Now get the report:
 opreport -t 1 -l object_file_to_get_stats_for
