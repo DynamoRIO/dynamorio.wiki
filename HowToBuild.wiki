@@ -552,6 +552,8 @@ in parallel without passing the "/m" flag to MSBuild:
 cmake --build . --target Release -- /m
 }}}
 
+The /m (full name "/maxcpucount") option is only supported with .NET 3.5 or later.  In practice this means Visual Studio 2010 or later.  With no numeric argument (as shown in the command line above), it requests a concurrent number of jobs equal to the number of processors on the system.
+
 MSBuild summarizes all build warnings and errors at the end of the run, unlike
 devenv.  It is also a little faster than devenv (when parallel building is
 enabled).  There are some general outstanding issues with MSBuild, but it seems
