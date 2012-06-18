@@ -150,6 +150,15 @@ execute the script.  Here is an example:
   ctest -S ../dynamorio/suite/runsuite.cmake
 }}}
 
+We recommend using Visual Studio 2010 and MSBuild, in which case pass the
+use_msbuild parameter:
+
+{{{
+  mkdir ../build_suite
+  cd ../build_suite
+  ctest -S ../dynamorio/suite/runsuite.cmake,use_msbuild
+}}}
+
 You can pass -V to ctest to see the results as the test suite runs.  Note
 that it is normal to have ctest output strings such as "No tests were
 found!!!" as we have builds for which we run no tests (particularly in the
