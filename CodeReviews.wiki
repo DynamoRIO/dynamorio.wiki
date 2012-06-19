@@ -7,10 +7,6 @@ A code review is required for any change to the trunk of the svn repository
 or a branch that is not private to a single developer.  This is regardless
 of how seemingly trivial the change is!  *_All changes must be reviewed!_*
 
-== Review Mechanism ==
-
-=== Requesting a Review ===
-
 Reviews are performed prior to committing the proposed changes.
 
 We have two mechanisms for code reviews: a web-based system using Rietveld
@@ -18,6 +14,18 @@ at codereview.appspot.com, and an edited-diff scheme where diffs are
 committed to the svn repository to the /reviews/ top-level directory and
 reviewer comments are committed as edits on top of the base diff.
 Each has its advantages and either is acceptable to use.
+
+== Review Mechanism using Rietveld ==
+
+The preferred review mechanism is Rietveld, in particular for small diffs (and large diffs are best broken into small pieces).
+
+First, obtain  [http://codereview.appspot.com/static/upload.py  upload.py].
+
+Then execute upload.py to create an issue. Initially you will want to manually finalize the issue but you can fully automate it through arguments to upload.py. Be sure to CC the dynamorio-devs mailing list on every review.
+
+== Review Mechanism using make/codereview.cmake ==
+
+=== Requesting a Review ===
 
 The make/codereview.cmake script should be used to request a code review.
 It creates the diff and sends it to both Rietveld and to the /reviews/
