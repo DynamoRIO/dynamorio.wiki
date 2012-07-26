@@ -2,7 +2,7 @@
 
 = Linux =
 
-Perf and oprofile are the two prominent sampling profilers on Linux today.  Perf is newer and has a nicer interface, but oprofile seems to be more robust.  We've had trouble getting symbols for libdynamorio.so.3.2.
+Perf and oprofile are the two prominent sampling profilers on Linux today.  Perf is newer and has a nicer interface, but it requires patching and building from source in order to get symbols for DR.  oprofile is typically available on older distros, but it's not available on Ubuntu Precise, it seems to cause system lockups, and we're not sure we trust the results.
 
 Before doing any micro-optimization based on the profile, make sure to disable CPU frequency scaling before taking measurements:
 {{{
@@ -58,12 +58,14 @@ samples  %        symbol name
 
 == perf ==
 
-To install:
-{{{
-sudo apt-get install linux-tools  # Make sure the version matches your current kernel
-}}}
+Perf currently does not handle symbols in DSOs that have a preferred base, and they only recently added support for following .gnu_debuglink.    Since profiling without symbols isn't very useful, the following instructions are for building perf from source with a patch I wrote to fix the problem.
 
-If apt-get complains about existing packages conflicting, you may have old versions for old kernels.  Remove them, and make sure you end up with a package that matches your current kernel version.
+The patch to get good symbols with perf is available here:
+https://github.com/rnk/linux/compare/perf-p_vaddr.diff
+
+You can clone the entire branch, or you can apply the patch to some other copy of the Linux kernel source.  Either way, cd into tools/perf and run 'make' to build just perf.  It will warn you about each library or header that it can't find, and you can install the appropriate package.
+
+Running 'make install' as a normal user will install to $HOME/bin and $HOME/libexec.
 
 To do a run and get a report, it's quite simple:
 {{{
@@ -74,17 +76,58 @@ perf report
 Example output:
 {{{
 [rnk@wittenberg src]$ perf report | head
-# Overhead          Command        Shared Object                                 Symbol
-# ........  ...............  ...................  .....................................
+# Overhead         Command        Shared Object                                                                       Symbol
+# ........  ..............  ...................  ...........................................................................
 #
-    70.83%   DumpRenderTree  libdynamorio.so.3.2  [.] 0x8cafb         
-    18.17%   DumpRenderTree  perf-9392.map        [.] 0x725c93d9      
-     2.71%   DumpRenderTree  [kernel.kallsyms]    [k] format_decode
-     1.06%   DumpRenderTree  [kernel.kallsyms]    [k] number
-     0.91%   DumpRenderTree  [kernel.kallsyms]    [k] vsnprintf
+    17.68%  DumpRenderTree  perf-14440.map       [.] 0x0000000071c59213                                   
+     5.14%  DumpRenderTree  libdynamorio.so.3.2  [.] insert_exit_stub_other_flags                         
+     4.51%  DumpRenderTree  libdynamorio.so.3.2  [.] hashtable_fragment_lookup.isra.31                    
+     2.27%  DumpRenderTree  libdynamorio.so.3.2  [.] mutex_lock                                           
+     1.94%  DumpRenderTree  libdynamorio.so.3.2  [.] build_bb_ilist                                       
+     1.92%  DumpRenderTree  libdynamorio.so.3.2  [.] encoding_possible_pass
 }}}
 
-The above output shows perf isn't giving us symbols for libdynamorio.so.  TODO: track this down.
+The perf-NNN.map DSO corresponds to DR's code cache.  As you can see from above, at the time of writing, stub updating is a hotspot.  You can focus in on just DR by passing "-d libdynamorio.3.2".
+
+To get a combined source and asm annotation, you can use "perf annotate -s insert_exit_stub_other_flags".  Example output:
+{{{
+...
+                                                                                                                                               ▒
+       │     byte *                                                                                                                                                                                         ▒
+       │     insert_relative_jump(byte *pc, cache_pc target, bool hot_patch)                                                                                                                                ▒
+       │     {                                                                                                                                                                                              ▒
+       │         ASSERT(pc != NULL);                                                                                                                                                                        ▒
+       │         *pc = JMP_OPCODE;                                                                                                                                                                          ▒
+       │         pc++;                                                                                                                                                                                      ◆
+  0.24 │ dc:   lea    0x1(%rax),%rdx                                                                                                                                                                        ▒
+       │                                                                                                                                                                                                    ▒
+       │     byte *                                                                                                                                                                                         ▒
+       │     insert_relative_jump(byte *pc, cache_pc target, bool hot_patch)                                                                                                                                ▒
+       │     {                                                                                                                                                                                              ▒
+       │         ASSERT(pc != NULL);                                                                                                                                                                        ▒
+       │         *pc = JMP_OPCODE;                                                                                                                                                                          ▒
+  0.16 │       movb   $0xe9,(%rax)                                                                                                                                                                          ▒
+       │     byte *                                                                                                                                                                                         ▒
+       │     insert_relative_target(byte *pc, cache_pc target, bool hot_patch)                                                                                                                              ▒
+       │     {                                                                                                                                                                                              ▒
+       │         /* insert 4-byte pc-relative offset from the beginning of the next instruction                                                                                                             ▒
+       │          */                                                                                                                                                                                        ▒
+       │         int value = (int)(ptr_int_t)(target - pc - 4);                                                                                                                                             ▒
+  0.16 │       sub    %rdx,%r14                                                                                                                                                                             ▒
+       │       sub    $0x4,%r14d                                                                                                                                                                            ▒
+       │         IF_X64(ASSERT(CHECK_TRUNCATE_TYPE_int(target - pc - 4)));                                                                                                                                  ▒
+       │         ATOMIC_4BYTE_WRITE(pc, value, hot_patch);                                                                                                                                                  ▒
+       │       xchg   %r14d,(%rdx)                                                                                                                                                                          ▒
+       │                 *((ptr_uint_t *)pc) = (ptr_uint_t)l; pc += sizeof(l);                                                                                                                              ▒
+       │     #ifdef X64                                                                                                                                                                                     ▒
+       │             }                                                                                                                                                                                      ▒
+       │     #endif                                                                                                                                                                                         ▒
+       │             /* jmp to exit target */                                                                                                                                                               ▒
+       │             pc = insert_relative_jump(pc, exit_target, NOT_HOT_PATCHABLE);                                                                                                                         ▒
+ 97.40 │       add    $0x5,%rax
+}}}
+
+97% of the samples in this function were on "add $0x5, %rax", which is misleading.  The expensive instruction is more likely the "xchgl %r14d, (%rdx)" before it, which instruction we use to atomically update the code cache.  In this particular case, we happen to be emitting the full exit stub, so it's unlikely that this needs to be an atomic update.
 
 = Windows =
 
