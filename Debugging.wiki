@@ -137,7 +137,7 @@ through 6.11, as they have problems displaying callstacks involving
 DynamoRIO code.  However, if you cannot obtain 6.3.0017 (it is no longer
 supported), get the latest version.  You'll have to go to extra effort to
 get a callstack when attaching at a DynamoRIO messagebox midway through
-execution.
+execution (see below).
 
 Most of the information about how to use this !WinDbg is available from its
 excellent help file.  Some key commands include:
@@ -231,6 +231,18 @@ directory with the right pdb file.  Here's an example:
 You may need to specify the size and timestamp to the .reload command, but
 I've never needed to do that.
 
+A simpler method of obtaining DynamoRIO symbols is to use our convenience scripts.  See the top of this file for how to load these scripts at !WinDbg startup.  From within !WinDbg, for 32-bit:
+
+{{{
+$><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_syms
+}}}
+
+For 64-bit:
+
+{{{
+$><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_syms64
+}}}
+
 == Private Libraries ==
 
 Libraries loaded for a client are not on the system library list.
@@ -239,6 +251,40 @@ To identify these modules use the following command:
 {{{
 !list -t dynamorio!privmod_t.next -x "dt" -a "dynamorio!privmod_t" @@(dynamorio!modlist)
 }}}
+
+Symbols for private libraries can be automatically loaded using the load_syms script.  For 32-bit:
+
+{{{
+$><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_syms
+}}}
+
+For 64-bit:
+
+{{{
+$><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_syms64
+}}}
+
+== DynamoRIO Callstacks with !WinDbg 6.4+ ==
+
+Windbg versions from 6.4 onward refuse to show a callstack if it's not part of the main stack for that thread.  Something like this should show the right callstack although it won't let you examine frames:
+
+{{{
+kn =esp esp eip
+}}}
+
+Another trick is to clobber the TEB stack fields:
+
+{{{
+$><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_syms
+r $t0=poi(dynamorio!tls_dcontext_offs)
+r $t0=poi(fs:@$t0)
+ed @$teb+4 @@(((dcontext_t*)@$t0)->dstack)
+ed @$teb+8 @@(((dcontext_t*)@$t0)->dstack - dynamo_options.stack_size)
+}}}
+
+Which will then result in the k commands working nicely (I've done this in 6.11.001.402; should work in all other versions).  Though of course only do this when not planning to continue app execution, or restore the TEB fields, just in case.
+
+The above examples are for 32-bit only.
 
 == Debugging .ldmp files ==
 
