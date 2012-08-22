@@ -318,7 +318,7 @@ cd build
 cmake-gui ..
 }}}
 
-Press Configure.  On Windows, select *Visual Studio 9 2008* or *Visual Studio 8 2005*.  On Linux, select *Unix Makefiles*.
+Press Configure.  On Windows, select *Visual Studio 10*, *Visual Studio 9 2008* or *Visual Studio 8 2005*.  On Linux, select *Unix Makefiles*.
 
 If you are using CMake 2.6 on Windows, the application is named
 `CMakeSetup` instead of `cmake-gui`.  If you are on Linux, `ccmake`, a
@@ -374,6 +374,8 @@ you can turn off the progress and status messages with this CMake define:
 {{{
 -DCMAKE_RULE_MESSAGES:BOOL=OFF
 }}}
+
+On Windows, if you use Cygwin and hit [http://www.cmake.org/Bug/print_bug_page.php?bug_id=13131 CMake bug#13131], you may need to kill all running MSBuild instances and unset the `TMP` and `TEMP` environment variables.
 
 == Building ==
 
