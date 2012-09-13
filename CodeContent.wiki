@@ -212,9 +212,7 @@ guidelines list some common mistakes to avoid.
 
 <li>Do not introduce new user library dependencies.  On Windows we only
 use ntdll.dll, and there we only call routines that we are sure are
-re-entrant.  On Linux we're not quite there yet: we still use some C
-library routines.  But we're working toward libc independence, so avoid
-adding any new library calls.
+re-entrant.  On Linux, we have no library dependencies at all.
 </li>
 
 <li> Never call any potentially non-reentrant library routines.  These
