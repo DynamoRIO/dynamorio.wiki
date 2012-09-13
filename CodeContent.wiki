@@ -212,7 +212,7 @@ guidelines list some common mistakes to avoid.
 
 <li>Do not introduce new user library dependencies.  On Windows we only
 use ntdll.dll, and there we only call routines that we are sure are
-re-entrant.  On Linux, we have no library dependencies at all.
+re-entrant.  On Linux, we have no library dependencies at all when using the default build and runtime options.  Avoid adding any new library calls.
 </li>
 
 <li> Never call any potentially non-reentrant library routines.  These
