@@ -32,10 +32,10 @@ hello world
 
 To build DynamoRIO on Windows, first install the following software.
 
-  * Visual Studio.  If you only need a 32-bit build of DynamoRIO, you can use [http://www.microsoft.com/visualstudio/en-us/products/2010-editions/visual-cpp-express Visual Studio 2010 Express], which is free.  x64 support is only included in the non-free editions.  VS 2005, 2008, and 2010 are all supported.
+  * Visual Studio.  If you only need a 32-bit build of DynamoRIO, you can use [http://www.microsoft.com/visualstudio/en-us/products/2010-editions/visual-cpp-express Visual Studio 2010 Express], which is free.  x64 support is only included in the non-free editions.  VS 2005, 2008, 2010, and 2012 are all supported.
   * [http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=8279 Windows SDK].  This link is for v7.1, there may be a more recent SDK.  (If you have the Professional version of Visual Studio instead of Express you should not need the SDK.)
   * [http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=11800 Windows Driver Kit].
-  * [http://cmake.org/cmake/resources/software.html CMake]. 2.8.8 is recommended (and required for VS 2010). When prompted, we recommend adding it to your PATH.
+  * [http://cmake.org/cmake/resources/software.html CMake]. 2.8.8 is recommended (and required for VS 2010+). When prompted, we recommend adding it to your PATH.
   * Subversion.  We recommend either [http://tortoisesvn.tigris.org/ TortoiseSVN] or Cygwin svn.
   * Perl.  We recommend either [http://strawberryperl.com/ Strawberry Perl] or Cygwin perl.
   * (optional) [http://cygwin.com Cygwin].  Only needed for building documentation.  Select the imagemagick, transfig, and doxygen packages if you do install it.  (You can also select Cygwin's perl and subversion as alternatives to the links above.)
@@ -165,7 +165,8 @@ If you wish to run the test suite, you should enable BUILD_TESTS.
 == Compiler ==
 
 First, you need the compiler, linker, and associated tools.
-You must install either Visual Studio 2010, Visual Studio 2008, Visual
+You must install either Visual Studio 2012, Visual Studio 2010,
+Visual Studio 2008, Visual
 Studio 2005, or the Vista SDK (6.1.6000) (with x64 libraries and compilers
 if you want to build for 64-bit, of course: including those is NOT the default
 for a Visual Studio install!).  If using Visual Studio 2005,
@@ -195,7 +196,7 @@ command prompt from the Visual Studio Start menu folder, or run the
 
 == Device Driver Kit ==
 
-Install the Windows 7 WDK (7600.16385.1), the  Windows Vista WDK
+Install the Windows 8 WDK, the Windows 7 WDK (7600.16385.1), the Windows Vista WDK
 (6000), or the Windows 2003 DDK (3790.1830), with x64 libraries.  If you're
 using the Vista SDK instead of Visual 
 Studio 2005, you must install the Vista WDK (for ml64.exe, missing from the
@@ -213,7 +214,7 @@ export DDKROOT=`cygpath -dm ~/WINDDK/6000/`
 You need CMake (2.8.4 is recommended) for Windows (_not_ for Cygwin, as we need to pass paths
 with drive letters to our compiler), at least version 2.6.  You will
 need at least version 2.8.2 in order to use the Visual Studio
-generators, and if using Visual Studio 2010, you will need at least version
+generators, and if using Visual Studio 2010 or 2012, you will need at least version
 2.8.8.  You can download a binary installation here:
 
   http://www.cmake.org/cmake/resources/software.html
@@ -559,7 +560,7 @@ The /m (full name "/maxcpucount") option is only supported with .NET 3.5 or late
 MSBuild summarizes all build warnings and errors at the end of the run, unlike
 devenv.  It is also a little faster than devenv (when parallel building is
 enabled).  There are some general outstanding issues with MSBuild, but it seems
-to work well for DynamoRIO with Visual Studio 2010.  To request MSBuild set the
+to work well for DynamoRIO with Visual Studio 2010 and 2012.  To request MSBuild set the
 CMAKE_MAKE_PROGRAM variable at configuration time.  In a Visual Studio Command
 Prompt, MSBuild is on the PATH, so the absolute path is not needed:
 
