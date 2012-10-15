@@ -3,13 +3,13 @@
 
 = Debugging Tips =
 
-In general, it is much easier to debug with the debug build of DynamoRIO.
+In general, it is much easier to debug with the debug build of DynamoRIO (pass "-debug" to drrun).
 A release build crash may show up as an earlier assert in debug build.
 
 See also the debugging tips in the API documentation [http://dynamorio.org/docs/using.html#sec_debugging here] (the source is in
 api/docs/intro.dox).  Key points are summarized here:
 
- * Use debug builds with notifications turned on to diagnose errors
+ * Use debug builds (pass "-debug" to drrun) with notifications turned on to diagnose errors
  * Try running without any client to isolate where the error is
  * Asserts can be suppressed with the `-ignore_assert_list` option
  * Logging can be enabled with `-loglevel N`.  Logs are written to DR-install/logs/.
