@@ -34,7 +34,6 @@ To build DynamoRIO on Windows, first install the following software.
 
   * Visual Studio.  If you only need a 32-bit build of DynamoRIO, you can use [http://www.microsoft.com/visualstudio/en-us/products/2010-editions/visual-cpp-express Visual Studio 2010 Express], which is free.  x64 support is only included in the non-free editions.  VS 2005, 2008, 2010, and 2012 are all supported.
   * [http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=8279 Windows SDK].  This link is for v7.1, there may be a more recent SDK.  (If you have the Professional version of Visual Studio instead of Express you should not need the SDK.)
-  * [http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=11800 Windows Driver Kit].
   * [http://cmake.org/cmake/resources/software.html CMake]. 2.8.8 is recommended (and required for VS 2010+). When prompted, we recommend adding it to your PATH.
   * Subversion.  We recommend either [http://tortoisesvn.tigris.org/ TortoiseSVN] or Cygwin svn.
   * Perl.  We recommend either [http://strawberryperl.com/ Strawberry Perl] or Cygwin perl.
@@ -193,21 +192,6 @@ To build a 32-bit version of DynamoRIO on a 64-bit platform, set up your
 environment to use the x64 tools.  As mentioned above, you can launch the
 command prompt from the Visual Studio Start menu folder, or run the
 "vcvarsall.bat amd64" script.
-
-== Device Driver Kit ==
-
-Install the Windows 8 WDK, the Windows 7 WDK (7600.16385.1), the Windows Vista WDK
-(6000), or the Windows 2003 DDK (3790.1830), with x64 libraries.  If you're
-using the Vista SDK instead of Visual 
-Studio 2005, you must install the Vista WDK (for ml64.exe, missing from the
-SDK).  If you install into a non-default location (i.e., other than
-`$SYSTEMDRIVE/WINDDK/7600.16385.1`, or `$SYSTEMDRIVE/WINDDK/6000`, or
-`$SYSTEMDRIVE/WINDDK/3790.1830`) then you
-must point the DDKROOT environment variable at the base of the DDK/WDK:
- 
-{{{
-export DDKROOT=`cygpath -dm ~/WINDDK/6000/`
-}}}
 
 == CMake ==
 
