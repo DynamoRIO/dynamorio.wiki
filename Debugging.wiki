@@ -50,6 +50,18 @@ DynamoRIO also has two options for obtaining a call stack on an error:
 If you have the appropriate `-coredump_mask` set for the error type in
 question you will get both types of call stacks.
 
+== Launching From Shell ==
+
+For fast iterative debugging of small applications, it's nice to be able to launch the app under DR under gdb with one command.  However, you can't run drrun under gdb because it's a shell script, so you have to run bash under gdb first, as in this example:
+
+{{{
+$ gdb --args /bin/bash ./bin64/drrun -ops... -- ./path/to/myapp
+}}}
+
+gdb will launch bash on drrun, and then it will follow it across the execve() syscall to run the app.
+
+One drawback over attaching is that gdb's breakpoints in the loader can interfere with the dlopen() execution, and you will have to continue through them.
+
 == Launching Within GDB ==
 
 Manually set `LD_PRELOAD` within gdb.  Here's an example:
@@ -87,6 +99,24 @@ catch early issues that occur when executing bash under DynamoRIO.
 If you have control of the target application you can build it with the
 start/stop interface so that it invokes DynamoRIO and then run it under gdb
 just like a native application.
+
+== Loading Client Symbols ==
+
+To isolate clients and their libraries from the application, DR uses its own private loader to load clients.  By default, gdb can only see libraries loaded by the glibc loader (ld-linux.so).  To work around this problem, DR prints the gdb commands necessary to load symbols in a debug build.  It looks like this:
+
+{{{
+<Starting application /usr/local/google/home/rnk/dynamorio/build/suite/tests/bin/client.events (10801)>
+<Paste into GDB to debug DynamoRIO clients:
+set confirm off
+add-symbol-file '/usr/local/google/home/rnk/dynamorio/build/suite/tests/bin/libclient.events.dll.so' 0x000000006f001a70
+add-symbol-file '/lib/x86_64-linux-gnu/libc.so.6' 0x00000000481ddfa0
+add-symbol-file '/lib64/ld-linux-x86-64.so.2' 0x000000004857eaf0
+>
+}}}
+
+You can also use the -no_private_loader option to use the system loader to load the client, although this will break many clients and apps.
+
+For gdb 7.3 or newer, DR has a Python script that will attempt to automatically load symbols for clients if gdb is present from the beginning, as is described in the "Launching From Shell" section.  If it works, symbols will be loaded automatically and you won't need to do anything.
 
 == Switching Stacks ==
 
