@@ -14,8 +14,14 @@ When incrementing the major and minor versions, changes may need to be made to t
 = Building Candidate Packages =
 
 {{{
-ctest -V -S ../withwiki/trunk/make/package.cmake,build=1\;version=3.0.0
-ctest -V -S e:/derek/dr/withwiki/trunk/make/package.cmake,build=1\;version=3.0.0
+ctest -V -S ../withwiki/trunk/make/package.cmake,build=1\;version=4.0.0
+ctest -V -S e:/derek/dr/withwiki/trunk/make/package.cmake,build=1\;version=4.0.0
+}}}
+
+Be sure to build the Windows package with Visual Studio 2008 so that the tools run on Windows 2000 (see issue 1029).  If 2008 is not the latest installed on your machine, use:
+
+{{{
+ctest -V -S e:/derek/dr/withwiki/trunk/make/package.cmake,build=1\;version=4.0.0\;generator=Visual\ Studio\ 9\ 2008
 }}}
 
 = Sanity Checks =
