@@ -22,10 +22,10 @@ ctest -V -S e:/derek/dr/withwiki/trunk/make/package.cmake,build=1\;version=3.0.0
 
 Perform at least the "README test" on all platforms: paste the commands from the README into your shell and make sure they behave as expected.
 
-Since samples aren't in suite I often test them:
+Since samples aren't in suite I often test them (with release and debug):
 {{{
-for i in samples/bin64//*.so; do echo -e "\n===============\n$i"; bin64/drrun -client $i 0x1 "" ls; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin64/*.log
-for i in samples/bin32/*.so; do echo -e "\n===============\n$i"; bin32/drrun -client $i 0x1 "" ls; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin32/*.log
+for i in samples/bin64/*.so; do echo -e "\n===============\n$i"; bin64/drrun -c $i -- ls; bin64/drrun -debug -c $i -- ls; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin64/*.log
+for i in samples/bin32/*.so; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- /work/dr/test/hello; bin32/drrun -debug -c $i -- /work/dr/test/hello; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin32/*.log
 }}}
 
 For testing 32-bit on a 64-bit kernel I usually have a 32-bit hello, world app sitting around.
@@ -33,11 +33,34 @@ For testing 32-bit on a 64-bit kernel I usually have a 32-bit hello, world app s
 For Windows:
 
 {{{
-for i in samples/bin64/*.dll; do echo -e "\n===============\n$i"; bin64/drrun -client $i 0x1 "" e:/src/dr/test/hello64.exe; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin64/*.log
-for i in samples/bin32/*.dll; do echo -e "\n===============\n$i"; bin32/drrun -client $i 0x1 "" e:/src/dr/test/hello.exe; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin32/*.log
+for i in samples/bin64/*.dll; do echo -e "\n===============\n$i"; bin64/drrun -c $i -- d:/derek/dr/test/hello64.exe; bin64/drrun -debug -c $i -- d:/derek/dr/test/hello64.exe; done 2>&1 | tee /tmp/OUT; ls -lt samples/bin64/*.log
+for i in samples/bin32/*.dll; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- d:/derek/dr/test/hello.exe; bin32/drrun -debug -c $i -- d:/derek/dr/test/hello.exe; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin32/*.log
 }}}
 
-On Windows, test the statistics GUI with a moderately large app, like calc, running with the stats client.
+On Windows, test the statistics GUI with a moderately large app, like calc,
+running with the stats client.
+
+{{{
+bin32/drrun.exe -stderr_mask 15 -c samples/bin32/stats.dll -- calc &
+bin32/DRgui.exe
+}}}
+
+On Windows, test AppInit injection as administrator:
+
+{{{
+bin32/drconfig.exe -reg calc.exe -syswide_on -c samples/bin32/bbsize.dll
+cmd /c start calc
+bin32/drconfig.exe -debug -reg calc.exe -syswide_on -c samples/bin32/bbsize.dll
+cmd /c start calc
+bin32/drconfig.exe -unreg calc.exe
+bin32/drconfig.exe -syswide_off
+bin64/drconfig.exe -reg calc.exe -syswide_on -c samples/bin64/bbsize.dll
+<start calc from start menu>
+bin64/drconfig.exe -debug -reg calc.exe -syswide_on -c samples/bin64/bbsize.dll
+<start calc from start menu>
+bin64/drconfig.exe -unreg calc.exe
+bin64/drconfig.exe -syswide_off
+}}}
 
 Also it's good to sanity-check on all platforms: 2K (I ignore NT these days), XP32, 2003, XP64, Vista32, Vista64, Win732, Win764, for Windows.  For Linux, check at least one Ubuntu and one Fedora platform, ideally both 32-bit kernel and 64-bit kernel.
 
