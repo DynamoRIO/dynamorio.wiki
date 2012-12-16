@@ -314,7 +314,19 @@ ed @$teb+8 @@(((dcontext_t*)@$t0)->dstack - dynamo_options.stack_size)
 
 Which will then result in the k commands working nicely (I've done this in 6.11.001.402; should work in all other versions).  Though of course only do this when not planning to continue app execution, or restore the TEB fields, just in case.
 
-== Debugging .ldmp files ==
+== Creating Core Dumps ==
+
+You can create a core dump from windbg that allows others, or you at a
+later date, to re-analyze the bug:
+
+{{{
+.dump /ma c:\path\to\new\dump\file.dmp
+}}}
+
+It is good practice to always create a dump file when attaching windbg,
+just in case the bug is not reproducible.
+
+== Debugging .ldmp Files ==
 
 .ldmp files are generated automatically by the core in certain failure situations.
 The failure situations on which a .ldmp file is created are specified by the 
