@@ -19,9 +19,23 @@ Each has its advantages and either is acceptable to use.
 
 The preferred review mechanism is Rietveld, in particular for small diffs (and large diffs are best broken into small pieces).
 
-First, obtain  [http://codereview.appspot.com/static/upload.py  upload.py].
+First, obtain  [http://codereview.appspot.com/static/upload.py  upload.py].  We now have a copy of this in the make/ subdirectory of the source repository.
 
 Then execute upload.py to create an issue. Initially you will want to manually finalize the issue but you can fully automate it through arguments to upload.py. Be sure to CC the dynamorio-devs mailing list on every review.
+
+Here is a sample bash function for automating code reviews (replace "_at_" appropriately):
+
+{{{
+# sample usage: drreview john.doe@gmail.com "i#314159: drsyms on PDP-11"
+function drreview {
+    echo "Reviewer: $1" > /tmp/diffnotes
+    echo $2 >> /tmp/diffnotes
+    git log ${3:-master..} | sed '/^commit/d;/^Author/d;/^Date/d;s/^    //;' >> /tmp/diffnotes
+    /my/dr/checkout/make/upload.py -y -r $1 $4 -t "$2" -F /tmp/diffnotes --send_mail --cc=dynamorio-devs_at_googlegroups.com ${3:-master..}
+}
+}}}
+
+On Rietveld, iterate until you receive a "LGTM" ("Looks Good To Me") comment.  You can re-run upload.py with the -i nnn argment to add a new patchset to an existing review (for the above function, pass that as the 4th argument).
 
 == Review Mechanism using make/codereview.cmake ==
 
@@ -163,9 +177,7 @@ different reviewer.
 If too many bugs or major issues were identified by a reviewer, a second
 review by that same reviewer is required before committing.  We do not
 require iterating to a fixed point (i.e., zero review comments) due to
-diminishing returns in each iteration.  If post-review changes are not
-significant, the author is free to commit after making the changes.  Use
-your own judgement as to what _significant_ means.
+diminishing returns in each iteration, but we do require iterating until the reviewer marks the diff as "LGTM" (or "Looks Good To Me").
 
 For large or complex changes, multiple code reviews should be obtained from
 separate reviewers.  Suggestions from the previous review should be
