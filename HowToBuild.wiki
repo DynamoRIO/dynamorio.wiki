@@ -61,7 +61,7 @@ $ bin32\drrun.exe calc.exe
 }}}
 
 For developers who plan to modify the DynamoRIO sources and build on a
-regular basis, we recommend using [HowToBuild#Using_Ninja_For_Better_Error_Messages,_Faster_Builds,_and_Proper_Incremental_Builds Ninja].
+regular basis, we recommend using [HowToBuild#Using_Ninja_For_Better_Error_Messages,_Faster_Builds,_and_Proper Ninja].
 
 == Debug Build ==
 
@@ -542,22 +542,49 @@ generators like CMake:
 
 https://github.com/martine/ninja
 
+Ninja has much more readable build output, resulting in better error
+messages.  It builds faster, and it automatically re-runs CMake when
+necessary, resulting in proper incremental builds.  It's all-around a
+superior build experiece from the command line.
+
 There is a Windows build of Ninja checked in to make/ninja.exe.  Simply put
 this on your PATH.  Ninja has no dependencies and the executable can be
 placed anywhere.
 
 Ninja requires at least CMake 2.8.9; we recommend 2.8.10 or higher.
 
-Ninja has much more readable build output, resulting in better error
-messages.  It builds faster, and it automatically re-runs CMake when
-necessary, resulting in proper incremental builds.  It's all-around a
-superior build experiece from the command line.
+In addition to having ninja.exe on your PATH, you need to set the
+environment variable ASM to "ml" for a 32-bit build and to "ml64" for a
+64-bit build (otherwise Ninja tries to assemble using cl).  If you have
+Cygwin compilers installed, you should also set the CC and CXX environment
+variables.  Here are sample bash functions:
 
-To configure, from a shell that has the Visual Studio environment set up
-and ninja.exe on the PATH:
+{{{
+function ninja_x86 {
+    export CC=cl
+    export CXX=cl
+    export ASM=ml
+}
+
+function ninja_x64 {
+    export CC=cl
+    export CXX=cl
+    export ASM=ml64
+}
+}}}
+
+To configure, from a shell that has the Visual Studio environment set up,
+ninja.exe on the PATH, and the ASM environment variable set, run:
 
 {{{
 cmake -G"Ninja" ../src
+}}}
+
+From a Cygwin bash shell you could alternatively set the environment
+variables in the same command:
+
+{{{
+CC=cl CXX=cl ASM=ml cmake -G"Ninja" ../src
 }}}
 
 To build:
@@ -574,10 +601,12 @@ To build a specific target:
 ninja dynamorio
 }}}
 
-One downside of using Ninja is that one must change the environment in
-order to switch to a 64-bit build directory, whereas with the Visual Studio
-generator one can switch build directories without any environment changes
-(once the build directories are configured using the right environment).
+One downside of the current CMake Ninja generator is that one must change
+the environment in order to switch to a 64-bit build directory (both the
+Visual Studio toolchain environment and the ASM environment variable
+mentioned above), whereas with the Visual Studio generator one can switch
+build directories without any environment changes (once the build
+directories are configured using the right environment).
 
 The test suite supports using Ninja by passing the use_ninja parameter:
 
