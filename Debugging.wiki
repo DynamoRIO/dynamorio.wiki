@@ -223,8 +223,7 @@ first instruction, invoke !WinDbg from the cygwin
 command line as follows.  Make sure !WinDbg is in your path.
 
 {{{
-% cd $DYNAMORIO_HOME/exports/lib32
-% windbg ./drinject.exe c:\\path\\to\\exports\\lib32\\dynamorio.dll c:\\path\\to\\targetapp.exe
+% windbg bin32/drrun.exe -- c:\\path\\to\\targetapp.exe
 }}}
 
 Once the debugger command line comes up, type the following commands; they
