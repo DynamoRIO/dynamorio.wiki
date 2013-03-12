@@ -8,7 +8,7 @@ DynamoRIO, open an Issue of type Code Review (Type-Review) and attach the
 diff of the change.
 
 If you would like to become a project member and contribute directly, you will need to first sign a
-[http://code.google.com/legal/individual-cla-v1.0.html Contributor License Agreement].
+[https://developers.google.com/open-source/cla/individual Contributor License Agreement].
 
 By accepting write access to the repository you will also be implicitly agreeing to abide by all policies and conventions of the DynamoRIO project.  This includes agreeing to submit all changes to at
 least one other project member for code review and to abide by
