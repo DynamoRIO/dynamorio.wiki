@@ -22,4 +22,4 @@ directory, and its documentation is included as a section in the DynamoRIO docum
 
 = Project Ideas =
 
-See [http://code.google.com/p/drmemory/wiki/Projects the Dr. Memory project list], which includes DynamoRIO-specific projects.  Also search the issue tracker for the "GoodContrib" label.
+See [http://code.google.com/p/drmemory/wiki/Projects the Dr. Memory project list], which includes DynamoRIO-specific projects.  Also search the issue tracker for the "!GoodContrib" label.
