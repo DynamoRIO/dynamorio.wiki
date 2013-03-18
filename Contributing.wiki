@@ -19,3 +19,7 @@ consider adding a new DynamoRIO Extension.  A DynamoRIO Extension is a
 shared or static library that is packaged with DynamoRIO for easy use by
 clients.  Its sources live in the DynamoRIO repository in the ext/
 directory, and its documentation is included as a section in the DynamoRIO documentation.
+
+= Project Ideas =
+
+See [http://code.google.com/p/drmemory/wiki/Projects the Dr. Memory project list], which includes DynamoRIO-specific projects.  Also search the issue tracker for the "GoodContrib" label.
