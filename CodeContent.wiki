@@ -78,8 +78,7 @@ compatibility.
 avoid introducing vulnerabilities.
 </li>
 
-<li>Do not use unsafe string routines.  E.g., use `snprintf` instead
-of `sprintf`.
+<li>Do not use unsafe string routines.  Never use `strcpy` or `sprintf`: use `strncpy` and `snprintf` instead.  Use BUFFER_SIZE_ELEMENTS() for the size of statically-sized buffers.  Always null-terminate buffers after calling `strncpy` or `snprintf`: for statically-sized buffers, use  NULL_TERMINATE_BUFFER().
 </li>
 
 <li>Variable placement: <strong>.data is read-only!</strong>
