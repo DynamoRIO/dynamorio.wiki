@@ -198,7 +198,7 @@ warn you if you use assignment rather than equality.
   * Use size_t for sizes of memory regions.
   * Use reg_t for register-sized values.
   * Use `ASSERT_TRUNCATE` macros when casting to a smaller type.
-  * Use `PFX` and other printf macros for printing pointer-sized variables.
+  * Use `PFX` (rather than %p, which is inconsistent across compilers) and other printf macros for printing pointer-sized variables.
   * When generating code or writing assembler code, be aware of stack alignment restrictions.
 
 </li>
@@ -523,7 +523,7 @@ known poor coding patterns.  In the future we may add checks using `astyle`
 base `core/` directory.  If code must diverge for Windows versus
 Linux, provide an OS-independent interface documented
 in `core/os_shared.h` and implemented separately
-in `core/linux/` and `core/windows/`.
+in `core/unix/` and `core/windows/`.
 </li>
 
 </ol>
