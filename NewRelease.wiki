@@ -13,6 +13,10 @@ When incrementing the major and minor versions, changes may need to be made to t
 
 = Building Candidate Packages =
 
+Be sure to use doxygen >= 1.8.1 for high-quality documentation.  On Windows, use a non-Cygwin build (I use ftp://ftp.stack.nl/pub/users/dimitri/doxygen-1.8.1.1.windows.bin.zip, with doxygen.exe placed in /usr/local/bin: see [https://code.google.com/p/dynamorio/issues/detail?id=815 issue 815]).
+
+Build using package.cmake:
+
 {{{
 ctest -V -S ../withwiki/trunk/make/package.cmake,build=1\;version=4.0.0
 ctest -V -S e:/derek/dr/withwiki/trunk/make/package.cmake,build=1\;version=4.0.0
