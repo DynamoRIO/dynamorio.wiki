@@ -196,7 +196,7 @@ warn you if you use assignment rather than equality.
   * Use int64 and uint64 for 64-bit integers.  Use `INT64_FORMAT` and related macros for printing 64-bit integers.
   * Use ptr_uint_t and ptr_int_t for pointer-sized integers.
   * Use size_t for sizes of memory regions.
-  * Use reg_t for register-sized values.
+  * Use reg_t for register-sized values whose type is not known.
   * Use `ASSERT_TRUNCATE` macros when casting to a smaller type.
   * Use `PFX` (rather than %p, which is inconsistent across compilers) and other printf macros for printing pointer-sized variables.
   * When generating code or writing assembler code, be aware of stack alignment restrictions.
