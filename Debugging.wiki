@@ -114,6 +114,12 @@ add-symbol-file '/lib64/ld-linux-x86-64.so.2' 0x000000004857eaf0
 >
 }}}
 
+In a release build, that message is not printed.  However, the same string of commands is available in the global variable `gdb_priv_cmds`, which can be displayed within gdb with something like this:
+
+{{{
+x/3s gdb_priv_cmds
+}}}
+
 You can also use the -no_private_loader option to use the system loader to load the client, although this will break many clients and apps.
 
 For gdb 7.3 or newer, DR has a Python script that will attempt to automatically load symbols for clients if gdb is present from the beginning, as is described in the "Launching From Shell" section.  If it works, symbols will be loaded automatically and you won't need to do anything.
