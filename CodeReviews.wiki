@@ -179,7 +179,9 @@ review by that same reviewer is required before committing.  We do not
 require iterating to a fixed point (i.e., zero review comments) due to
 diminishing returns in each iteration, but we do require iterating until the reviewer marks the diff as "LGTM" (or "Looks Good To Me").
 
-For large or complex changes, multiple code reviews should be obtained from
+Reviews should be kept to a moderate size for more focused responses and more isolated commits.  Large projects should be split into separate logical pieces for review.  Review diffs larger than about 1500 lines should be avoided.
+
+For larger or complex changes, multiple code reviews should be obtained from
 separate reviewers.  Suggestions from the previous review should be
 addressed before requesting the next review.  Work-in-progress reviews are
 recommended, both to keep other developers apprised of ongoing development
