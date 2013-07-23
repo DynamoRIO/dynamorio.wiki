@@ -45,12 +45,20 @@ For Windows:
 {{{
 for i in samples/bin64/*.dll; do echo -e "\n===============\n$i"; bin64/drrun -c $i -- d:/derek/dr/test/hello64.exe; bin64/drrun -debug -c $i -- d:/derek/dr/test/hello64.exe; done 2>&1 | tee /tmp/OUT; ls -lt samples/bin64/*.log
 for i in samples/bin32/*.dll; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- d:/derek/dr/test/hello.exe; bin32/drrun -debug -c $i -- d:/derek/dr/test/hello.exe; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin32/*.log
+bin64/drconfig.exe -ops "-stderr_mask 15" -client samples/bin64/bbcount.dll "" 0 -reg calc.exe
+bin64/drinject.exe -- calc
+bin64/drconfig.exe -unreg calc.exe
+bin32/drconfig.exe -ops "-stderr_mask 15" -client samples/bin32/bbcount.dll "" 0 -reg calc.exe
+bin32/drinject.exe -- calc
+bin32/drconfig.exe -unreg calc.exe
 }}}
 
 On Windows, test the statistics GUI with a moderately large app, like calc,
 running with the stats client.
 
 {{{
+bin64/drrun.exe -stderr_mask 15 -c samples/bin64/stats.dll -- calc &
+bin64/DRgui.exe
 bin32/drrun.exe -stderr_mask 15 -c samples/bin32/stats.dll -- calc &
 bin32/DRgui.exe
 }}}
