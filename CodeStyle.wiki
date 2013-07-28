@@ -105,9 +105,9 @@ words.  Enum members should use a common descriptive prefix.
 underscores dividing words.
 {{{
   #ifdef WINDOWS
-  # define IF_WINDOWS(x) x
+  #  define IF_WINDOWS(x) x
   #else
-  # define IF_WINDOWS(x)
+  #  define IF_WINDOWS(x)
   #endif
 }}}
 </li>
