@@ -432,10 +432,7 @@ indentation.
   }
 }}}
 
-Function declarations can place the type on the same line:
-{{{
-  int foo(int x, int y);
-}}}
+Function declarations should also have the type on a separate line, although this rule can be relaxed for short (single-line) signatures with a one-line comment or no comment beforehand.
 </li>
 
 <li>Put spaces after commas in parameter and argument lists
