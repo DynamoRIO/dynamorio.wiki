@@ -138,7 +138,7 @@ sudo apt-get install cmake ia32-libs g++ g++-multilib doxygen transfig imagemagi
 For 64-bit Fedora, you'll need this package to build the samples:
 
 {{{
-yum -y install glibc-devel.i586
+yum -y install glibc-devel.i?86
 }}}
 
 That package may be named `glibc-devel.i386` for older Fedora versions.
