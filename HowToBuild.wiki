@@ -722,6 +722,14 @@ than two cores we have seen some strange build errors that may be pdb
 creation races.  We recommend using the Visual Studio generator instead if
 you are hitting these problems.
 
+== Building the Qt DrGUI extension ==
+
+ * step 1: Install Qt 5.x and ensure that the architecture and compiler match what you will be using to build DynamoRIO.
+ * step 2: set the QTDIR environment variable e.g.
+{{{
+export QTDIR=/opt/Qt5.0.2/5.0.2/gcc/
+}}} 
+
 ----------------
 
 = Running DynamoRIO =
