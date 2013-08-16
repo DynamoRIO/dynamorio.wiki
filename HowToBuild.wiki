@@ -724,10 +724,14 @@ you are hitting these problems.
 
 == Building the Qt DrGUI extension ==
 
- * step 1: Install Qt 5.x and ensure that the architecture and compiler match what you will be using to build DynamoRIO.
- * step 2: set the QTDIR environment variable e.g.
+Simply install Qt 5.x and ensure that the architecture and compiler match what you will be using to build DynamoRIO.  E.g., on Fedora:
 {{{
-export QTDIR=/opt/Qt5.0.2/5.0.2/gcc/
+yum -y install qt5-qtbase.i686 qt5-qtbase-devel.i686
+}}} 
+
+If Qt is installed in a non-standard location, set the Qt5Widgets_DIR cmake variable to point to the directory containing Qt5WidgetsConfig.cmake.  E.g.:
+{{{
+cmake -DQt5Widgets_DIR=/opt/Qt5.0.2/5.0.2/gcc/lib/cmake/Qt5Widgets/
 }}} 
 
 ----------------
