@@ -259,6 +259,9 @@ function compiler64 {
 Here is a larger sample that support multiple versions of Visual Studio installed simultaneously:
 
 {{{
+# save PATH so we can swap between VS versions below
+export PRE_VS_PATH=$PATH
+
 # pass 0 to not use 8.0
 function set_SDKROOT2 {
     # VS2008 puts rc and mc in 64-bit ProgFiles/MS SDKs
