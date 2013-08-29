@@ -881,7 +881,13 @@ you are hitting these problems.
 Simply install Qt 5.x and ensure that the architecture and compiler match what you will be using to build DynamoRIO.  E.g., on Fedora:
 {{{
 yum -y install qt5-qtbase.i686 qt5-qtbase-devel.i686
-}}} 
+}}}
+
+On Ubuntu, Qt 5 may not be in the standard repositories. You can install the 64-bit version with:
+{{{
+apt-add-repository ppa:ubuntu-sdk-team/ppa
+apt-get install -y qtbase5-dev qtbase5-dbg
+}}}
 
 If Qt is installed in a non-standard location, set the Qt5Widgets_DIR cmake variable to point to the directory containing Qt5WidgetsConfig.cmake.  E.g.:
 {{{
