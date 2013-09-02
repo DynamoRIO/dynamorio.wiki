@@ -222,6 +222,26 @@ efficient self-protection.  Use whenever possible.
   <font color=gray>_BAD_:  `char* foo;`</font>
 </li>
 
+<li>In a struct, union, or class, list each field on its own line with its own type declaration, even when sharing the type of the prior field.  Similarly, declare global variables separately.  Local variables of the same type can optionally be combined on a line.
+
+  _GOOD_:
+{{{
+  struct foo {
+      int field1;
+      int field2;
+  };
+}}}
+
+  <font color=gray>_BAD_:
+{{{
+  struct foo {
+      int field1, field2;
+  };
+}}}
+</font>
+
+</li>
+
 </ol>
 
 
