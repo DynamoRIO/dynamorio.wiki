@@ -766,6 +766,23 @@ The test suite supports using Ninja by passing the use_ninja parameter:
 ctest -V -S c:/mycheckout/suite/runsuite.cmake,use_ninja
 }}}
 
+=== Using Ninja With Pre-7.0 SDK ===
+
+For building release packages we use Visual Studio 2008, to support running on older Windows versions.  It's best to pair it with a pre-7.0 SDK, but Ninja runs into a problem there running `rc.exe`:
+
+{{{
+fatal error RC1106: invalid option: -ologo
+}}}
+
+A workaround is to copy `rc.exe` and `rcdll.dll` from a post-7.0 SDK into the pre-7.0 SDK `Bin` directory, with admin privileges:
+
+{{{
+mv /c/Program\ Files/Microsoft\ SDKs/Windows/v6.0A/Bin/RC.Exe /c/Program\ Files/Microsoft\ SDKs/Windows/v6.0A/Bin/RC-ORIG.Exe
+mv /c/Program\ Files/Microsoft\ SDKs/Windows/v6.0A/Bin/RcDll.Dll /c/Program\ Files/Microsoft\ SDKs/Windows/v6.0A/Bin/RcDll-ORIG.Dll
+cp /c/Program\ Files/Microsoft\ SDKs/Windows/v7.1/Bin/RC.Exe /c/Program\ Files/Microsoft\ SDKs/Windows/v6.0A/Bin/   
+cp /c/Program\ Files/Microsoft\ SDKs/Windows/v7.1/Bin/RcDll.Dll /c/Program\ Files/Microsoft\ SDKs/Windows/v6.0A/Bin/ 
+}}}
+
 == Using MSBuild For Slightly Better Error Messages And Faster Builds ==
 
 We recommend Ninja (see above) over MSBuild, but we're leaving the
