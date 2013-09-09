@@ -256,7 +256,7 @@ function compiler64 {
 }
 }}}
 
-Here is a larger sample that support multiple versions of Visual Studio installed simultaneously:
+Below is a larger sample that supports multiple versions of Visual Studio installed simultaneously.  It assumes that `/cygdrive/c` has been mounted as `/c`.
 
 {{{
 # save PATH so we can swap between VS versions below
@@ -375,6 +375,7 @@ function compilerVS2010_64 {
 }
 
 function compilerVS2012_32 {
+    set_SDKROOT2 1
     export CMAKEGEN="Visual Studio 11"
     export CMAKEGEN64="Visual Studio 11 Win64"
     export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 11.0`
@@ -389,6 +390,7 @@ function compilerVS2012_32 {
 }
 
 function compilerVS2012_64 {
+    set_SDKROOT2 1
     export CMAKEGEN="Visual Studio 11"
     export CMAKEGEN64="Visual Studio 11 Win64"
     export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 11.0`
