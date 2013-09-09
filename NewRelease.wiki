@@ -58,9 +58,9 @@ running with the stats client.
 
 {{{
 bin64/drrun.exe -stderr_mask 15 -c samples/bin64/stats.dll -- calc &
-bin64/DRgui.exe
+bin64/DRstats.exe
 bin32/drrun.exe -stderr_mask 15 -c samples/bin32/stats.dll -- calc &
-bin32/DRgui.exe
+bin32/DRstats.exe
 }}}
 
 On Windows, test AppInit injection as administrator:

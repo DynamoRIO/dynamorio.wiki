@@ -175,13 +175,13 @@ if you want to build for 64-bit, of course: including those is NOT the default
 for a Visual Studio install!).  If using Visual Studio 2005,
 you'll need Visual Studio 2005 Service Pack 1 to build the tests; if not
 building the tests, the service pack is not needed.
-The Vista SDK is missing MFC libraries and cannot be used to build DRgui
+The Vista SDK is missing MFC libraries and cannot be used to build DRstats
 (unless you have a Visual Studio 98 installation, in which case point the
 VSROOT environment variable at it).   For that reason, Visual Studio is
 preferred.  However, the Vista SDK can be used to build everything else, so
 if you do not need the statistics viewer it will work just fine; however,
 currently you must manually set the path to ml64 (see issue 73) and
-manually disable BUILD_DRGUI (see below).
+manually disable BUILD_DRSTATS (see below).
 
 You need to use a shell with command line support for using your
 compiler.  For example, this could be the `cmd` shell or a Cygwin shell.
@@ -428,8 +428,8 @@ DynamoRIO contains several distinct components:
 
   * core/ = the core tool engine shared library
   * api/ = the documentation and sample clients
-  * tools/ = various tools, including for deployment (drdeploy.in and drdeploy.c) and statistics viewing (DRgui)
-  * libutil/ = library used by drdeploy.c and DRgui
+  * tools/ = various tools, including for deployment (drdeploy.in and drdeploy.c) and statistics viewing (DRstats)
+  * libutil/ = library used by drdeploy.c and DRstats
   * suite/ = tests
 
 All components are combined into a single CMake project.
@@ -479,7 +479,7 @@ you cannot selected `BUILD_DOCS`):
 
  * BUILD_CORE = whether to build the core
  * BUILD_DOCS = whether to build the documentation
- * BUILD_DRGUI = whether to build the DRgui statitics viewer (Windows-only).  Note that DRgui is currently 32-bit only (issue 62), so when building a 64-bit Windows core you will need a separate build directory and configuration for 32-bit in order to build DRgui.
+ * BUILD_DRSTATS = whether to build the DRstats viewer (Windows-only).  Note that DRstats is currently 32-bit only (issue 62), so when building a 64-bit Windows core you will need a separate build directory and configuration for 32-bit in order to build DRstats.
  * BUILD_TOOLS = whether to build the tools (primarily Windows)
  * BUILD_SAMPLES = whether to build the client samples
  * BUILD_TESTS = whether to build the tests
