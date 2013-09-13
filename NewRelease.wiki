@@ -25,6 +25,7 @@ ctest -V -S e:/derek/dr/withwiki/trunk/make/package.cmake,build=1\;version=4.0.0
 Be sure to build the Windows package with Visual Studio 2008 so that the tools run on Windows 2000 (see issue 1029).  If 2008 is not the latest installed on your machine, use:
 
 {{{
+compilerVS2008_32
 ctest -V -S e:/derek/dr/withwiki/trunk/make/package.cmake,build=1\;version=4.0.0\;generator=Visual\ Studio\ 9\ 2008
 }}}
 
@@ -95,6 +96,12 @@ googlecode_upload.py -s "API for building Linux tools" -p dynamorio -u <your-use
 }}}
 
 Then I mark the prior releases as no longer "Featured".
+
+Update the subversion tag:
+
+{{{
+svn copy -r 2209 https://dynamorio.googlecode.com/svn/trunk https://dynamorio.googlecode.com/svn/tags/release_4_1_0 -m "release of API version 4.1.0"
+}}}
 
 = Update Documentation =
 
