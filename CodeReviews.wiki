@@ -15,6 +15,10 @@ committed to the svn repository to the /reviews/ top-level directory and
 reviewer comments are committed as edits on top of the base diff.
 Each has its advantages and either is acceptable to use.
 
+== Review Sizes ==
+
+See CommitCriteria for discussion of breaking large diffs into incremental pieces, and for size guidelines for new committers.  See also [CodeReviews#ReviewEtiquette additional discussion below].
+
 == Review Mechanism using Rietveld ==
 
 The preferred review mechanism is Rietveld, in particular for small diffs (and large diffs are best broken into small pieces).
