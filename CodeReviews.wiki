@@ -17,7 +17,7 @@ Each has its advantages and either is acceptable to use.
 
 == Review Sizes ==
 
-See CommitCriteria for discussion of breaking large diffs into incremental pieces, and for size guidelines for new committers.  See also [CodeReviews#ReviewEtiquette additional discussion below].
+See CommitCriteria for discussion of breaking large diffs into incremental pieces, and for size guidelines for new committers.  See also [CodeReviews#Review_Etiquette additional discussion below].
 
 == Review Mechanism using Rietveld ==
 
