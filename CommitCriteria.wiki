@@ -10,6 +10,10 @@ incremental pieces but have everything off by default, either via runtime
 option or ifdef or both, until stable.  Unfinished parts that are committed
 should be clearly labeled as such.
 
+= New Committers =
+
+For new committers, code review and commit sizes should be small: less than 100 lines for the first few commits.  We may reject reviews that are larger.
+
 = Pre-Commit Requirements =
 
 Any code change to DynamoRIO must satisfy the following criteria before
