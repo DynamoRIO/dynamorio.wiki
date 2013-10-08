@@ -538,6 +538,20 @@ known poor coding patterns.  In the future we may add checks using `astyle`
 <li>Multi-statement macros should always be inside "do { ... } while (0)" to avoid mistaken sequences with use as the body of an if() or other construct.
 </li>
 
+<li>When using DEBUG_DECLARE or other conditional macros at the start of a line, move any code not within the macro to the subsequent line, to aid readability and avoid the reader skipping over it under the assumption that it's debug-only.  E.g.:
+
+  _GOOD_:
+{{{
+  DEBUG_DECLARE(bool res =)
+      foo(bar);
+}}}
+  <font color=gray>_BAD_:
+{{{
+  DEBUG_DECLARE(bool res =) foo(bar);
+}}}
+</font>
+</li>
+
 </ol>
 
 
