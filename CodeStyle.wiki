@@ -105,9 +105,9 @@ words.  Enum members should use a common descriptive prefix.
 underscores dividing words.
 {{{
   #ifdef WINDOWS
-  #  define IF_WINDOWS(x) x
+  # define IF_WINDOWS(x) x
   #else
-  #  define IF_WINDOWS(x)
+  # define IF_WINDOWS(x)
   #endif
 }}}
 </li>
@@ -506,14 +506,14 @@ statements on the same line).
 </li>
 
 <li>Indent nested preprocessor statements.  The `#` character must be in
-the first column, but the rest of the statement can be indented.  Use 2-space indentation here.
+the first column, but the rest of the statement can be indented.  Use 1-space indentation here.
 {{{
   #ifdef OUTERDEF
-  #  ifdef INNERDEF
-  #    define INSIDE
-  #  endif
+  # ifdef INNERDEF
+  #   define INSIDE
+  # endif
   #else
-  #  define OUTSIDE
+  # define OUTSIDE
   #endif
 }}}
 </li>
