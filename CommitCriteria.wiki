@@ -34,3 +34,12 @@ commit revision number.  If you use the exact string "Fixes issue NNNNN"
 (where NNNNN is replaced by an Issue number) the svn commit will
 auto-update the Issue to say "Fixed".  You can see other options at
 http://code.google.com/p/support/wiki/IssueTracker#Integration_with_version_control.
+
+For multi-commit solutions to an Issue, use a label on each commit that contains the Issue number and a short description, to make it easy for those viewing commit messages to know what each commit is about.  For example:
+
+{{{
+i#837 AVX2 ISA update, part 4: add VSIB support
+
+Adds support for the new addressing mode, the Vector SIB or VSIB.  This
+references multiple addresses based on indices in an xmm or ymm register.
+}}}
