@@ -41,6 +41,7 @@ grep -i error /tmp/OUT
 bin32/drrun -t drcov -- /work/dr/test/hello
 bin64/drrun -t drcov -- /work/dr/test/hello64
 head drcov*.log
+tools/bin32/drcov2lcov --dir . --output drcov.out
 rm drcov*.log
 bin32/drrun -t drltrace -- /work/dr/test/hello
 bin64/drrun -t drltrace -- /work/dr/test/hello64
@@ -62,6 +63,7 @@ bin32/drconfig.exe -unreg calc.exe
 bin32/drrun.exe -t drcov -- d:/derek/dr/test/hello.exe
 bin64/drrun.exe -t drcov -- d:/derek/dr/test/hello64.exe
 head drcov*.log
+tools/bin32/drcov2lcov.exe --dir . --output drcov.out
 rm drcov*.log
 bin32/drrun.exe -t drltrace -- d:/derek/dr/test/hello.exe
 bin64/drrun.exe -t drltrace -- d:/derek/dr/test/hello64.exe
