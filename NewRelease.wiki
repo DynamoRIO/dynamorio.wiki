@@ -33,10 +33,17 @@ ctest -V -S e:/derek/dr/withwiki/trunk/make/package.cmake,build=1\;version=4.0.0
 
 Perform at least the "README test" on all platforms: paste the commands from the README into your shell and make sure they behave as expected.
 
-Since samples aren't in suite I often test them (with release and debug):
+Since samples aren't in suite I often test them (with release and debug), along with our built-in tools:
 {{{
 for i in samples/bin64/*.so; do echo -e "\n===============\n$i"; bin64/drrun -c $i -- ls; bin64/drrun -debug -c $i -- ls; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin64/*.log
 for i in samples/bin32/*.so; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- /work/dr/test/hello; bin32/drrun -debug -c $i -- /work/dr/test/hello; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin32/*.log
+grep -i error /tmp/OUT
+bin32/drrun -t drcov -- /work/dr/test/hello
+bin64/drrun -t drcov -- /work/dr/test/hello64
+head drcov*.log
+rm drcov*.log
+bin32/drrun -t drltrace -- /work/dr/test/hello
+bin64/drrun -t drltrace -- /work/dr/test/hello64
 }}}
 
 For testing 32-bit on a 64-bit kernel I usually have a 32-bit hello, world app sitting around.
@@ -52,6 +59,12 @@ bin64/drconfig.exe -unreg calc.exe
 bin32/drconfig.exe -ops "-stderr_mask 15" -client samples/bin32/bbcount.dll "" 0 -reg calc.exe
 bin32/drinject.exe -- calc
 bin32/drconfig.exe -unreg calc.exe
+bin32/drrun.exe -t drcov -- d:/derek/dr/test/hello.exe
+bin64/drrun.exe -t drcov -- d:/derek/dr/test/hello64.exe
+head drcov*.log
+rm drcov*.log
+bin32/drrun.exe -t drltrace -- d:/derek/dr/test/hello.exe
+bin64/drrun.exe -t drltrace -- d:/derek/dr/test/hello64.exe
 }}}
 
 On Windows, test the statistics GUI with a moderately large app, like calc,
@@ -64,7 +77,7 @@ bin32/drrun.exe -stderr_mask 15 -c samples/bin32/stats.dll -- calc &
 bin32/DRstats.exe
 }}}
 
-On Windows, test AppInit injection as administrator:
+On Windows, test !AppInit injection as administrator:
 
 {{{
 bin32/drconfig.exe -reg calc.exe -syswide_on -c samples/bin32/bbsize.dll
