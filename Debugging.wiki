@@ -13,13 +13,15 @@ api/docs/intro.dox).  Key points are summarized here:
  * Try running without any client to isolate where the error is
  * Asserts can be suppressed with the `-ignore_assert_list` option
  * Logging can be enabled with `-loglevel N`.  Logs are written to DR-install/logs/.
- * Use the load_syms.txt or load_syms64.txt script to locate libraries on Windows (`-no_hide` is no longer necessary (it never helped with the   client library anyway)).  Pre-install these are in tools/windbg-scripts/load_syms and tools/windbg-scripts/load_syms64. I simply change my windbg shortcuts to point at these via -c:
+ * Use the load_syms or load_syms64 script to locate libraries on Windows (`-no_hide` is no longer necessary (it never helped with the   client library anyway)).  Pre-install these are in tools/windbg-scripts/load_syms and tools/windbg-scripts/load_syms64. I simply change my windbg shortcuts to point at these via -c:
 
    {{{
    "C:\Program Files (x86)\Debugging Tools for Windows\windbg.exe" -pt 1 -c "$><E:\derek\dr\git\src\tools\windbg-scripts\load_syms"
 
    "C:\Program Files\Debugging Tools for Windows (x64)\windbg.exe" -pt 1 -c "$><E:\derek\dr\git\src\tools\windbg-scripts\load_syms64"
    }}}
+
+   For debugging a 32-bit process with the 64-bit windbg, use the load_symsWOW64 variant.  However, this is less well-tested than using a 32-bit windbg on a 32-bit process.
 
  * Use read watchpoints instead of breakpoints in application code
  * On Windows, if an application invokes OutputDebugString() while under a debugger, DynamoRIO can end up losing control of the application.
@@ -278,6 +280,12 @@ For 64-bit:
 $><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_syms64
 }}}
 
+For a 32-bit application but a 64-bit windbg:
+
+{{{
+$><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_symsWOW64
+}}}
+
 == Private Libraries ==
 
 Libraries loaded for a client are not on the system library list.
@@ -297,6 +305,12 @@ For 64-bit:
 
 {{{
 $><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_syms64
+}}}
+
+For a 32-bit application but a 64-bit windbg:
+
+{{{
+$><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_symsWOW64
 }}}
 
 == 32-bit DynamoRIO Callstacks with !WinDbg 6.4+ ==
