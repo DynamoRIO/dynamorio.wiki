@@ -28,6 +28,10 @@ Here is a sample bash function for automating code reviews (replace "_at_" appro
 
 {{{
 # sample usage: drreview john.doe@gmail.com "i#314159: drsyms on PDP-11"
+# arg 1: reviewer email
+# arg 2: title of review (usually prefixed by issue tracker #)
+# arg 3 (optional): passed straight to "git diff" for a custom diff
+# arg 4 (optional): additional args to upload.py (e.g., "-i nnnnn" to update an existing review #nnnnn)
 function drreview {
     echo "Reviewer: $1" > /tmp/diffnotes
     echo $2 >> /tmp/diffnotes
