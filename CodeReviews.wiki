@@ -20,6 +20,8 @@ See CommitCriteria for discussion of breaking large diffs into incremental piece
 
 The preferred review mechanism is Rietveld, in particular for small diffs (and large diffs are best broken into small pieces).
 
+=== Code reviews using upload.py directly ===
+
 First, obtain  [http://codereview.appspot.com/static/upload.py  upload.py].  We now have a copy of this in the make/ subdirectory of the source repository.
 
 Then execute upload.py to create an issue. Initially you will want to manually finalize the issue but you can fully automate it through arguments to upload.py. Be sure to CC the dynamorio-devs mailing list on every review.
@@ -41,6 +43,51 @@ function drreview {
 }}}
 
 On Rietveld, iterate until you receive a "LGTM" ("Looks Good To Me") comment.  You can re-run upload.py with the -i nnn argment to add a new patchset to an existing review (for the above function, pass that as the 4th argument).
+
+=== Code reviews using `git cl` ===
+
+If you are using `git-svn`, you can use the `git cl` tool, which provides several benefits:
+
+ # It keeps track of the code review issue number, making it easier to add a new patch to an existing review.
+ # It automatically adds a link to the code review in the final subversion commit message.
+
+First, obtain `git-cl`:
+
+{{{
+cd <somedir>
+git clone https://chromium.googlesource.com/chromium/tools/depot_tools.git
+}}}
+
+Now add `<somedir>/depot_tools` to your path so that `git-cl` is on the path.
+
+Next, perform a one-time configuration inside your git checkout (replacing "_at_" with "@") by running `git cl config`.  Just press enter for all but the CC list and the ViewVC URL, as follows:
+
+{{{
+% git cl config
+Rietveld server (host[:port]) [https://codereview.appspot.com]:
+CC list:dynamorio-devs_at_googlegroups.com
+Private flag (rietveld only):
+Tree status URL:
+ViewVC URL:http://code.google.com/p/dynamorio/source/detail?r=
+Bug Prefix:
+}}}
+
+Now you can create a new code review by running `git cl upload` in the git branch where your code change is locally committed.  The `git-cl` tool supports only one changelist for review per branch, so use a separate branch for each code change you'd like reviewed.
+
+The `git cl upload` command will prompt you for the code review description.  In addition to adding a summary of the code changes, use the "BUG=" and "R=" fields to specify the issue tracker number and the reviewer.  For example:
+
+{{{
+Remove redirection for FlsAlloc when it's not present natively.
+
+BUG=1385
+R=reviewer@email.address
+}}}
+
+Now navigate to the review page and publish it ("Publish+Mail Comments") in order to send email asking for a review.  You can alternatively run `git cl upload --send-mail` to publish the review automatically.
+
+To add a new patchset to the review, simply commit it locally and run `git cl upload` again.  Publish the new patchset with a comment like "PTAL" ("Please Take A Look") to notify the reviewer that a new patchset is available for review.
+
+Once you've iterated until a "LGTM" is received from the reviewer, commit using `git cl dcommit` (instead of `git svn dcommit`) in order to attach the review URL and to clear the changelist state from the git branch.
 
 == Deprecated Review Mechanism using make/codereview.cmake ==
 
