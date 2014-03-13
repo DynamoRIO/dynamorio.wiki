@@ -315,7 +315,7 @@ $><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_symsWOW64
 
 == 32-bit DynamoRIO Callstacks with !WinDbg 6.4+ ==
 
-Windbg versions from 6.4 onward refuse to show a callstack if it's not part of the main stack for that thread, for 32-bit processes.  Something like this should show the right callstack although it won't let you examine frames:
+Windbg versions from 6.4 onward refuse to show a callstack if it's not part of the main stack for that thread, for 32-bit processes.  You'll see just the top frame, often `ntdll!NtRaiseHardError` if you attached at a message box.  Something like this should show the right callstack although it won't let you examine frames:
 
 {{{
 kn =esp esp eip
@@ -333,6 +333,30 @@ ed @$teb+8 @@(((dcontext_t*)@$t0)->dstack - dynamo_options.stack_size)
 }}}
 
 Which will then result in the k commands working nicely (I've done this in 6.11.001.402; should work in all other versions).  Though of course only do this when not planning to continue app execution, or restore the TEB fields, just in case (that's what the `!teb` is for, to print out the original values for restoring).
+
+== Crash Callstacks ==
+
+When DynamoRIO catches an unhandled exception, the callstack should have a `dynamorio!intercept_exception` frame.  Navigate to that frame, where we have a `CONTEXT*` local var named `cxt`.  Then change the thread's context and ask for a stack trace.  So if you see in the initial callstack:
+
+{{{
+ # Child-SP          RetAddr           Call Site
+00 00000000`bfc9df68 00000000`153f05f6 ntdll!NtRaiseHardError+0xa
+01 00000000`bfc9df70 00000000`153a93ed dynamorio!nt_messagebox+0x176 [...\dr\git\src\core\win32\ntdll.c @ 3486]
+02 00000000`bfc9e010 00000000`15177168 dynamorio!debugbox+0x5d [...\dr\git\src\core\win32\os.c @ 4570]
+03 00000000`bfc9e040 00000000`153e132d dynamorio!notify+0x298 [...\dr\git\src\core\utils.c @ 1956]
+04 00000000`bfc9e8b0 00000000`15548cfc dynamorio!intercept_exception+0x27dd [...\dr\git\src\core\win32\callback.c @ 5521]
+05 00000000`bfc9ee60 00000000`bfc9ee80 dynamorio!interception_code_array+0xcfc
+}}}
+
+Execute these commands:
+
+{{{
+.frame 4
+.cxr @@(cxt)
+kn
+}}}
+
+And now you should see the callstack as of the exception itself.
 
 == Creating Core Dumps ==
 
