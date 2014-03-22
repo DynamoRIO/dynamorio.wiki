@@ -42,7 +42,7 @@ To build DynamoRIO on Windows, first install the following software.
   * Perl.  We recommend either [http://strawberryperl.com/ Strawberry Perl] or Cygwin perl.
   * (optional) [http://cygwin.com Cygwin].  Only needed for building documentation.  Select the imagemagick, transfig, and doxygen packages if you do install it.  (You can also select Cygwin's perl and subversion as alternatives to the links above.)
 
-Once these programs are installed, you need to generate your project and solution files for Visual Studio using CMake.  The easiest way to do this is to launch a cmd prompt with the right environment from the Visual Studio folder in the Start menu.  You should find it under a path similar to "Start > All Programs > Microsoft Visual Studio 2008 > Visual Studio Tools > Visual Studio 2008 Command Prompt".  If you need a 64-bit build, choose "Visual Studio 2008 x64 Win64 Command Prompt" and pass -G"Visual Studio 9 2008 Win64" to cmake.  An alternative to the command prompt is to execute the appropriate vcvars.bat command for your compiler in your shell of choice.  Use the following commands as a guide to build 32-bit DynamoRIO in release mode.
+Once these programs are installed, you need to generate your project and solution files for Visual Studio using CMake.  The easiest way to do this is to launch a cmd prompt with the right environment from the Visual Studio folder in the Start menu.  You should find it under a path similar to "Start > All Programs > Microsoft Visual Studio 2010 > Visual Studio Tools > Visual Studio Command Prompt (2010)".  If you need a 64-bit build, choose "Visual Studio x64 Win64 Command Prompt (2010)" and pass -G"Visual Studio 10 Win64" to cmake.  An alternative to the command prompt is to execute the appropriate vcvars.bat command for your compiler in your shell of choice.  Use the following commands as a guide to build 32-bit DynamoRIO in release mode.
 
 {{{
 # Get sources.
@@ -51,7 +51,7 @@ $ svn checkout http://dynamorio.googlecode.com/svn/trunk/ dynamorio
 # supported.
 $ cd dynamorio && mkdir build && cd build
 # Configure using cmake.  Pass in the path to your source directory.
-$ cmake -G"Visual Studio 9 2008" ..
+$ cmake -G"Visual Studio 10" ..
 # Build from the command line.  Alternatively, open ALL_BUILD.vcproj in Visual
 # Studio and build from there.  You must pass --config to work around a cmake
 # bug.  (http://www.cmake.org/Bug/view.php?id=11830)
@@ -76,7 +76,7 @@ $ make -j
 
 or on Windows:
 {{{
-$ cmake -G"Visual Studio 9 2008" .. -DDEBUG=ON
+$ cmake -G"Visual Studio 10" .. -DDEBUG=ON
 $ cmake --build . --config Debug
 }}}
 
@@ -85,7 +85,7 @@ produce a debug build currently.
 
 For 64-bit build on Windows:
 {{{
-$ cmake -G"Visual Studio 9 2008 Win64" .. -DDEBUG=ON
+$ cmake -G"Visual Studio 10 Win64" .. -DDEBUG=ON
 $ cmake --build . --config Debug
 }}}
 
@@ -562,7 +562,7 @@ cd build
 E:\dynamorio\build\>"c:\Program Files (x86)\CMake 2.8\bin\cmake-gui.exe" ..\
 }}}
    * step 4.1: click "Configure" button
-   * step 4.2: select "Visual Studio 9 2008"
+   * step 4.2: select "Visual Studio 10"
    * step 4.3: generate configuration file
  * step 5: build and install
 {{{
@@ -578,7 +578,7 @@ On Windows:
 {{{
 mkdir build
 cd build
-cmake -G"Visual Studio 9 2008" -DBUILD_DOCS:BOOL=OFF .. 
+cmake -G"Visual Studio 10" -DBUILD_DOCS:BOOL=OFF .. 
 cmake --build . --config Release
 }}}
 
@@ -661,7 +661,7 @@ http://public.kitware.com/Bug/view.php?id=12358
 Then you can generate the Visual Studio project files with something like this:
 
 {{{
-cmake -G"Visual Studio 9 2008" -DDEBUG=ON -DCMAKE_RULE_MESSAGES:BOOL=OFF ../src
+cmake -G"Visual Studio 10" -DDEBUG=ON -DCMAKE_RULE_MESSAGES:BOOL=OFF ../src
 }}}
 
 You can build from the command line (actually for any generator) with this:
