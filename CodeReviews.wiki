@@ -20,6 +20,8 @@ See CommitCriteria for discussion of breaking large diffs into incremental piece
 
 The preferred review mechanism is Rietveld.  Make sure you have added any new files locally to version control prior to generating a diff using one of the methods below, as both of them use your version control system to create the diff for review.
 
+Also make sure you have built and tested your change using the [TestSuite#Pre-Commit_Test_Suite pre-commit test suite].
+
 === Code reviews using upload.py directly ===
 
 First, obtain  [http://codereview.appspot.com/static/upload.py  upload.py].  We now have a copy of this in the make/ subdirectory of the source repository.
