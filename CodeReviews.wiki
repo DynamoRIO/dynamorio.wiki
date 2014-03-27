@@ -18,15 +18,17 @@ See CommitCriteria for discussion of breaking large diffs into incremental piece
 
 == Preferred Review Mechanism using Rietveld ==
 
-The preferred review mechanism is Rietveld, in particular for small diffs (and large diffs are best broken into small pieces).
+The preferred review mechanism is Rietveld.  Make sure you have added any new files locally to version control prior to generating a diff using one of the methods below, as both of them use your version control system to create the diff for review.
 
 === Code reviews using upload.py directly ===
 
 First, obtain  [http://codereview.appspot.com/static/upload.py  upload.py].  We now have a copy of this in the make/ subdirectory of the source repository.
 
-Then execute upload.py to create an issue. Initially you will want to manually finalize the issue (examine and edit the code review page created by upload.py, then Publish it when ready) but you can fully automate it through arguments to upload.py. Be sure to CC the dynamorio-devs mailing list on every review.
+Then execute upload.py to create an issue.  Initially you will want to manually finalize the issue by examining and editing the code review page created by upload.py.   Once the issue description and patchset contents are how you want them to appear, publish the review ("Publish+Mail Comments") in order to send email asking for a review.
 
-Here is a sample bash function for automating code reviews (replace "_at_" appropriately):
+Be sure to CC the dynamorio-devs googlegroups mailing list on every review.  If you are not already a member of that group you may want to request membership.
+
+You can fully automate publishing of reviews through arguments to upload.py.  Here is a sample bash function for automating code reviews (replace the path and the "_at_" appropriately):
 
 {{{
 # sample usage: drreview john.doe@gmail.com "i#314159: drsyms on PDP-11"
