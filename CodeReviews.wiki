@@ -226,16 +226,15 @@ overwritten but can be easily retrieved from the svn repository.
 == Review Etiquette ==
 
 With an open-source project like this where each contributor has a day job
-with other priorities, code reviews should be expected to take up to
-several days, and longer if the change is lengthy.  However, if the
-reviewer expects to not have time to complete the review within 4 days he
+with other priorities, code reviews should be expected to take a day or two, and longer if the change is lengthy.  However, if the
+reviewer expects to not have time to complete the review within 2 days he
 or she should notify the author up front to give a chance to switch to a
 different reviewer.
 
 If too many bugs or major issues were identified by a reviewer, a second
 review by that same reviewer is required before committing.  We do not
 require iterating to a fixed point (i.e., zero review comments) due to
-diminishing returns in each iteration, but we do require iterating until the reviewer marks the diff as "LGTM" (or "Looks Good To Me").
+diminishing returns in each iteration, but we do require iterating until the reviewer marks the diff as "LGTM" (or "Looks Good To Me") with perhaps a few minor comments or suggestions left.
 
 Reviews should be kept to a moderate size for more focused responses and more isolated commits.  Large projects should be split into separate logical pieces for review.  Review diffs larger than about 1500 lines should be avoided.
 
@@ -253,6 +252,8 @@ in incremental pieces, but most development is expected to occur on trunk/.
 
 
 == Why Not Post-Commit Reviews? ==
+
+Update: the information below is not as relevant now that we use the online Rietveld tool.
 
 Google Code directly supports a post-commit review policy (see
 http://code.google.com/p/support/wiki/CodeReviews):
