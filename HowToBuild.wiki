@@ -710,8 +710,7 @@ Ninja requires at least CMake 2.8.9; we recommend 2.8.10 or higher.
 In addition to having ninja.exe on your PATH, you need to set the
 environment variable ASM to "ml" for a 32-bit build and to "ml64" for a
 64-bit build (otherwise Ninja tries to assemble using cl).  If you have
-Cygwin compilers installed, you should also set the CC and CXX environment
-variables.  Here are sample bash functions:
+other compilers installed (such as Cygwin or MinGW), you should also set the CC and CXX environment variables.  Here are sample bash functions:
 
 {{{
 function ninja_x86 {
