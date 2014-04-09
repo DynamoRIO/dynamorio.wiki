@@ -55,7 +55,7 @@ $ cmake -G"Visual Studio 10" ..
 # Build from the command line.  Alternatively, open ALL_BUILD.vcproj in Visual
 # Studio and build from there.  You must pass --config to work around a cmake
 # bug.  (http://www.cmake.org/Bug/view.php?id=11830)
-$ cmake --build . --config Release
+$ cmake --build . --config RelWithDebInfo
 # Run calc.exe under DR to see if it worked.
 $ bin32\drrun.exe calc.exe
 }}}
@@ -526,7 +526,7 @@ On Windows, if you use Cygwin and hit [http://www.cmake.org/Bug/print_bug_page.p
 
 After the configuration step is complete, for release build, type
 {{{
-cmake --build . --config Release
+cmake --build . --config RelWithDebInfo
 }}}
 or if you turned on DEBUG, type 
 {{{
