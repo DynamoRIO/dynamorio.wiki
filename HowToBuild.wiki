@@ -262,21 +262,28 @@ Below is a larger sample that supports multiple versions of Visual Studio instal
 # save PATH so we can swap between VS versions below
 export PRE_VS_PATH=$PATH
 
-# pass 0 to not use 8.0
+# pass 0 to not use 8.x, and 0 in 2nd arg to not use 7.1
 function set_SDKROOT2 {
     # VS2008 puts rc and mc in 64-bit ProgFiles/MS SDKs
     export SDK2_SFX_INC=""
     export SDK2_SFX_LIB_X86=""
     export SDK2_SFX_LIB_X64="/x64"
-    if [ "$1" != "0" ] && test -e /c/Program\ Files\ \(x86\)/Windows\ Kits/8.0; then
+    if [ "$1" != "0" ] && test -e /c/Program\ Files\ \(x86\)/Windows\ Kits/8.1; then
+        export SDKROOT2=`cygpath -d /c/Program\ Files\ \(x86\)/Windows\ Kits/8.1`
+        export SDK2_SFX_INC="/um"
+        export SDK2_SFX_LIB_X86="/winv6.3/um/x86"
+        export SDK2_SFX_LIB_X64="/winv6.3/um/x64"
+    elif [ "$1" != "0" ] && test -e /c/Program\ Files\ \(x86\)/Windows\ Kits/8.0; then
         export SDKROOT2=`cygpath -d /c/Program\ Files\ \(x86\)/Windows\ Kits/8.0`
         export SDK2_SFX_INC="/um"
         export SDK2_SFX_LIB_X86="/win8/um/x86"
         export SDK2_SFX_LIB_X64="/win8/um/x64"
-    elif test -e /c/Program\ Files/Microsoft\ SDKs/Windows/v7.1; then
+    elif [ "$2" != "0" ] && test -e /c/Program\ Files/Microsoft\ SDKs/Windows/v7.1; then
         export SDKROOT2=`cygpath -d /c/Program\ Files/Microsoft\ SDKs/Windows/v7.1`
     elif test -e /c/Program\ Files/Microsoft\ SDKs/Windows/v7.0; then
         export SDKROOT2=`cygpath -d /c/Program\ Files/Microsoft\ SDKs/Windows/v7.0`
+    elif test -e /c/Program\ Files/Microsoft\ SDKs/Windows/v6.0A; then
+        export SDKROOT2=`cygpath -d /c/Program\ Files/Microsoft\ SDKs/Windows/v6.0A`
     else
         export SDKROOT2=""
     fi
@@ -295,7 +302,7 @@ function compilerVS6 {
 }
 
 function compilerVS2005_32 {
-    set_SDKROOT2 0
+    set_SDKROOT2 0 0
     export CMAKEGEN="Visual Studio 8 2005"
     export CMAKEGEN64="Visual Studio 8 2005 Win64"
     export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 8`
@@ -309,7 +316,7 @@ function compilerVS2005_32 {
 }
 
 function compilerVS2005_64 {
-    set_SDKROOT2 0
+    set_SDKROOT2 0 0
     export CMAKEGEN="Visual Studio 8 2005"
     export CMAKEGEN64="Visual Studio 8 2005 Win64"
     export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 8`
@@ -317,11 +324,12 @@ function compilerVS2005_64 {
     export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT}/VC/PlatformSDK/Include"
     export LIB="${SDKROOT}/VC/LIB/amd64"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib/AMD64"\;"${SDKROOT}/VC/atlmfc/lib/amd64"
     export LIBPATH="${SDKROOT}/VC/atlmfc/lib/amd64"
-    export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT}/Common7/Tools/Bin`:${PRE_VS_PATH}
+    # We need Common7/IDE for 32-bit mspdb*.dll for cross-compiler used by cmake
+    export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT}/Common7/Tools/Bin`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
 }
 
 function compilerVS2008_32 {
-    set_SDKROOT2 0
+    set_SDKROOT2 0 0
     export CMAKEGEN="Visual Studio 9 2008"
     export CMAKEGEN64="Visual Studio 9 2008 Win64"
     export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 9.0`
@@ -336,7 +344,7 @@ function compilerVS2008_32 {
 }
 
 function compilerVS2008_64 {
-    set_SDKROOT2 0
+    set_SDKROOT2 0 0
     export CMAKEGEN="Visual Studio 9 2008"
     export CMAKEGEN64="Visual Studio 9 2008 Win64"
     export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 9.0`
@@ -344,11 +352,12 @@ function compilerVS2008_64 {
     export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"
     export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X64}"\;"${SDKROOT}/VC/LIB/amd64"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib/AMD64"\;"${SDKROOT}/VC/atlmfc/lib/amd64"
     export LIBPATH="${SDKROOT}/VC/atlmfc/lib/amd64"
-    export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT2}/Bin/x64`:${PRE_VS_PATH}
+    # We need Common7/IDE for 32-bit mspdb*.dll for cross-compiler used by cmake
+    export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT2}/Bin/x64`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
 }
 
 function compilerVS2010_32 {
-    set_SDKROOT2 0
+    set_SDKROOT2 0 1
     export CMAKEGEN="Visual Studio 10"
     export CMAKEGEN64="Visual Studio 10 Win64"
     export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 10.0`
@@ -363,7 +372,7 @@ function compilerVS2010_32 {
 }
 
 function compilerVS2010_64 {
-    set_SDKROOT2 0
+    set_SDKROOT2 0 1
     export CMAKEGEN="Visual Studio 10"
     export CMAKEGEN64="Visual Studio 10 Win64"
     export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 10.0`
@@ -371,11 +380,12 @@ function compilerVS2010_64 {
     export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"
     export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X64}"\;"${SDKROOT}/VC/LIB/amd64"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib/AMD64"\;"${SDKROOT}/VC/atlmfc/lib/amd64"
     export LIBPATH="${SDKROOT}/VC/atlmfc/lib/amd64"
-    export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT2}/Bin/x64`:${PRE_VS_PATH}
+    # We need Common7/IDE for 32-bit mspdb*.dll for cross-compiler used by cmake
+    export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT}/VC/Bin`:`cygpath -u ${SDKROOT2}/Bin/x64`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
 }
 
 function compilerVS2012_32 {
-    set_SDKROOT2 1
+    set_SDKROOT2 1 1
     export CMAKEGEN="Visual Studio 11"
     export CMAKEGEN64="Visual Studio 11 Win64"
     export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 11.0`
@@ -390,7 +400,7 @@ function compilerVS2012_32 {
 }
 
 function compilerVS2012_64 {
-    set_SDKROOT2 1
+    set_SDKROOT2 1 1
     export CMAKEGEN="Visual Studio 11"
     export CMAKEGEN64="Visual Studio 11 Win64"
     export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 11.0`
@@ -398,10 +408,41 @@ function compilerVS2012_64 {
     export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"\;"${SDKROOT2}/Include/winrt"
     export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X64}"\;"${SDKROOT}/VC/LIB/amd64"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib/AMD64"\;"${SDKROOT}/VC/atlmfc/lib/amd64"
     export LIBPATH="${SDKROOT}/VC/atlmfc/lib/amd64"
-    export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT2}/bin/x64`:${PRE_VS_PATH}
+    # We need Common7/IDE for 32-bit mspdb*.dll for cross-compiler used by cmake
+    export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT}/VC/Bin`:`cygpath -u ${SDKROOT2}/bin/x64`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
 }
 
-if test -e /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 11.0; then
+function compilerVS2013_32 {
+    set_SDKROOT2 1 1
+    export CMAKEGEN="Visual Studio 12"
+    export CMAKEGEN64="Visual Studio 12 Win64"
+    export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 12.0`
+    ninja_x86
+    export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"\;"${SDKROOT2}/Include/winrt"
+    export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X86}"\;"${SDKROOT}/VC/LIB"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib"\;"${SDKROOT}/VC/atlmfc/lib"
+    # cmake bails if don't have LIBPATH set, though we don't need it
+    export LIBPATH="${SDKROOT}/VC/atlmfc/lib"
+    # put prior to /usr/bin for link.exe to beat out cygwin link.exe
+    # VS2013 puts rc and mc in 32-bit ProgFiles/Windows Kits
+    export PATH=`cygpath -u ${SDKROOT}/VC/Bin`:`cygpath -u ${SDKROOT2}/bin/x86`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
+}
+
+function compilerVS2013_64 {
+    set_SDKROOT2 1 1
+    export CMAKEGEN="Visual Studio 12"
+    export CMAKEGEN64="Visual Studio 12 Win64"
+    export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 12.0`
+    ninja_x64
+    export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"\;"${SDKROOT2}/Include/winrt"
+    export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X64}"\;"${SDKROOT}/VC/LIB/amd64"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib/AMD64"\;"${SDKROOT}/VC/atlmfc/lib/amd64"
+    export LIBPATH="${SDKROOT}/VC/atlmfc/lib/amd64"
+    # We need the base VC/Bin/ for 32-bit mspdb*.dll for cross-compiler used by cmake
+    export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT2}/bin/x64`:`cygpath -u ${SDKROOT}/VC/Bin`:${PRE_VS_PATH}
+}
+
+if test -e /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 12.0; then
+    compilerVS2013_32
+elif test -e /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 11.0; then
     compilerVS2012_32
 elif test -e /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 10.0; then
     compilerVS2010_32
