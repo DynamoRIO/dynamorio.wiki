@@ -324,12 +324,13 @@ kn =esp esp eip
 Another trick is to clobber the TEB stack fields:
 
 {{{
-!teb
 $><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_syms
+!teb
 r $t0=poi(dynamorio!tls_dcontext_offs)
 r $t0=poi(fs:@$t0)
-ed @$teb+4 @@(((dcontext_t*)@$t0)->dstack)
-ed @$teb+8 @@(((dcontext_t*)@$t0)->dstack - dynamo_options.stack_size)
+ed @$teb+4 @@(((dynamorio!dcontext_t*)@$t0)->dstack)
+ed @$teb+8 @@(((dynamorio!dcontext_t*)@$t0)->dstack - dynamorio!dynamo_options.stack_size)
+kn
 }}}
 
 Which will then result in the k commands working nicely (I've done this in 6.11.001.402; should work in all other versions).  Though of course only do this when not planning to continue app execution, or restore the TEB fields, just in case (that's what the `!teb` is for, to print out the original values for restoring).
