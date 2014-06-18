@@ -406,3 +406,119 @@ do { \
   0040158D: E8 82 FA FF FF     call        @ILT+15(@test_annotation_ten_args@40) # the annotation call   
   00401592: 33 C9              xor         ecx,ecx                               # app code...
 }}}
+
+==Strange Samples from Release Builds==
+
+===Windows x86 Statement (/Ox) : Fully Fused Annotations===
+
+*C code*
+{{{
+  TEST_ANNOTATION_EIGHT_ARGS(1, 2, 3, 4, 5, 6, 7, 8);
+  TEST_ANNOTATION_EIGHT_ARGS(1, 2, 3, 4, 5, 6, 7, 8);
+}}}
+
+*C macro* for `TEST_ANNOTATION_EIGHT_ARGS()`:
+{{{
+#define DR_ANNOTATION(annotation, ...) \
+do { \
+    if (_AddressOfReturnAddress() == (void *) 0) { \
+        annotation##_tag(); \
+        annotation(__VA_ARGS__); \
+    } \
+} while (0)
+}}}
+
+*ASM* for both annotation calls
+{{{
+  004017C3: 8D 5D 04           lea         ebx,[ebp+4]  # _AddressOfReturnAddress()
+  ...                                                   # lots of unrelated code...
+  00401800: 85 DB              test        ebx,ebx
+  00401802: 75 38              jne         0040183C     # jump over both annotations
+  00401804: E8 97 F8 FF FF     call        004010A0     # tag
+  00401809: 6A 08              push        8            # args
+  0040180B: 6A 07              push        7
+  0040180D: 6A 06              push        6
+  0040180F: 6A 05              push        5
+  00401811: 6A 04              push        4
+  00401813: 6A 03              push        3
+  00401815: 8D 53 02           lea         edx,[ebx+2]
+  00401818: 8D 4B 01           lea         ecx,[ebx+1]
+  0040181B: E8 E5 F7 FF FF     call        @ILT+0(@test_annotation_eight_args@32)
+  00401820: E8 7B F8 FF FF     call        004010A0  # tag w/o predicate
+  00401825: 6A 08              push        8         # args
+  00401827: 6A 07              push        7
+  00401829: 6A 06              push        6
+  0040182B: 6A 05              push        5
+  0040182D: 6A 04              push        4
+  0040182F: 6A 03              push        3
+  00401831: 8D 53 02           lea         edx,[ebx+2]
+  00401834: 8D 4B 01           lea         ecx,[ebx+1]
+  00401837: E8 C9 F7 FF FF     call        @ILT+0(@test_annotation_eight_args@32)
+  0040183C: 8B 3D 08 C7 42 00  mov         edi,dword ptr ds:[42C708h]  # app code...
+}}}
+
+===Windows x86 Statement (/Ox) : Partially Fused Annotations===
+
+*C code*
+{{{
+  TEST_ANNOTATION_INIT_MODE(MODE_0);
+  TEST_ANNOTATION_INIT_MODE(MODE_1);
+}}}
+
+*C macro* for `TEST_ANNOTATION_INIT_MODE()`:
+{{{
+#define DR_ANNOTATION(annotation, ...) \
+do { \
+    if (_AddressOfReturnAddress() == (void *) 0) { \
+        annotation##_tag(); \
+        annotation(__VA_ARGS__); \
+    } \
+} while (0)
+}}}
+
+*ASM* for both annotation calls
+{{{
+  00401521: 8D 75 04           lea         esi,[ebp+4]  # _AddressOfReturnAddress() 
+  00401524: 85 F6              test        esi,esi
+  00401526: 75 35              jne         0040155D     # jump over both annotations
+  00401528: E8 43 FB FF FF     call        00401070     # tag
+  0040152D: 33 C9              xor         ecx,ecx      # arg
+  0040152F: E8 EA FA FF FF     call        @ILT+25(@test_annotation_init_mode@4)
+  00401534: 8B 1D 14 C7 42 00  mov         ebx,dword ptr ds:[42C714h]  # app code
+  0040153A: 8B 3D 08 C7 42 00  mov         edi,dword ptr ds:[42C708h]  # app code
+  00401540: 85 F6              test        esi,esi      # redundant test of  _AddressOfReturnAddress()
+  00401542: 75 19              jne         0040155D     # jump over this annotation
+  00401544: E8 27 FB FF FF     call        00401070     # tag
+  00401549: 8D 4E 01           lea         ecx,[esi+1]  # arg
+  0040154C: E8 CD FA FF FF     call        @ILT+25(@test_annotation_init_mode@4)
+  00401551: 8B 1D 14 C7 42 00  mov         ebx,dword ptr ds:[42C714h]  # app code
+  00401557: 8B 3D 08 C7 42 00  mov         edi,dword ptr ds:[42C708h]  # app code
+  0040155D: 33 F6              xor         esi,esi                     # app code...
+}}}
+
+==Detection Algorithm==
+
+===Unix===
+
+  * For each ubr with pc operand
+    * Attempt to read the operands of the next 2 instructions as `(GOT + offset)`
+      * The first instruction must be a `mov` 
+        * The only src operand must be base/disp
+      * The second instruction must be a `bsr` or `bsf`
+        * The only src operand must be base/disp
+    * If the `(GOT + offset)` can be dereferenced as `**(const char ***)`, and the resulting string matches `"dynamorio-annotation:.*"`
+      * Skip arbitrary instructions until a `call` is found, and designate it as the annotation call
+      * Repeat the outermost loop starting at the pc following the annotation (to detect fused annotations)
+
+===Windows===
+
+
+  * For each cbr with pc operand
+    * Decode subsequent instructions up to the second cti (not including the above cbr)
+    * If both ctis are direct `call`s
+      * For each of the two calls
+        * Attempt to dereference the only src operand as `*(const char **)`
+          * x86: the src operand must be base/disp
+          * x64: the src operand must be rel addr
+        * If the resulting string matches `"dynamorio-annotation:.*"`, then the other call is an annotation call
+        * Repeat the outermost loop starting at the pc following the annotation (to detect fused annotations)
