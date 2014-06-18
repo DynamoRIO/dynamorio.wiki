@@ -1,3 +1,5 @@
+#summary Notes and compiled samples for the new annotation infrastructure
+
 ==Annotation Samples for Debug Builds==
 
 ===Unix x64 Expression===
