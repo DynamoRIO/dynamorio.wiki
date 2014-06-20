@@ -1,241 +1,291 @@
 #summary Notes and compiled samples for the new annotation infrastructure
 
-==Annotation Samples for Debug Builds==
+<wiki:toc max_depth="2" />
 
-===Unix x64 Expression===
+=Annotation Types=
 
-_the return value is used in a native run_
+  # *Statement*: the annotation directly precedes the call site
+    * the target app may specify a block of statements to execute only on a native run
+  # *Expression*: the annotation appears at the beginning of the annotation function
+    * the remainder of the annotation function only executes on a native run
+    * the call site is not annotated
 
-*C code* 
+Every annotation function is defined as an expression, i.e., its body begins with the annotation tag.
+If a particular call site is annotated, 
+that invocation becomes a statement, and the annotation function call is skipped in a native run.
+When calling an annotation as an expression, the annotation function is invoked (i.e., not skipped) to avoid 
+control flow confusion in nested expressions (especially where annotation expressions are nested). 
+The annotation tag is placed inside the annotation function for the expression context because
+(1) it is easy to find there, (2) it requires only one instrumentation per run, and (3) the function is being
+invoked anyway. 
+
+=Annotation Samples from Debug Builds=
+
+==Unix x64 Expression==
+
+*C function definition* 
 {{{
-  if (DYNAMORIO_RUNNING_ON_DYNAMORIO())
+  DR_DEFINE_ANNOTATION(char, dynamorio_annotate_running_on_dynamorio, (), return 0)
 }}}
 
-*C macro* for `DYNAMORIO_RUNNING_ON_DYNAMORIO()`:
+*C macro* for definition of `dynamorio_annotate_running_on_dynamorio()`:
 {{{
-#define DR_ANNOTATION_EXPRESSION(annotation, ...) \
-({ \
-    __label__ jump_to; \
-    extern const char *annotation##_name; \
-    __asm__ volatile goto ("jmp %l0; \
-                            mov _GLOBAL_OFFSET_TABLE_,%%rax; \
-                            bsr "#annotation"_name@GOT,%%rax;" \
-                            ::: "%rax" : jump_to); \
-    jump_to: \
-    annotation(__VA_ARGS__); \
-})
-}}}
-
-*ASM*
-{{{
-  40144d:   eb 11                   jmp    401460                     # jump over the annotation
-  40144f:   48 8b 04 25 ad 1b 20    mov    0x201bad,%rax              # pc-relative GOT (generates no relocation)
-  401456:   00                                                        
-  401457:   48 0f bd 04 25 e0 ff    bsr    0xffffffffffffffe0,%rax    # GOT offset
-  40145e:   ff ff                                                     
-  401460:   b8 00 00 00 00          mov    $0x0,%eax                  # gcc added this (arbitrary non-cti code may appear here)
-  401465:   e8 47 0b 00 00          callq  401fb1                     # the annotation call
-  40146a:   84 c0                   test   %al,%al                    # app tests the annotation call result
-  40146c:   74 11                   je     40147f                     # app code...
-}}}
-
-===Unix x64 Statement===
-
-_the annotation is completely skipped in a native run_
-
-*C code*
-{{{
-  TEST_ANNOTATION_TEN_ARGS(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
-}}}
-
-*C macro* for `TEST_ANNOTATION_TEN_ARGS()`:
-{{{
-#define DR_ANNOTATION(annotation, ...) \
-({ \
-    __label__ jump_to; \
-    extern const char *annotation##_name; \
-    __asm__ volatile goto ("jmp %l0; \
-                            mov _GLOBAL_OFFSET_TABLE_,%%rax; \
-                            bsf "#annotation"_name@GOT,%%rax;" \
-                            ::: "%rax" : jump_to); \
-    annotation(__VA_ARGS__); \
-    jump_to:; \
-})
-}}}
-
-*ASM*
-{{{
-  401710:   eb 55                   jmp    401767                    # jump over the annotation
-  401712:   48 8b 04 25 ea 18 20    mov    0x2018ea,%rax             # pc-relative GOT (generates no relocation)
-  401719:   00                                                       
-  40171a:   48 0f bc 04 25 c8 ff    bsf    0xffffffffffffffc8,%rax   # GOT offset
-  401721:   ff ff                                                    # annotation args...
-  401723:   c7 44 24 18 0a 00 00    movl   $0xa,0x18(%rsp)           # (arbitrary non-cti code may appear among the args)
-  40172a:   00
-  40172b:   c7 44 24 10 09 00 00    movl   $0x9,0x10(%rsp)
-  401732:   00
-  401733:   c7 44 24 08 08 00 00    movl   $0x8,0x8(%rsp)
-  40173a:   00
-  40173b:   c7 04 24 07 00 00 00    movl   $0x7,(%rsp)
-  401742:   41 b9 06 00 00 00       mov    $0x6,%r9d
-  401748:   41 b8 05 00 00 00       mov    $0x5,%r8d
-  40174e:   b9 04 00 00 00          mov    $0x4,%ecx
-  401753:   ba 03 00 00 00          mov    $0x3,%edx
-  401758:   be 02 00 00 00          mov    $0x2,%esi
-  40175d:   bf 01 00 00 00          mov    $0x1,%edi
-  401762:   e8 ae 08 00 00          callq  402015                    # the annotation call
-  401767:   8b 05 e7 19 20 00       mov    0x2019e7(%rip),%eax       # app code...
-}}}
-
-===Unix x86 Expression===
-
-*C code*
-{{{
-  if (DYNAMORIO_RUNNING_ON_DYNAMORIO())
-}}}
-
-*C macro* for `DYNAMORIO_RUNNING_ON_DYNAMORIO()`:
-{{{
-#define DR_ANNOTATION_EXPRESSION(annotation, ...) \
-({ \
-    __label__ jump_to; \
-    extern const char *annotation##_name; \
-    __asm__ volatile goto ("jmp %l0; \
-                            mov _GLOBAL_OFFSET_TABLE_,%%eax; \
-                            bsr "#annotation"_name@GOT,%%eax;" \
-                            ::: "%eax" : jump_to); \
-    jump_to: \
-    annotation(__VA_ARGS__); \
-})
-}}}
-
-*ASM*
-{{{
- 8049002:   eb 0c                   jmp    8049010           # jump over the annotation
- 8049004:   a1 fc 2f 00 00          mov    0x2ffc,%eax       # pc-relative GOT (generates no relocation)
- 8049009:   0f bd 05 f0 ff ff ff    bsr    0xfffffff0,%eax   # GOT offset
-                                                             # (arbitrary non-cti code may appear here)
- 8049010:   e8 0d 0a 00 00          call   8049a22           # the annotation call
- 8049015:   84 c0                   test   %al,%al           # app tests the annotation call result
- 8049017:   74 0e                   je     8049027           # app code...
-}}}
-
-===Unix x86 Statement===
-
-*C code*
-{{{
-  TEST_ANNOTATION_TEN_ARGS(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
-}}}
-
-*C macro* for `TEST_ANNOTATION_TEN_ARGS()`:
-{{{
-#define DR_ANNOTATION(annotation, ...) \
-({ \
-    __label__ jump_to; \
-    extern const char *annotation##_name; \
-    __asm__ volatile goto ("jmp %l0; \
-                            mov _GLOBAL_OFFSET_TABLE_,%%eax; \
-                            bsf "#annotation"_name@GOT,%%eax;" \
-                            ::: "%eax" : jump_to); \
-    annotation(__VA_ARGS__); \
-    jump_to:; \
-})
-}}}
-
-*ASM*
-{{{
- 8049253:   eb 5d                   jmp    80492b2           # jump over the annotation
- 8049255:   a1 ab 2d 00 00          mov    0x2dab,%eax       # pc-relative GOT (generates no relocation)
- 804925a:   0f bc 05 e4 ff ff ff    bsf    0xffffffe4,%eax   # GOT offset
- 8049261:   c7 44 24 1c 0a 00 00    movl   $0xa,0x1c(%esp)   # annotation args...
- 8049268:   00                                               # (arbitrary non-cti code may appear among the args) 
- 8049269:   c7 44 24 18 09 00 00    movl   $0x9,0x18(%esp)   
- 8049270:   00                                               
- 8049271:   c7 44 24 14 08 00 00    movl   $0x8,0x14(%esp)   
- 8049278:   00                                               
- 8049279:   c7 44 24 10 07 00 00    movl   $0x7,0x10(%esp)   
- 8049280:   00                                               
- 8049281:   c7 44 24 0c 06 00 00    movl   $0x6,0xc(%esp)    
- 8049288:   00                                               
- 8049289:   c7 44 24 08 05 00 00    movl   $0x5,0x8(%esp)    
- 8049290:   00                                               
- 8049291:   c7 44 24 04 04 00 00    movl   $0x4,0x4(%esp)    
- 8049298:   00                                               
- 8049299:   c7 04 24 03 00 00 00    movl   $0x3,(%esp)       
- 80492a0:   ba 02 00 00 00          mov    $0x2,%edx         
- 80492a5:   b9 01 00 00 00          mov    $0x1,%ecx         
- 80492aa:   e8 c6 07 00 00          call   8049a75           # the annotation call
- 80492af:   83 ec 20                sub    $0x20,%esp
- 80492b2:   a1 bc c0 04 08          mov    0x804c0bc,%eax    # app code...
-}}}
-
-===Windows x64 Expression===
-
-*C code*
-{{{
-  if (DYNAMORIO_RUNNING_ON_DYNAMORIO())
-}}}
-
-*C macro* for `dynamorio_annotate_running_on_dynamorio_tag()`: 
-{{{
-#define DR_DEFINE_ANNOTATION_EXPRESSION_TAG(annotation) \
-    static uintptr_t annotation##_tag() \
+#define LABEL_REFERENCE_LENGTH "0x11"
+#define LABEL_REFERENCE_REGISTER "%rax"
+#define _CALL_TYPE
+#define DR_ANNOTATION_ATTRIBUTES \
+    __attribute__((noinline, visibility("hidden") _CALL_TYPE))
+#define DR_DEFINE_ANNOTATION(return_type, annotation, parameters, body) \
+    const char *annotation##_name = "dynamorio-annotation:"#annotation; \
+    DR_ANNOTATION_ATTRIBUTES return_type annotation parameters \
     { \
         extern const char *annotation##_name; \
-        _m_prefetch(annotation##_name); \
-        return 1; \
+        __asm__ volatile (".byte 0xeb; .byte "LABEL_REFERENCE_LENGTH"; \
+                           mov _GLOBAL_OFFSET_TABLE_,%"LABEL_REFERENCE_REGISTER"; \
+                           bsr "#annotation"_name@GOT,%"LABEL_REFERENCE_REGISTER";" \
+                           ::: LABEL_REFERENCE_REGISTER); \
+        body; \
     }
 }}}
 
-*ASM* for `dynamorio_annotate_running_on_dynamorio_tag()`:
+*ASM* for `dynamorio_annotate_running_on_dynamorio()`:
 {{{
-  0000000140001060: 48 8B 05 99 DF 02  mov         rax,qword ptr [dynamorio_annotate_running_on_dynamorio_name]
-                    00
-  0000000140001067: 0F 0D 00           prefetch    [rax]
-  000000014000106A: B8 01 00 00 00     mov         eax,1   # value 1 indicates "expression" type
-  000000014000106F: C3                 ret
-}}}  
-
-*C macro* for `DYNAMORIO_RUNNING_ON_DYNAMORIO()`:
-{{{
-#define DR_ANNOTATION_EXPRESSION(annotation, ...) \
-    (((_AddressOfReturnAddress() == (void *) 0) ? \
-        (annotation##_tag() | (uintptr_t) annotation(__VA_ARGS__)) : 0) != 0)
+  4020bc:   55                      push   %rbp                       # function preamble
+  4020bd:   48 89 e5                mov    %rsp,%rbp                
+  4020c0:   eb 11                   jmp    4020d3 <thread_main+0xd3>  # jump to native version
+  4020c2:   48 8b 04 25 3a 0f 20    mov    0x200f3a,%rax              # GOT offset from (%rip + 4)
+  4020c9:   00 
+  4020ca:   48 0f bd 04 25 e0 ff    bsr    0xffffffffffffffe0,%rax    # annotation name offset in GOT 
+  4020d1:   ff ff                                                     # `bsr` indicates function tag
+  4020d3:   b8 00 00 00 00          mov    $0x0,%eax                  # native version
+  4020d8:   5d                      pop    %rbp
+  4020d9:   c3                      retq
 }}}
 
-*ASM* for `DYNAMORIO_RUNNING_ON_DYNAMORIO()`:
-{{{
-  0000000140001381: 48 8D 84 24 D8 00  lea         rax,[rsp+0D8h]               # _AddressOfReturnAddress()
-                    00 00
-  0000000140001389: 48 85 C0           test        rax,rax
-  000000014000138C: 75 2E              jne         00000001400013BC             # jump over the annotation
-  000000014000138E: E8 CD FC FF FF     call        0000000140001060             # dynamorio_annotate_running_on_dynamorio_tag()
-  0000000140001393: 48 89 84 24 A8 00  mov         qword ptr [rsp+0A8h],rax     # (tag and annotation calls may be reversed)
-                    00 00                                                       # (arbitrary non-cti code may appear among the calls)
-  000000014000139B: E8 74 FC FF FF     call        @ILT+15(dynamorio_annotate_running_on_dynamorio) # the annotation call
-  00000001400013A0: 48 0F BE C0        movsx       rax,al
-  00000001400013A4: 48 8B 8C 24 A8 00  mov         rcx,qword ptr [rsp+0A8h]
-                    00 00
-  00000001400013AC: 48 0B C8           or          rcx,rax
-  00000001400013AF: 48 8B C1           mov         rax,rcx
-  00000001400013B2: 48 89 84 24 A0 00  mov         qword ptr [rsp+0A0h],rax
-                    00 00
-  00000001400013BA: EB 0C              jmp         00000001400013C8
-  00000001400013BC: 48 C7 84 24 A0 00  mov         qword ptr [rsp+0A0h],0       # compiler "inlines" the annotation return value
-                    00 00 00 00 00 00
-
-}}}
-
-===Windows x64 Statement===
+==Unix x64 Statement==
 
 *C code*
 {{{
-  TEST_ANNOTATION_TEN_ARGS(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+  TEST_ANNOTATION_SET_MODE(init->id, MODE_1, 
+  {
+      printf("Mode 1 on %d\n", init->id); // native version
+  });
 }}}
 
-*C macro* for `test_annotation_ten_args_tag()`:
+*C macro* for `TEST_ANNOTATION_SET_MODE()`:
 {{{
-#define DR_DEFINE_ANNOTATION_TAG(annotation) \
+#define LABEL_REFERENCE_LENGTH "0x11"
+#define LABEL_REFERENCE_REGISTER "%rax"
+#define DR_ANNOTATION_OR_NATIVE(annotation, native_version, ...) \
+({ \
+    __label__ native_run, native_end_marker; \
+    extern const char *annotation##_name; \
+    __asm__ volatile goto (".byte 0xeb; .byte "LABEL_REFERENCE_LENGTH"; \
+                            mov _GLOBAL_OFFSET_TABLE_,%"LABEL_REFERENCE_REGISTER"; \
+                            bsf "#annotation"_name@GOT,%"LABEL_REFERENCE_REGISTER"; \
+                            jmp %l0; \
+                            jmp %l1;" \
+                            ::: LABEL_REFERENCE_REGISTER \
+                            : native_run, native_end_marker); \
+    annotation(__VA_ARGS__); \
+    native_run: native_version; \
+    native_end_marker: ; \
+})
+#define TEST_ANNOTATION_SET_MODE(context_id, mode, native_version) \
+    DR_ANNOTATION_OR_NATIVE(test_annotation_set_mode, native_version, context_id, mode)
+}}}
+
+*ASM* for annotated call to `TEST_ANNOTATION_SET_MODE()`:
+{{{
+  401ad7:   eb 11                   jmp    401aea <main+0x80e>         # jump over the annotation name reference
+  401ad9:   48 8b 04 25 23 15 20    mov    0x201523,%rax               # GOT offset from %eip
+  401ae0:   00                                                         
+  401ae1:   48 0f bc 04 25 f8 ff    bsf    0xfffffffffffffff8,%rax     # offset of name reference within GOT (bsf indicates call site tag)
+  401ae8:   ff ff                                                      
+  401aea:   eb 14                   jmp    401b00                      # jump to the native version
+  401aec:   eb 29                   jmp    401b17                      # demarcates the end of the native version
+  401aee:   8b 05 5c 16 20 00       mov    0x20165c(%rip),%eax         # annotation args
+  401af4:   be 01 00 00 00          mov    $0x1,%esi                   
+  401af9:   89 c7                   mov    %eax,%edi                   
+  401afb:   e8 1b 06 00 00          callq  40211b                      # annotation call
+  401b00:   8b 05 4a 16 20 00       mov    0x20164a(%rip),%eax         # native version
+  401b06:   89 c6                   mov    %eax,%esi
+  401b08:   bf f2 24 40 00          mov    $0x4024f2,%edi
+  401b0d:   b8 00 00 00 00          mov    $0x0,%eax
+  401b12:   e8 c9 f5 ff ff          callq  4010e0 <printf@plt>
+  401b17:   c7 45 e8 00 00 00 00    movl   $0x0,-0x18(%rbp)            # app code...
+}}}
+
+==Unix x86 Expression==
+
+*C function definition* 
+{{{
+  DR_DEFINE_ANNOTATION(char, dynamorio_annotate_running_on_dynamorio, (), return 0)
+}}}
+
+*C macro* for definition of `dynamorio_annotate_running_on_dynamorio()`:
+{{{
+#define LABEL_REFERENCE_LENGTH "0xc"
+#define LABEL_REFERENCE_REGISTER "%eax"
+#define _CALL_TYPE , fastcall
+#define DR_ANNOTATION_ATTRIBUTES \
+    __attribute__((noinline, visibility("hidden") _CALL_TYPE))
+#define DR_DEFINE_ANNOTATION(return_type, annotation, parameters, body) \
+    const char *annotation##_name = "dynamorio-annotation:"#annotation; \
+    DR_ANNOTATION_ATTRIBUTES return_type annotation parameters \
+    { \
+        extern const char *annotation##_name; \
+        __asm__ volatile (".byte 0xeb; .byte "LABEL_REFERENCE_LENGTH"; \
+                           mov _GLOBAL_OFFSET_TABLE_,%"LABEL_REFERENCE_REGISTER"; \
+                           bsr "#annotation"_name@GOT,%"LABEL_REFERENCE_REGISTER";" \
+                           ::: LABEL_REFERENCE_REGISTER); \
+        body; \
+    }
+}}}
+
+*ASM* for `dynamorio_annotate_running_on_dynamorio()`:
+{{{
+ 8049b0e:   66 90                   xchg   %ax,%ax                      # function preamble
+ 8049b10:   55                      push   %ebp                         
+ 8049b11:   89 e5                   mov    %esp,%ebp                    
+ 8049b13:   eb 0c                   jmp    8049b21 <thread_main+0xcc>   # jump to native version
+ 8049b15:   a1 eb 24 00 00          mov    0x24eb,%eax                  # GOT offset from (%rip + 4)
+ 8049b1a:   0f bd 05 f0 ff ff ff    bsr    0xfffffff0,%eax              # annotation name offset in GOT 
+ 8049b21:   b8 00 00 00 00          mov    $0x0,%eax                    # native version
+ 8049b26:   5d                      pop    %ebp                         
+ 8049b27:   c3                      ret 
+}}}
+
+==Unix x86 Statement==
+
+*C code*
+{{{
+  TEST_ANNOTATION_SET_MODE(init->id, MODE_1, 
+  {
+      printf("Mode 1 on %d\n", init->id); // native version
+  });
+}}}
+
+*C macro* for `TEST_ANNOTATION_SET_MODE()`:
+{{{
+#define LABEL_REFERENCE_LENGTH "0xc"
+#define LABEL_REFERENCE_REGISTER "%eax"
+#define DR_ANNOTATION_OR_NATIVE(annotation, native_version, ...) \
+({ \
+    __label__ native_run, native_end_marker; \
+    extern const char *annotation##_name; \
+    __asm__ volatile goto (".byte 0xeb; .byte "LABEL_REFERENCE_LENGTH"; \
+                            mov _GLOBAL_OFFSET_TABLE_,%"LABEL_REFERENCE_REGISTER"; \
+                            bsf "#annotation"_name@GOT,%"LABEL_REFERENCE_REGISTER"; \
+                            jmp %l0; \
+                            jmp %l1;" \
+                            ::: LABEL_REFERENCE_REGISTER \
+                            : native_run, native_end_marker); \
+    annotation(__VA_ARGS__); \
+    native_run: native_version; \
+    native_end_marker: ; \
+})
+#define TEST_ANNOTATION_SET_MODE(context_id, mode, native_version) \
+    DR_ANNOTATION_OR_NATIVE(test_annotation_set_mode, native_version, context_id, mode)
+}}}
+
+*ASM* for annotated call to `TEST_ANNOTATION_SET_MODE()`:
+{{{
+ 80495b4:   eb 0c                   jmp    80495c2            # jump over the annotation name reference
+ 80495b6:   a1 4a 2a 00 00          mov    0x2a4a,%eax        # GOT offset from %eip
+ 80495bb:   0f bc 05 fc ff ff ff    bsf    0xfffffffc,%eax    # offset of name reference within GOT (bsf indicates call site tag)
+ 80495c2:   eb 13                   jmp    80495d7            # jump to the native version
+ 80495c4:   eb 26                   jmp    80495ec            # demarcates the end of the native version
+ 80495c6:   a1 b8 c0 04 08          mov    0x804c0b8,%eax     # annotation args
+ 80495cb:   ba 01 00 00 00          mov    $0x1,%edx
+ 80495d0:   89 c1                   mov    %eax,%ecx
+ 80495d2:   e8 88 05 00 00          call   8049b5f            # annotation call
+ 80495d7:   a1 b8 c0 04 08          mov    0x804c0b8,%eax     # native version
+ 80495dc:   89 44 24 04             mov    %eax,0x4(%esp)
+ 80495e0:   c7 04 24 da 9e 04 08    movl   $0x8049eda,(%esp)
+ 80495e7:   e8 64 f6 ff ff          call   8048c50 <printf@plt>
+ 80495ec:   c7 45 e8 00 00 00 00    movl   $0x0,-0x18(%ebp)   # app code...
+}}}
+
+==Windows x64 Expression==
+
+*C function definition* 
+{{{
+  DR_DEFINE_ANNOTATION(char, dynamorio_annotate_running_on_dynamorio, (), return 0)
+}}}
+
+*C macro* for definition of `dynamorio_annotate_running_on_dynamorio()`:
+{{{
+#define DR_DEFINE_ANNOTATION(return_type, annotation, parameters, body) \
+    const char *annotation##_name = "dynamorio-annotation:"#annotation; \
+    return_type __fastcall annotation parameters \
+    { \
+        DR_ANNOTATION_FUNCTION_TAG(annotation) \
+        body; \
+    }
+}}}
+
+*C macro* for function tag of `dynamorio_annotate_running_on_dynamorio()`:
+{{{
+#define DR_ANNOTATION_FUNCTION_TAG(annotation) \
+    extern const char *annotation##_name; \
+    _m_prefetch(annotation##_name);
+}}}
+
+*ASM* for annotation in `dynamorio_annotate_running_on_dynamorio()`:
+{{{
+  0000000140001FA0: 48 8B 05 59 D0 02  mov         rax,qword ptr [dynamorio_annotate_running_on_dynamorio_name]
+                    00
+  0000000140001FA7: 0F 0D 00           prefetch    [rax]
+  0000000140001FAA: 32 C0              xor         al,al   # native version (return 0)
+  0000000140001FAC: C3                 ret
+}}}
+
+==Windows x64 Statement==
+
+*C code*
+{{{
+  TEST_ANNOTATION_SET_MODE(init->id, MODE_1, 
+  {
+      printf("Mode 1 on %d\n", init->id); // native version
+  });
+}}}
+
+*C macro* for `TEST_ANNOTATION_SET_MODE()`:
+{{{
+#define DR_ANNOTATION_OR_NATIVE(annotation, native_version, ...) \
+do { \
+    if (_AddressOfReturnAddress() == (void *) 0) { \
+        annotation##_tag(); \
+        annotation(__VA_ARGS__); \
+    } else { \
+        native_version; \
+    } \
+} while (0)
+#define TEST_ANNOTATION_SET_MODE(context_id, mode, native_version) \
+    DR_ANNOTATION_OR_NATIVE(test_annotation_set_mode, native_version, context_id, mode)
+}}}
+
+*ASM* for annotated call to `TEST_ANNOTATION_SET_MODE()`:
+{{{
+  0000000140001217: 48 8D 44 24 38     lea         rax,[rsp+38h]        # _AddressOfReturnAddress()  
+  000000014000121C: 48 85 C0           test        rax,rax
+  000000014000121F: 75 14              jne         0000000140001235     # jump to the native version
+  0000000140001221: E8 7A FE FF FF     call        00000001400010A0     # test_annotation_set_mode_tag()
+  0000000140001226: 33 D2              xor         edx,edx              # annotation args
+  0000000140001228: 8B 0D 72 F9 02 00  mov         ecx,dword ptr [140030BA0h]         # (arbitrary non-cti code may appear among the calls)
+  000000014000122E: E8 F0 FD FF FF     call        @ILT+30(test_annotation_set_mode)  # annotation call
+  0000000140001233: EB 12              jmp         0000000140001247     # jump over the native version
+  0000000140001235: 8B 15 65 F9 02 00  mov         edx,dword ptr [140030BA0h]
+  000000014000123B: 48 8D 0D 4E 2E 02  lea         rcx,[??_C@_0O@MPFFGLPI@Mode?50?5on?5?$CFd?6?$AA@]
+                    00
+  0000000140001242: E8 91 12 00 00     call        printf               # app code resumes...
+  0000000140001247: 33 C0              xor         eax,eax
+}}}
+
+*C macro* for `test_annotation_set_mode_tag()`:
+{{{
+#define DR_ANNOTATION_CALL_SITE_TAG(annotation) \
     static void annotation##_tag() \
     { \
         extern const char *annotation##_name; \
@@ -243,282 +293,136 @@ _the annotation is completely skipped in a native run_
     }
 }}}
 
-*ASM* for `test_annotation_ten_args_tag()`:
+*ASM* for `test_annotation_set_mode_tag()`:
 {{{
-  0000000140001100: 48 8B 05 31 DF 02  mov         rax,qword ptr [test_annotation_ten_args_name]
+  00000001400010A0: 48 8B 05 79 DF 02  mov         rax,qword ptr [test_annotation_set_mode_name]
                     00
-  0000000140001107: 0F 0D 00           prefetch    [rax]
-  000000014000110A: C3                 ret                    # absence of value 1 indicates "statement" type
+  00000001400010A7: 0F 0D 00           prefetch    [rax]
+  00000001400010AA: C3                 ret
 }}}
 
-*C macro* for `TEST_ANNOTATION_TEN_ARGS()`:
+==Windows x86 Expression==
+
+*C function definition* 
 {{{
-#define DR_ANNOTATION(annotation, ...) \
-do { \
-    if (_AddressOfReturnAddress() == (void *) 0) { \
-        annotation##_tag(); \
-        annotation(__VA_ARGS__); \
-    } \
-} while (0)
+  DR_DEFINE_ANNOTATION(char, dynamorio_annotate_running_on_dynamorio, (), return 0)
 }}}
 
-*ASM* for `TEST_ANNOTATION_TEN_ARGS()`:
+*C macro* for definition of `dynamorio_annotate_running_on_dynamorio()`:
 {{{
-  0000000140001683: 48 8D 84 24 D8 00  lea         rax,[rsp+0D8h]             # _AddressOfReturnAddress()
-                    00 00                                                     
-  000000014000168B: 48 85 C0           test        rax,rax                    
-  000000014000168E: 75 50              jne         00000001400016E0           # jump over the annotation
-  0000000140001690: E8 6B FA FF FF     call        0000000140001100           # test_annotation_ten_args_tag()
-  0000000140001695: C7 44 24 48 0A 00  mov         dword ptr [rsp+48h],0Ah    # (tag and annotation calls may be reversed)
-                    00 00                                                     # (arbitrary non-cti code may appear among the calls)
-  000000014000169D: C7 44 24 40 09 00  mov         dword ptr [rsp+40h],9
-                    00 00
-  00000001400016A5: C7 44 24 38 08 00  mov         dword ptr [rsp+38h],8
-                    00 00
-  00000001400016AD: C7 44 24 30 07 00  mov         dword ptr [rsp+30h],7
-                    00 00
-  00000001400016B5: C7 44 24 28 06 00  mov         dword ptr [rsp+28h],6
-                    00 00
-  00000001400016BD: C7 44 24 20 05 00  mov         dword ptr [rsp+20h],5
-                    00 00
-  00000001400016C5: 41 B9 04 00 00 00  mov         r9d,4
-  00000001400016CB: 41 B8 03 00 00 00  mov         r8d,3
-  00000001400016D1: BA 02 00 00 00     mov         edx,2
-  00000001400016D6: B9 01 00 00 00     mov         ecx,1
-  00000001400016DB: E8 2F F9 FF FF     call        @ILT+10(test_annotation_ten_args) # the annotation call
-  00000001400016E0: 33 C0              xor         eax,eax                           # app code...
-}}}
-
-===Windows x86 Expression===
-
-*C code*
-{{{
-  if (DYNAMORIO_RUNNING_ON_DYNAMORIO())
-}}}
-
-*C macro* for `dynamorio_annotate_running_on_dynamorio_tag()`: 
-{{{
-#define DR_DEFINE_ANNOTATION_EXPRESSION_TAG(annotation) \
-    static uintptr_t annotation##_tag() \
+#define DR_DEFINE_ANNOTATION(return_type, annotation, parameters, body) \
+    const char *annotation##_name = "dynamorio-annotation:"#annotation; \
+    return_type __fastcall annotation parameters \
     { \
-        extern const char *annotation##_name; \
-        _m_prefetch(annotation##_name); \
-        return 1; \
+        DR_ANNOTATION_FUNCTION_TAG(annotation) \
+        body; \
     }
 }}}
 
-*ASM* for `dynamorio_annotate_running_on_dynamorio_tag()`:
+*C macro* for function tag of `dynamorio_annotate_running_on_dynamorio()`:
 {{{
-  00401060: 55                 push        ebp                      # arbitrary non-cti code may appear throughout
-  00401061: 8B EC              mov         ebp,esp
-  00401063: 51                 push        ecx
-  00401064: A1 00 B0 42 00     mov         eax,dword ptr [_dynamorio_annotate_running_on_dynamorio_name] 
-  00401069: 89 45 FC           mov         dword ptr [ebp-4],eax
-  0040106C: 8B 4D FC           mov         ecx,dword ptr [ebp-4]
-  0040106F: 0F 0D 01           prefetch    [ecx]                    # prefetch must occur after the `name` reference
-  00401072: B8 01 00 00 00     mov         eax,1                    # return value 1 indicates "expression" type
-  00401077: 8B E5              mov         esp,ebp
-  00401079: 5D                 pop         ebp
-  0040107A: C3                 ret
-}}}  
-
-*C macro* for `DYNAMORIO_RUNNING_ON_DYNAMORIO()`:
-{{{
-#define DR_ANNOTATION_EXPRESSION(annotation, ...) \
-    (((_AddressOfReturnAddress() == (void *) 0) ? \
-        (annotation##_tag() | (uintptr_t) annotation(__VA_ARGS__)) : 0) != 0)
+#define DR_ANNOTATION_FUNCTION_TAG(annotation) \
+    __asm { \
+        __asm _emit 0xeb \
+        __asm _emit 0x06 \
+        __asm mov eax, annotation##_name \
+        __asm _emit 0x00 \
+    }
 }}}
 
-*ASM* for `DYNAMORIO_RUNNING_ON_DYNAMORIO()`:
+*ASM* for `dynamorio_annotate_running_on_dynamorio()`:
 {{{
-  004012F8: 8D 45 04           lea         eax,[ebp+4]               # _AddressOfReturnAddress()
-  004012FB: 85 C0              test        eax,eax                   
-  004012FD: 75 16              jne         00401315                  # jump over the annotation
-  004012FF: E8 5C FD FF FF     call        00401060                  # dynamorio_annotate_running_on_dynamorio_tag()
-  00401304: 8B F0              mov         esi,eax                   # (tag and annotation calls may be reversed)
-  00401306: E8 0E FD FF FF     call        @ILT+20(@dynamorio_annotate_running_on_dynamorio@0) # the annotation call   
-  0040130B: 0F BE C8           movsx       ecx,al                    # (arbitrary non-cti code may appear among the calls)
-  0040130E: 0B F1              or          esi,ecx
-  00401310: 89 75 D4           mov         dword ptr [ebp-2Ch],esi
-  00401313: EB 07              jmp         0040131C
-  00401315: C7 45 D4 00 00 00  mov         dword ptr [ebp-2Ch],0     # app code...
+@dynamorio_annotate_running_on_dynamorio@0:
+  00401BD0: EB 06              jmp         00401BD8
+  00401BD2: A1 00 B0 42 00     mov         eax,dword ptr [_dynamorio_annotate_running_on_dynamorio_name]
+  00401BD7: 00                 [junk]      # indicates function tag (also, EB 05 is common in Windows core libs)
+  00401BD8: 32 C0              xor         al,al
+  00401BDA: C3                 ret
+}}}
+
+==Windows x86 Statement==
+
+*C code*
+{{{
+  TEST_ANNOTATION_SET_MODE(init->id, MODE_1, 
+  {
+      printf("Mode 1 on %d\n", init->id); // native version
+  });
+}}}
+
+*C macro* for `TEST_ANNOTATION_SET_MODE()`:
+{{{
+#define DR_ANNOTATION_OR_NATIVE(annotation, native_version, ...) \
+    { \
+        extern const char *annotation##_name; \
+        __asm { \
+            __asm _emit 0xeb \
+            __asm _emit 0x06 \
+            __asm mov eax, annotation##_name \
+            __asm _emit 0x01 \
+            __asm jmp PASTE(native_execution_, __LINE__) \
+            __asm jmp PASTE(native_end_marker_, __LINE__) \
+        } \
+        annotation(__VA_ARGS__); \
+        PASTE(native_execution_, __LINE__) : native_version; \
+        PASTE(native_end_marker_, __LINE__): ; \
+    }
+#define TEST_ANNOTATION_SET_MODE(context_id, mode, native_version) \
+    DR_ANNOTATION_OR_NATIVE(test_annotation_set_mode, native_version, context_id, mode)
+}}}
+
+*ASM* for annotated call to `TEST_ANNOTATION_SET_MODE()`:
+{{{
+  004010B4: EB 06              jmp         004010BC     # jump over the annotation name reference
+  004010B6: A1 0C B0 42 00     mov         eax,dword ptr [_test_annotation_set_mode_name]
+  004010BB: 01                 [junk]      # indicates call site tag (also, EB 05 is common in windows core libs)
+  004010BC: EB 12              jmp         004010D0     # jump to the native version
+  004010BE: EB 23              jmp         004010E3     # demarcates end of the native version
+  004010C0: BA 01 00 00 00     mov         edx,1        # annotation args
+  004010C5: 8B 0D 50 C5 42 00  mov         ecx,dword ptr ds:[42C550h]
+  004010CB: E8 58 FF FF FF     call        @ILT+35(@test_annotation_set_mode@8)  # annotation call
+  004010D0: A1 50 C5 42 00     mov         eax,dword ptr ds:[0042C550h]          # native version 
+  004010D5: 50                 push        eax
+  004010D6: 68 80 3F 42 00     push        offset ??_C@_0O@NICOHPLL@Mode?51?5on?5?$CFd?6?$AA@
+  004010DB: E8 6E 0F 00 00     call        _printf
+  004010E0: 83 C4 08           add         esp,8
+  004010E3: C7 45 FC 00 00 00  mov         dword ptr [ebp-4],0           # app code...
             00
 }}}
 
-===Windows x86 Statement===
+=Detection Algorithms=
 
-*C code*
-{{{
-  TEST_ANNOTATION_TEN_ARGS(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
-}}}
+==Unix==
 
-*C macro* for `test_annotation_ten_args_tag()`:
-{{{
-#define DR_DEFINE_ANNOTATION_TAG(annotation) \
-    static void annotation##_tag() \
-    { \
-        extern const char *annotation##_name; \
-        _m_prefetch(annotation##_name); \
-    }
-}}}
-
-*ASM* for `test_annotation_ten_args_tag()`:
-{{{
-  00401100: 55                 push        ebp                       # arbitrary non-cti code may appear throughout
-  00401101: 8B EC              mov         ebp,esp
-  00401103: 51                 push        ecx
-  00401104: A1 18 B0 42 00     mov         eax,dword ptr [_test_annotation_ten_args_name]
-  00401109: 89 45 FC           mov         dword ptr [ebp-4],eax
-  0040110C: 8B 4D FC           mov         ecx,dword ptr [ebp-4]
-  0040110F: 0F 0D 01           prefetch    [ecx]                     # prefetch must occur after the `name` reference
-  00401112: 8B E5              mov         esp,ebp                   # absence of return value 1 indicates "statement" type
-  00401114: 5D                 pop         ebp
-  00401115: C3                 ret
-}}}
-
-*C macro* for `TEST_ANNOTATION_TEN_ARGS()`:
-{{{
-#define DR_ANNOTATION(annotation, ...) \
-do { \
-    if (_AddressOfReturnAddress() == (void *) 0) { \
-        annotation##_tag(); \
-        annotation(__VA_ARGS__); \
-    } \
-} while (0)
-}}}
-
-*ASM* for `TEST_ANNOTATION_TEN_ARGS()`:
-{{{
-  00401567: 8D 45 04           lea         eax,[ebp+4]     # _AddressOfReturnAddress()
-  0040156A: 85 C0              test        eax,eax         
-  0040156C: 75 24              jne         00401592        # jump over the annotation
-  0040156E: E8 8D FB FF FF     call        00401100        # test_annotation_ten_args_tag()
-  00401573: 6A 0A              push        0Ah             # (tag and annotation calls may be reversed)
-  00401575: 6A 09              push        9               # (arbitrary non-cti code may appear among the calls)
-  00401577: 6A 08              push        8               
-  00401579: 6A 07              push        7               
-  0040157B: 6A 06              push        6               
-  0040157D: 6A 05              push        5               
-  0040157F: 6A 04              push        4               
-  00401581: 6A 03              push        3
-  00401583: BA 02 00 00 00     mov         edx,2
-  00401588: B9 01 00 00 00     mov         ecx,1
-  0040158D: E8 82 FA FF FF     call        @ILT+15(@test_annotation_ten_args@40) # the annotation call   
-  00401592: 33 C9              xor         ecx,ecx                               # app code...
-}}}
-
-==Strange Samples from Release Builds==
-
-===Windows x86 Statement (/Ox) : Fully Fused Annotations===
-
-*C code*
-{{{
-  TEST_ANNOTATION_EIGHT_ARGS(1, 2, 3, 4, 5, 6, 7, 8);
-  TEST_ANNOTATION_EIGHT_ARGS(1, 2, 3, 4, 5, 6, 7, 8);
-}}}
-
-*C macro* for `TEST_ANNOTATION_EIGHT_ARGS()`:
-{{{
-#define DR_ANNOTATION(annotation, ...) \
-do { \
-    if (_AddressOfReturnAddress() == (void *) 0) { \
-        annotation##_tag(); \
-        annotation(__VA_ARGS__); \
-    } \
-} while (0)
-}}}
-
-*ASM* for both annotation calls
-{{{
-  004017C3: 8D 5D 04           lea         ebx,[ebp+4]  # _AddressOfReturnAddress()
-  ...                                                   # lots of unrelated code...
-  00401800: 85 DB              test        ebx,ebx
-  00401802: 75 38              jne         0040183C     # jump over both annotations
-  00401804: E8 97 F8 FF FF     call        004010A0     # tag
-  00401809: 6A 08              push        8            # args
-  0040180B: 6A 07              push        7
-  0040180D: 6A 06              push        6
-  0040180F: 6A 05              push        5
-  00401811: 6A 04              push        4
-  00401813: 6A 03              push        3
-  00401815: 8D 53 02           lea         edx,[ebx+2]
-  00401818: 8D 4B 01           lea         ecx,[ebx+1]
-  0040181B: E8 E5 F7 FF FF     call        @ILT+0(@test_annotation_eight_args@32)
-  00401820: E8 7B F8 FF FF     call        004010A0  # tag w/o predicate
-  00401825: 6A 08              push        8         # args
-  00401827: 6A 07              push        7
-  00401829: 6A 06              push        6
-  0040182B: 6A 05              push        5
-  0040182D: 6A 04              push        4
-  0040182F: 6A 03              push        3
-  00401831: 8D 53 02           lea         edx,[ebx+2]
-  00401834: 8D 4B 01           lea         ecx,[ebx+1]
-  00401837: E8 C9 F7 FF FF     call        @ILT+0(@test_annotation_eight_args@32)
-  0040183C: 8B 3D 08 C7 42 00  mov         edi,dword ptr ds:[42C708h]  # app code...
-}}}
-
-===Windows x86 Statement (/Ox) : Partially Fused Annotations===
-
-*C code*
-{{{
-  TEST_ANNOTATION_INIT_MODE(MODE_0);
-  TEST_ANNOTATION_INIT_MODE(MODE_1);
-}}}
-
-*C macro* for `TEST_ANNOTATION_INIT_MODE()`:
-{{{
-#define DR_ANNOTATION(annotation, ...) \
-do { \
-    if (_AddressOfReturnAddress() == (void *) 0) { \
-        annotation##_tag(); \
-        annotation(__VA_ARGS__); \
-    } \
-} while (0)
-}}}
-
-*ASM* for both annotation calls
-{{{
-  00401521: 8D 75 04           lea         esi,[ebp+4]  # _AddressOfReturnAddress() 
-  00401524: 85 F6              test        esi,esi
-  00401526: 75 35              jne         0040155D     # jump over both annotations
-  00401528: E8 43 FB FF FF     call        00401070     # tag
-  0040152D: 33 C9              xor         ecx,ecx      # arg
-  0040152F: E8 EA FA FF FF     call        @ILT+25(@test_annotation_init_mode@4)
-  00401534: 8B 1D 14 C7 42 00  mov         ebx,dword ptr ds:[42C714h]  # app code
-  0040153A: 8B 3D 08 C7 42 00  mov         edi,dword ptr ds:[42C708h]  # app code
-  00401540: 85 F6              test        esi,esi      # redundant test of  _AddressOfReturnAddress()
-  00401542: 75 19              jne         0040155D     # jump over this annotation
-  00401544: E8 27 FB FF FF     call        00401070     # tag
-  00401549: 8D 4E 01           lea         ecx,[esi+1]  # arg
-  0040154C: E8 CD FA FF FF     call        @ILT+25(@test_annotation_init_mode@4)
-  00401551: 8B 1D 14 C7 42 00  mov         ebx,dword ptr ds:[42C714h]  # app code
-  00401557: 8B 3D 08 C7 42 00  mov         edi,dword ptr ds:[42C708h]  # app code
-  0040155D: 33 F6              xor         esi,esi                     # app code...
-}}}
-
-==Detection Algorithm==
-
-===Unix===
-
-  * For each ubr with pc operand
+  * For each ubr with exact byte sequence `EB XX` (where `XX` is platform-specific) 
     * Attempt to read the operands of the next 2 instructions as `(GOT + offset)`
       * The first instruction must be a `mov` 
         * The only src operand must be base/disp
       * The second instruction must be a `bsr` or `bsf`
         * The only src operand must be base/disp
     * If the `(GOT + offset)` can be dereferenced as `**(const char ***)`, and the resulting string matches `"dynamorio-annotation:.*"`
+      * If the `(GOT + offset)` ended with a `bsf`
+        * remove the next 2 jump instructions, taking the target of the second as the resume pc for instrumentation
       * Skip arbitrary instructions until a `call` is found, and designate it as the annotation call
-      * Repeat the outermost loop starting at the pc following the annotation (to detect fused annotations)
+      * If the `(GOT + offset)` ended with a `bsf`
+        * Repeat the "read `(GOT + offset)`" block (step 2) starting at the resume pc (to detect fused annotations)
 
-===Windows===
+==Windows x86==
 
+  * For each ubr with exact byte sequence `EB 06`
+    * Attempt to read the operand of the next instruction as a memory reference
+      * The instruction must be a `mov` 
+        * The only src operand must be base/disp
+    * If the operand can be dereferenced as `*(const char **)`, and the resulting string matches `"dynamorio-annotation:.*"`
+      * Read the next byte as the annotation type indicator and skip it
+      * If the annotation is at a call site (per the type)
+        * Skip the next 2 jump instructions, taking the target of the second to be the resume pc for instrumentation
+      * Skip arbitrary instructions until a `call` is found, and designate it as the annotation call
+      * If the annotation is at a call site (per the type)
+        * Repeat the "read operand" block (step 2) at the resume pc (to detect fused annotations)
+      
+==Windows x64==
 
-  * For each cbr with pc operand
-    * Decode subsequent instructions up to the second cti (not including the above cbr)
-    * If both ctis are direct `call`s
-      * For each of the two calls
-        * Attempt to dereference the only src operand as `*(const char **)`
-          * x86: the src operand must be base/disp
-          * x64: the src operand must be rel addr
-        * If the resulting string matches `"dynamorio-annotation:.*"`, then the other call is an annotation call
-        * Repeat the outermost loop starting at the pc following the annotation (to detect fused annotations)
+  (in progress)
+  
+Note that read safety for forward decoding must also be incorporated into these algorithms. 
