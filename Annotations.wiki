@@ -217,7 +217,8 @@ invoked anyway.
 *C macro* for definition of `dynamorio_annotate_running_on_dynamorio()`:
 {{{
 #define DR_DEFINE_ANNOTATION(return_type, annotation, parameters, body) \
-    const char *annotation##_name = "dynamorio-annotation:"#annotation; \
+    const char *annotation##_expression_label = "dynamorio-annotation:expression:"#annotation; \
+    const char *annotation##_statement_label = "dynamorio-annotation:statement:"#annotation; \
     return_type __fastcall annotation parameters \
     { \
         DR_ANNOTATION_FUNCTION_TAG(annotation) \
@@ -228,17 +229,26 @@ invoked anyway.
 *C macro* for function tag of `dynamorio_annotate_running_on_dynamorio()`:
 {{{
 #define DR_ANNOTATION_FUNCTION_TAG(annotation) \
-    extern const char *annotation##_name; \
-    _m_prefetch(annotation##_name);
+    if (GET_RETURN_ADDRESS() == (void *) 0) { \
+        extern const char *annotation##_expression_label; \
+        _mm_mfence(); \
+        _m_prefetchw(annotation##_expression_label); \
+        return; \
+    }
 }}}
 
 *ASM* for annotation in `dynamorio_annotate_running_on_dynamorio()`:
 {{{
-  0000000140001FA0: 48 8B 05 59 D0 02  mov         rax,qword ptr [dynamorio_annotate_running_on_dynamorio_name]
-                    00
-  0000000140001FA7: 0F 0D 00           prefetch    [rax]
-  0000000140001FAA: 32 C0              xor         al,al   # native version (return 0)
-  0000000140001FAC: C3                 ret
+  0000000140001FA0: 48 8D 04 24        lea         rax,[rsp]          # _AddressOfReturnAddress() 
+  0000000140001FA4: 48 85 C0           test        rax,rax
+  0000000140001FA7: 75 0E              jne         0000000140001FB7   # jump to the native version
+  0000000140001FA9: 0F AE F0           mfence                         # detection hint 
+  0000000140001FAC: 48 8B 05 4D D0 02  mov         rax,qword ptr [dynamorio_annotate_running_on_dynamorio_expression_label]
+                    00                                                # (guarantee that the label variable gets used)
+  0000000140001FB3: 0F 0D 08           prefetchw   [rax]
+  0000000140001FB6: C3                 ret                            # skip the native version
+  0000000140001FB7: 32 C0              xor         al,al              # native version (return 0)
+  0000000140001FB9: C3                 ret
 }}}
 
 ==Windows x64 Statement==
@@ -255,8 +265,10 @@ invoked anyway.
 {{{
 #define DR_ANNOTATION_OR_NATIVE(annotation, native_version, ...) \
 do { \
-    if (_AddressOfReturnAddress() == (void *) 0) { \
-        annotation##_tag(); \
+    if (GET_RETURN_ADDRESS() == (void *) 0) { \
+        extern const char *annotation##_statement_label; \
+        _mm_mfence(); \
+        _m_prefetchw(annotation##_statement_label); \
         annotation(__VA_ARGS__); \
     } else { \
         native_version; \
@@ -268,37 +280,22 @@ do { \
 
 *ASM* for annotated call to `TEST_ANNOTATION_SET_MODE()`:
 {{{
-  0000000140001217: 48 8D 44 24 38     lea         rax,[rsp+38h]        # _AddressOfReturnAddress()  
-  000000014000121C: 48 85 C0           test        rax,rax
-  000000014000121F: 75 14              jne         0000000140001235     # jump to the native version
-  0000000140001221: E8 7A FE FF FF     call        00000001400010A0     # test_annotation_set_mode_tag()
-  0000000140001226: 33 D2              xor         edx,edx              # annotation args
-  0000000140001228: 8B 0D 72 F9 02 00  mov         ecx,dword ptr [140030BA0h]         # (arbitrary non-cti code may appear among the calls)
-  000000014000122E: E8 F0 FD FF FF     call        @ILT+30(test_annotation_set_mode)  # annotation call
-  0000000140001233: EB 12              jmp         0000000140001247     # jump over the native version
-  0000000140001235: 8B 15 65 F9 02 00  mov         edx,dword ptr [140030BA0h]
-  000000014000123B: 48 8D 0D 4E 2E 02  lea         rcx,[??_C@_0O@MPFFGLPI@Mode?50?5on?5?$CFd?6?$AA@]
+  0000000140019F97: 48 8D 44 24 38     lea         rax,[rsp+38h]       # _AddressOfReturnAddress() 
+  0000000140019F9C: 48 85 C0           test        rax,rax
+  0000000140019F9F: 75 1F              jne         0000000140019FC0    # jump to the native version
+  0000000140019FA1: 0F AE F0           mfence                          # detection hint 
+  0000000140019FA4: 48 8B 05 8D 50 01  mov         rax,qword ptr [test_annotation_set_mode_statement_label]
                     00
-  0000000140001242: E8 91 12 00 00     call        printf               # app code resumes...
-  0000000140001247: 33 C0              xor         eax,eax
-}}}
-
-*C macro* for `test_annotation_set_mode_tag()`:
-{{{
-#define DR_ANNOTATION_CALL_SITE_TAG(annotation) \
-    static void annotation##_tag() \
-    { \
-        extern const char *annotation##_name; \
-        _m_prefetch(annotation##_name); \
-    }
-}}}
-
-*ASM* for `test_annotation_set_mode_tag()`:
-{{{
-  00000001400010A0: 48 8B 05 79 DF 02  mov         rax,qword ptr [test_annotation_set_mode_name]
+  0000000140019FAB: 0F 0D 08           prefetchw   [rax]               # (guarantee that the label variable gets used)
+  0000000140019FAE: BA 01 00 00 00     mov         edx,1               # annotations args
+  0000000140019FB3: 8B 0D E7 6B 01 00  mov         ecx,dword ptr [140030BA0h]         # (arbitrary non-cti code may appear among the calls)
+  0000000140019FB9: E8 65 70 FE FF     call        @ILT+30(test_annotation_set_mode)  # annotation call
+  0000000140019FBE: EB 12              jmp         0000000140019FD2                   # jump over the native version
+  0000000140019FC0: 8B 15 DA 6B 01 00  mov         edx,dword ptr [140030BA0h]
+  0000000140019FC6: 48 8D 0D 7B A0 00  lea         rcx,[??_C@_0O@NICOHPLL@Mode?51?5on?5?$CFd?6?$AA@]
                     00
-  00000001400010A7: 0F 0D 00           prefetch    [rax]
-  00000001400010AA: C3                 ret
+  0000000140019FCD: E8 06 85 FE FF     call        printf
+  0000000140019FD2: 33 C0              xor         eax,eax              # app code resumes...
 }}}
 
 ==Windows x86 Expression==
@@ -394,7 +391,7 @@ do { \
 
 ==Unix==
 
-  * For each ubr with exact byte sequence `EB XX` (where `XX` is platform-specific) 
+  * For each ubr with exact byte sequence `EB XX` (where `XX` is `11` on x64 and `0c` on x86) 
     * Attempt to read the operands of the next 2 instructions as `(GOT + offset)`
       * The first instruction must be a `mov` 
         * The only src operand must be base/disp
@@ -403,8 +400,7 @@ do { \
     * If the `(GOT + offset)` can be dereferenced as `**(const char ***)`, and the resulting string matches `"dynamorio-annotation:.*"`
       * If the `(GOT + offset)` ended with a `bsf`
         * remove the next 2 jump instructions, taking the target of the second as the resume pc for instrumentation
-      * Skip arbitrary instructions until a `call` is found, and designate it as the annotation call
-      * If the `(GOT + offset)` ended with a `bsf`
+        * Skip arbitrary instructions until a `call` is found, and designate it as the annotation call
         * Repeat the "read `(GOT + offset)`" block (step 2) starting at the resume pc (to detect fused annotations)
 
 ==Windows x86==
@@ -417,12 +413,24 @@ do { \
       * Read the next byte as the annotation type indicator and skip it
       * If the annotation is at a call site (per the type)
         * Skip the next 2 jump instructions, taking the target of the second to be the resume pc for instrumentation
-      * Skip arbitrary instructions until a `call` is found, and designate it as the annotation call
-      * If the annotation is at a call site (per the type)
+        * Skip arbitrary instructions until a `call` is found, and designate it as the annotation call
         * Repeat the "read operand" block (step 2) at the resume pc (to detect fused annotations)
       
 ==Windows x64==
-
-  (in progress)
+ 
+  * For each cbr
+    * Read the next 3 bytes and compare to `0F AE F0` (`mfence`)
+      * _Note: the_ `mfence` _should never execute, but need to verify for C# and VB apps_
+        * `mfence` _is not available on really old processors, but that won't be a problem if the above holds_
+      * _Note: the_ `mfence` _intrinsic appears to be available in MSVC 2005, though oddly it doesn't appear in the instrinsics list_
+        * xref: http://msdn.microsoft.com/en-us/library/ie/ba08y07y(v=vs.80).aspx
+      * Attempt to read the operand of the next instruction as a memory reference
+        * The instruction may be a `mov` or a `prefetchw`
+          * The only src operand must be rel addr
+      * If the operand can be dereferenced as `*(const char **)`, and the resulting string matches `"dynamorio-annotation:.*"`
+        * Read the string up to the next ":" as the annotation type indicator (e.g., "expression:")
+        * If the annotation is at a call site (per tye type)
+          * Skip arbitrary instructions until a `call` is found, and designate it as the annotation call
+          * Skip arbitrary instructions until a cti is found, and designate the target as the resume pc
   
 Note that read safety for forward decoding must also be incorporated into these algorithms. 
