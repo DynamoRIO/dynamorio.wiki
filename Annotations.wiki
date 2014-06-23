@@ -387,11 +387,77 @@ do { \
             00
 }}}
 
+=Samples of Special Cases=
+
+==Windows x64 (/Ox): Fused Annotations==
+
+*C code* for fused annotations
+{{{
+  TEST_ANNOTATION_EIGHT_ARGS(1, 2, 3, 4, 5, 6, 7, 8);
+  TEST_ANNOTATION_EIGHT_ARGS(1, 2, 3, 4, 5, 6, 7, 8);
+}}}
+
+*C macro* for `TEST_ANNOTATION_EIGHT_ARGS()`:
+{{{
+#define DR_ANNOTATION_OR_NATIVE(annotation, native_version, ...) \
+do { \
+    if (GET_RETURN_ADDRESS() == (void *) 0) { \
+        extern const char *annotation##_statement_label; \
+        _mm_mfence(); \
+        _m_prefetchw(annotation##_statement_label); \
+        annotation(__VA_ARGS__); \
+    } else { \
+        native_version; \
+    } \
+} while (0)
+#define DR_ANNOTATION(annotation, ...) \
+    DR_ANNOTATION_OR_NATIVE(annotation, , __VA_ARGS__)
+#define TEST_ANNOTATION_EIGHT_ARGS(a, b, c, d, e, f, g, h) \
+    DR_ANNOTATION(test_annotation_eight_args, a, b, c, d, e, f, g, h)
+}}}
+
+*ASM* for fused annotations:
+{{{
+  000000014000155F: 48 85 ED           test        rbp,rbp
+  0000000140001562: 75 56              jne         00000001400015BA  # jump over two annotations
+  0000000140001564: 0F AE F0           mfence                        # annotation hint
+  0000000140001567: 48 8B 05 B2 DA 02  mov         rax,qword ptr [test_annotation_init_mode_statement_label]
+                    00
+  000000014000156E: 0F 0D 08           prefetchw   [rax]
+  0000000140001571: 33 C9              xor         ecx,ecx           # annotation arg
+  0000000140001573: E8 A1 FA FF FF     call        @ILT+20(test_annotation_init_mode)  # annotation call
+  0000000140001578: 8B 3D 66 F6 02 00  mov         edi,dword ptr [140030BE4h]          # other app code?
+  000000014000157E: 4C 8B 35 4B F6 02  mov         r14,qword ptr [140030BD0h]
+                    00
+  0000000140001585: 4C 8B 3D 4C F6 02  mov         r15,qword ptr [140030BD8h]
+                    00
+  000000014000158C: 48 85 ED           test        rbp,rbp
+  000000014000158F: 75 29              jne         00000001400015BA            # jump over one annotation
+  0000000140001591: 0F AE F0           mfence                                  # annotation hint
+  0000000140001594: 48 8B 05 85 DA 02  mov         rax,qword ptr [test_annotation_init_mode_statement_label]
+                    00
+  000000014000159B: 0F 0D 08           prefetchw   [rax]
+  000000014000159E: 8D 4D 01           lea         ecx,[rbp+1]                 # annotation arg
+  00000001400015A1: E8 73 FA FF FF     call        @ILT+20(test_annotation_init_mode)  # annotation call
+  00000001400015A6: 8B 3D 38 F6 02 00  mov         edi,dword ptr [140030BE4h]  # other app code?
+  00000001400015AC: 4C 8B 35 1D F6 02  mov         r14,qword ptr [140030BD0h]
+                    00
+  00000001400015B3: 4C 8B 3D 1E F6 02  mov         r15,qword ptr [140030BD8h]
+                    00
+  00000001400015BA: 33 DB              xor         ebx,ebx                     # app code resumes...
+}}}
+
+_Note that it is possible to prevent annotations from getting fused by changing the constant in each comparison_
+"`if (GET_RETURN_ADDRESS() == (void *) 0)`", _but then the compiler can make the annotation
+predicates mutually exclusive--i.e., it assumes that only one of the annotations encountered in a function can 
+possibly be reached on any given execution._
+
 =Detection Algorithms=
 
 ==Unix==
 
-  * For each ubr with exact byte sequence `EB XX` (where `XX` is `11` on x64 and `0c` on x86) 
+  * For each ubr with exact byte sequence "`EB XX`" (where "`XX`" is "`11`" on x64 and "`0c`" on x86) 
+    * `TRY_EXCEPT`:
     * Attempt to read the operands of the next 2 instructions as `(GOT + offset)`
       * The first instruction must be a `mov` 
         * The only src operand must be base/disp
@@ -402,10 +468,12 @@ do { \
         * remove the next 2 jump instructions, taking the target of the second as the resume pc for instrumentation
         * Skip arbitrary instructions until a `call` is found, and designate it as the annotation call
         * Repeat the "read `(GOT + offset)`" block (step 2) starting at the resume pc (to detect fused annotations)
+    * On `EXCEPT`: clean up resources and ignore any annotations found 
 
 ==Windows x86==
 
-  * For each ubr with exact byte sequence `EB 06`
+  * For each ubr with exact byte sequence "`EB 06`"
+    * `TRY_EXCEPT`:
     * Attempt to read the operand of the next instruction as a memory reference
       * The instruction must be a `mov` 
         * The only src operand must be base/disp
@@ -415,22 +483,26 @@ do { \
         * Skip the next 2 jump instructions, taking the target of the second to be the resume pc for instrumentation
         * Skip arbitrary instructions until a `call` is found, and designate it as the annotation call
         * Repeat the "read operand" block (step 2) at the resume pc (to detect fused annotations)
+    * On `EXCEPT`: clean up resources and ignore any annotations found 
       
 ==Windows x64==
  
   * For each cbr
-    * Read the next 3 bytes and compare to `0F AE F0` (`mfence`)
-      * _Note: the_ `mfence` _should never execute, but need to verify for C# and VB apps_
+    * If `((bb->checked_end - bb->cur_pc) <= 3)`, execute a safe read of 3 bytes
+      * Return if it fails
+    * Read the next 3 bytes and compare to "`0F AE F0`" (`mfence`)
+      * _Note: the_ `mfence` _should never execute, but this needs to be verified for C# and VB apps_
         * `mfence` _is not available on really old processors, but that won't be a problem if the above holds_
       * _Note: the_ `mfence` _intrinsic appears to be available in MSVC 2005, though oddly it doesn't appear in the instrinsics list_
         * xref: http://msdn.microsoft.com/en-us/library/ie/ba08y07y(v=vs.80).aspx
-      * Attempt to read the operand of the next instruction as a memory reference
+      * `TRY_EXCEPT`:
+      # Attempt to read the operand of the next instruction as a memory reference
         * The instruction may be a `mov` or a `prefetchw`
           * The only src operand must be rel addr
-      * If the operand can be dereferenced as `*(const char **)`, and the resulting string matches `"dynamorio-annotation:.*"`
+      # If the operand can be dereferenced as `*(const char **)`, and the resulting string matches `"dynamorio-annotation:.*"`
         * Read the string up to the next ":" as the annotation type indicator (e.g., "expression:")
-        * If the annotation is at a call site (per tye type)
+        * If the annotation is at a call site (per the type)
           * Skip arbitrary instructions until a `call` is found, and designate it as the annotation call
-          * Skip arbitrary instructions until a cti is found, and designate the target as the resume pc
-  
-Note that read safety for forward decoding must also be incorporated into these algorithms. 
+          * Skip arbitrary instructions until a cti or `mfence` is found, and designate the target as the resume pc
+            * If an `mfence` is found, or a cti followed by an `mfence`, advance to the next pc and repeat at (1).
+      * On `EXCEPT`: clean up resources and ignore any annotations found 
