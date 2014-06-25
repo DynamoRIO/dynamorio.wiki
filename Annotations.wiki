@@ -231,7 +231,7 @@ invoked anyway.
 #define DR_ANNOTATION_FUNCTION_TAG(annotation) \
     if (GET_RETURN_ADDRESS() == (void *) 0) { \
         extern const char *annotation##_expression_label; \
-        __debugbreak(); \
+        __int2c(); \
         _m_prefetchw(annotation##_expression_label); \
         __debugbreak(); \
     }
@@ -239,16 +239,16 @@ invoked anyway.
 
 *ASM* for annotation in `dynamorio_annotate_running_on_dynamorio()`:
 {{{
-  0000000140002010: 48 8D 04 24        lea         rax,[rsp]           # _AddressOfReturnAddress()
-  0000000140002014: 48 85 C0           test        rax,rax
-  0000000140002017: 75 0C              jne         0000000140002025    # jump to the native version
-  0000000140002019: CC                 int         3                   # detection hint 
-  000000014000201A: 48 8B 05 DF BF 02  mov         rax,qword ptr [dynamorio_annotate_running_on_dynamorio_expression_label]
+  0000000140002070: 48 8D 04 24        lea         rax,[rsp]          # _AddressOfReturnAddress()
+  0000000140002074: 48 85 C0           test        rax,rax            # jump to the native version
+  0000000140002077: 75 0D              jne         0000000140002086
+  0000000140002079: CD 2C              int         2Ch                # detection hint
+  000000014000207B: 48 8B 05 7E CF 02  mov         rax,qword ptr [dynamorio_annotate_running_on_dynamorio_expression_label]
                     00
-  0000000140002021: 0F 0D 08           prefetchw   [rax]               # (guarantee that the label variable gets used)
-  0000000140002024: CC                 int         3                   # (discourage compiler reorderings)
-  0000000140002025: 32 C0              xor         al,al               # native version (return 0)
-  0000000140002027: C3                 ret
+  0000000140002082: 0F 0D 08           prefetchw   [rax]              # (guarantee that the label variable gets used)
+  0000000140002085: CC                 int         3                  # (discourage compiler reorderings)
+  0000000140002086: 32 C0              xor         al,al              # native version (return 0)
+  0000000140002088: C3                 ret
 }}}
 
 ==Windows x64 Statement==
@@ -267,7 +267,7 @@ invoked anyway.
 do { \
     if ((unsigned __int64) GET_RETURN_PTR() > (0xfffffffffffffff1 - (2 * __LINE__))) { \
         extern const char *annotation##_statement_label; \
-        __debugbreak(); \
+        __int2c(); \
         _m_prefetchw(annotation##_statement_label); \
         __debugbreak(); \
         annotation(__VA_ARGS__); \
@@ -281,26 +281,27 @@ do { \
 
 *ASM* for annotated call to `TEST_ANNOTATION_SET_MODE()`:
 {{{
-  0000000140001188: 48 8D 44 24 38     lea         rax,[rsp+38h]            # _AddressOfReturnAddress() (annotation head)
-  000000014000118D: 48 3D 21 FD FF FF  cmp         rax,0FFFFFFFFFFFFFD21h   
-  0000000140001193: 76 1B              jbe         00000001400011B0         # jump to the native version
-  0000000140001195: CC                 int         3                        # detection hint
-  0000000140001196: 48 8B 05 93 D0 02  mov         rax,qword ptr [test_annotation_set_mode_statement_label]
+  00000001400010BD: 48 8D 74 24 38     lea         rsi,[rsp+38h]             # _AddressOfReturnAddress() (annotation head)
+  00000001400010C2: 48 81 FE 29 FD FF  cmp         rsi,0FFFFFFFFFFFFFD29h
+                    FF
+  00000001400010C9: 76 1F              jbe         00000001400010EA          # jump to the native version (always taken)
+  00000001400010CB: CD 2C              int         2Ch                       # detection hint
+  00000001400010CD: 48 8B 05 5C E1 02  mov         rax,qword ptr [test_annotation_set_mode_statement_label]
                     00
-  000000014000119D: 0F 0D 08           prefetchw   [rax]                    # (guarantee that the label variable gets used)
-  00000001400011A0: CC                 int         3                        # (discourage compiler reorderings)
-  00000001400011A1: 33 D2              xor         edx,edx                  # annotations args
-  00000001400011A3: 8B 0D 57 EE 02 00  mov         ecx,dword ptr [140030000h]    # (arbitrary code may appear among the args)
-  00000001400011A9: E8 75 FE FF FF     call        @ILT+30(test_annotation_set_mode)  # annotation call
-  00000001400011AE: EB 12              jmp         00000001400011C2                   # jump over the native version
-  00000001400011B0: 8B 15 4A EE 02 00  mov         edx,dword ptr [140030000h]         # native version calls printf()
-  00000001400011B6: 48 8D 0D D3 2E 02  lea         rcx,[??_C@_0O@MPFFGLPI@Mode?50?5on?5?$CFd?6?$AA@]
+  00000001400010D4: 0F 0D 08           prefetchw   [rax]                       # (guarantee that the label variable gets used)
+  00000001400010D7: CC                 int         3                           # (discourage compiler reorderings)
+  00000001400010D8: 8B 0D 22 FF 02 00  mov         ecx,dword ptr [140031000h]  # annotations args
+  00000001400010DE: BA 01 00 00 00     mov         edx,1                       # (arbitrary code may appear among the args)
+  00000001400010E3: E8 3B FF FF FF     call        @ILT+30(test_annotation_set_mode)  # annotation call
+  00000001400010E8: EB 12              jmp         00000001400010FC            # jump over the native version
+  00000001400010EA: 8B 15 10 FF 02 00  mov         edx,dword ptr [140031000h]  # native version calls printf()
+  00000001400010F0: 48 8D 0D 51 2F 02  lea         rcx,[??_C@_0O@NICOHPLL@Mode?51?5on?5?$CFd?6?$AA@]
                     00
-  00000001400011BD: E8 82 14 00 00     call        printf
-  00000001400011C2: 48 8D 44 24 38     lea         rax,[rsp+38h]               # _AddressOfReturnAddress() (annotation tail)
-  00000001400011C7: 48 3D 20 FD FF FF  cmp         rax,0FFFFFFFFFFFFFD20h      
-  00000001400011CD: 77 B9              ja          0000000140001188            # loopback to annotation head (never taken)
-  00000001400011CF: F2 0F 10 44 24 28  movsd       xmm0,mmword ptr [rsp+28h]   # app code resumes...
+  00000001400010F7: E8 A8 15 00 00     call        printf
+  00000001400010FC: 48 81 FE 28 FD FF  cmp         rsi,0FFFFFFFFFFFFFD28h      # _AddressOfReturnAddress() (annotation tail)
+                    FF
+  0000000140001103: 77 BD              ja          00000001400010C2            # loopback to annotation head (never taken)
+  0000000140001105: 8B 15 F9 FE 02 00  mov         edx,dword ptr [140031004h]  # app code resumes...
 }}}
 
 ==Windows x86 Expression==
@@ -417,7 +418,7 @@ int main(void)
 do { \
     if ((unsigned __int64) GET_RETURN_ADDRESS() > (0xfffffffffffffff1 - (2 * __LINE__))) { \
         extern const char *annotation##_statement_label; \
-        __debugbreak(); \
+        __int2c(); \
         _m_prefetchw(annotation##_statement_label); \
         __debugbreak(); \
         annotation(__VA_ARGS__); \
@@ -433,36 +434,36 @@ do { \
 
 *ASM* for nested annotations:
 {{{
-  000000014000F936: 48 8D 5C 24 28     lea         rbx,[rsp+28h]            # _AddressOfReturnAddress()
-  000000014000F93B: 0F 1F 44 00 00     nop         dword ptr [rax+rax]
-  000000014000F940: 48 81 FB 6D FF FF  cmp         rbx,0FFFFFFFFFFFFFF6Dh   # NOTE1 head
+  000000014000F936: 48 8D 5C 24 28     lea         rbx,[rsp+28h]              # _AddressOfReturnAddress()
+  000000014000F93B: 0F 1F 44 00 00     nop         dword ptr [rax+rax]        
+  000000014000F940: 48 81 FB 6D FF FF  cmp         rbx,0FFFFFFFFFFFFFF6Dh     # NOTE1 head
+                    FF                                                        
+  000000014000F947: 76 44              jbe         000000014000F98D           # target is NOTE1 tail
+  000000014000F949: CD 2C              int         2Ch                        # annotation hint
+  000000014000F94B: 0F 0D 0D 9E A9 00  prefetchw   [14001A2F0h]               # operand is ((char *) NOTE1 label)
+                    00                                                        
+  000000014000F952: CC                 int         3                          # (discourage compiler reorderings)
+  000000014000F953: 48 81 FB 79 FF FF  cmp         rbx,0FFFFFFFFFFFFFF79h     # NOTE2 head
+                    FF                                                        
+  000000014000F95A: 76 17              jbe         000000014000F973           # target is NOTE2 tail
+  000000014000F95C: CD 2C              int         2Ch                        # annotation hint
+  000000014000F95E: 0F 0D 0D DB A9 00  prefetchw   [14001A340h]               
+                    00                                                        
+  000000014000F965: CC                 int         3                          # (discourage compiler reorderings)
+  000000014000F966: BA 08 00 00 00     mov         edx,8                      # NOTE2 args
+  000000014000F96B: 8D 4A FF           lea         ecx,[rdx-1]                
+  000000014000F96E: E8 9D 00 00 00     call        note2                      
+  000000014000F973: 48 81 FB 78 FF FF  cmp         rbx,0FFFFFFFFFFFFFF78h     # NOTE2 tail
+                    FF                                                        
+  000000014000F97A: 77 D7              ja          000000014000F953           
+  000000014000F97C: BA 02 00 00 00     mov         edx,2                      # NOTE1 args
+  000000014000F981: 44 8D 42 07        lea         r8d,[rdx+7]                
+  000000014000F985: 8D 4A FF           lea         ecx,[rdx-1]                
+  000000014000F988: E8 B3 00 00 00     call        note1                      
+  000000014000F98D: 48 81 FB 6C FF FF  cmp         rbx,0FFFFFFFFFFFFFF6Ch     # NOTE1 tail
                     FF
-  000000014000F947: 76 42              jbe         000000014000F98B         # target is NOTE1 tail
-  000000014000F949: CC                 int         3                        # annotation hint
-  000000014000F94A: 0F 0D 0D 9F A9 00  prefetchw   [14001A2F0h]             # operand is ((char *) NOTE1 label)
-                    00
-  000000014000F951: CC                 int         3                        # (discourage compiler reorderings)
-  000000014000F952: 48 81 FB 79 FF FF  cmp         rbx,0FFFFFFFFFFFFFF79h   # NOTE2 head
-                    FF
-  000000014000F959: 76 16              jbe         000000014000F971         # target is NOTE2 tail
-  000000014000F95B: CC                 int         3                        # annotation hint
-  000000014000F95C: 0F 0D 0D DD A9 00  prefetchw   [14001A340h]
-                    00
-  000000014000F963: CC                 int         3                        # (discourage compiler reorderings)
-  000000014000F964: BA 08 00 00 00     mov         edx,8                    # NOTE2 args
-  000000014000F969: 8D 4A FF           lea         ecx,[rdx-1]
-  000000014000F96C: E8 9F 00 00 00     call        note2
-  000000014000F971: 48 81 FB 78 FF FF  cmp         rbx,0FFFFFFFFFFFFFF78h   # NOTE2 tail
-                    FF
-  000000014000F978: 77 D8              ja          000000014000F952
-  000000014000F97A: BA 02 00 00 00     mov         edx,2                    # NOTE1 args
-  000000014000F97F: 44 8D 42 07        lea         r8d,[rdx+7]
-  000000014000F983: 8D 4A FF           lea         ecx,[rdx-1]
-  000000014000F986: E8 B5 00 00 00     call        note1                    
-  000000014000F98B: 48 81 FB 6C FF FF  cmp         rbx,0FFFFFFFFFFFFFF6Ch   # NOTE1 tail
-                    FF
-  000000014000F992: 77 AC              ja          000000014000F940
-  000000014000F994: 33 C0              xor         eax,eax                  # app code...
+  000000014000F994: 77 AA              ja          000000014000F940
+  000000014000F996: 33 C0              xor         eax,eax                    # app code...
 }}}
 
 =Detection Algorithms=
@@ -500,10 +501,10 @@ do { \
  
   * For each cbr
     * `detection-begin:` Memo the branch target as the (potential) annotation tail
-    * If `(bb->checked_end == bb->cur_pc)`, execute a safe read of 1 byte
+    * If `(bb->checked_end == bb->cur_pc)`, execute a safe read of 1 byte (outermost iteration only--omit for nested annotations)
       * Return if it fails
-    * Compare the byte to "`CC`" (`int3`)
-      * _Note: the_ `int3` _should never execute, but this needs to be verified for C# and VB apps_
+    * Compare the byte to "`CD`" (`int n`) for the outermost iteration, or for nested annotations check for `"CD 2C"` (`int 2c`)
+      * _Note: the_ `int 2c` _should never execute, but this needs to be verified for C# and VB apps_
       * `TRY_EXCEPT`:
       # Attempt to read the operand of the next instruction as a memory reference
         * The instruction may be a `mov` or a `prefetchw`
