@@ -258,7 +258,7 @@ Put stars on each line of a multi-line comment, like this:
    */
 }}}
 Generally the trailing `*/` should be on its own line, but it can
-optionally be on the end of the precending line.
+optionally be on the end of the precending line if the comment is not a full-line comment.
 </li>
 
 <li>Make liberal use of comments.  However, too many comments can impair
