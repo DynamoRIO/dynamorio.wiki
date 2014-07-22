@@ -28,14 +28,27 @@ being committed to the repository:
     The nightly regression test suites will catch errors on other plaforms,
     so be sure to monitor them after your commit.
 
+= Commit Messages =
+
 When you are ready to commit, be sure to include the Issue number in the
 commit log message, and to resolve the Issue with a message indicating the
 commit revision number.  If you use the exact string "Fixes issue NNNNN"
-(where NNNNN is replaced by an Issue number) the svn commit will
+(where NNNNN is replaced by an Issue number) with nothing else on that line, the svn commit will
 auto-update the Issue to say "Fixed".  You can see other options at
 http://code.google.com/p/support/wiki/IssueTracker#Integration_with_version_control.
 
-For multi-commit solutions to an Issue, use a label on each commit that contains the Issue number and a short description, to make it easy for those viewing commit messages to know what each commit is about.  For example:
+Use a summary with the issue number on the first line of the commit message to make it easy for those viewing commit messages to know what each commit is about.  For example:
+
+{{{
+i#1434: fix crash in get_base_named_obj_dir_name() for earliest injection.
+
+The PEB fields used there are not yet initialized, so we construct the
+string using what we've observed on different Windows versions.
+
+Fixes issue 1434
+}}}
+
+For multi-commit solutions to an Issue, using a "part N" type of label can make it easier to see that each one is incremental:
 
 {{{
 i#837 AVX2 ISA update, part 4: add VSIB support
