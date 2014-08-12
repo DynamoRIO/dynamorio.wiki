@@ -19,14 +19,13 @@ For new committers, code review and commit sizes should be small: less than 100 
 Any code change to DynamoRIO must satisfy the following criteria before
 being committed to the repository:
 
-  * At least one DynamoRIO project member must have reviewed the changes.  See CodeReviews.
+  * At least one DynamoRIO project member must have reviewed the changes and given a Looks Good to Me ("LGTM") comment.  See CodeReviews.
 
-  * The short regression test suite must pass (excluding known pre-existing failures listed in TestSuite) on at least one flavor of 64-bit Windows _and_ one flavor of 64-bit Linux that supports running 32-bit applications.  The suite must be run with the *final* version of your code: i.e., *after* addressing review comments, updating, and merging.  If you make any further changes you must re-run the suite.
+  * The pre-commit test suite must pass on at least one flavor of 64-bit Windows _and_ one flavor of 64-bit Linux that supports running 32-bit applications.  The suite must be run with the *final* version of your code: i.e., *after* addressing review comments, updating, and merging.  If you make any further changes you must re-run the suite.  The test suite is *NOT THE SAME AS RUNNING "make test"*.  The pre-commit test suite builds multiple builds.  Running tests in just one build is not sufficient.
 
     See TestSuite for information on setting up and running the test suite via the `suite/runsuite.cmake` script.
 
-    The nightly regression test suites will catch errors on other plaforms,
-    so be sure to monitor them after your commit.
+    The automated buildbot test suites will catch errors on other plaforms, so be sure to look at any emails about build or test breakages them after your commit and consider reverting if a build is broken.
 
 = Commit Messages =
 
