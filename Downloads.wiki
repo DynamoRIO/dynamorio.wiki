@@ -10,7 +10,7 @@ The latest versions can be directly accessed here:
 
   * [https://bintray.com/bruening/DynamoRIO/DynamoRIO-Windows/view DynamoRIO for Windows] ([http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-Windows-4.2.0-3.zip DynamoRIO-Windows-4.2.0-3.zip])
 
-  * [https://bintray.com/bruening/DynamoRIO/DynamoRIO-Linux/view DynamoRIO for Linux] ([http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-Linux-4.2.0-3.zip DynamoRIO-Linux-4.2.0-3.zip])
+  * [https://bintray.com/bruening/DynamoRIO/DynamoRIO-Linux/view DynamoRIO for Linux] ([http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-Linux-4.2.0-3.tar.gz DynamoRIO-Linux-4.2.0-3.tar.gz])
 
 Tutorials and talks:
 
