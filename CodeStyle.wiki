@@ -514,6 +514,26 @@ statements arising from indentation mistakes).
 statements on the same line).
 </li>
 
+<li>The case statements of a switch statement should not be indented: they should line up with the switch itself.
+  _GOOD_:
+{{{
+  switch (opc) {
+  case OP_add: ...
+  case OP_sub: ...
+  default: ...
+  }
+}}}
+  <font color=gray>_BAD_:
+{{{
+  switch (opc) {
+      case OP_add: ...
+      case OP_sub: ...
+      default: ...
+  }
+}}}
+</font>
+</li>
+
 <li>Indent nested preprocessor statements.  The `#` character must be in
 the first column, but the rest of the statement can be indented.  Use 1-space indentation here.
 {{{
