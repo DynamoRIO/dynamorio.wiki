@@ -14,9 +14,9 @@ The latest versions can be directly accessed here:
 
 Tutorials and talks:
 
-  * [https://bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-pdf/view DynamoRIO tutorial (PDF)] ([http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-aug2014.pdf DynamoRIO-tutorial-aug2014.pdf])
+  * [https://bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-pdf/view DynamoRIO tutorial (PDF)] ([http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-2014.pdf DynamoRIO-tutorial-2014.pdf])
 
-  * [https://bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-ppsx/view DynamoRIO tutorial (PPSX)] ([http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-aug2014.ppsx DynamoRIO-tutorial-aug2014.ppsx])
+  * [https://bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-ppsx/view DynamoRIO tutorial (PPSX)] ([http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-2014.ppsx DynamoRIO-tutorial-2014.ppsx])
 
   * [https://bintray.com/bruening/DynamoRIO/DynamoRIO-talk-pdf/view DynamoRIO talk: "Building Customized Dynamic Program Inspectors" (PDF)] ([http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-program-inspectors-aug2014.pdf DynamoRIO-program-inspectors-aug2014.pdf])
 
