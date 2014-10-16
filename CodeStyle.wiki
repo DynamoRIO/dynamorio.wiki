@@ -584,8 +584,23 @@ known poor coding patterns.  In the future we may add checks using `astyle`
 </font>
 </li>
 
-</ol>
+<li>
+Avoid embedding assignments inside expressions.  We consider a separate assignment statement to be more readable.  E.g.:
 
+  _GOOD_:
+{{{
+  x = foo();
+  if (x == 0) { ...
+}}}
+  <font color=gray>_BAD_:
+{{{
+  if ((x = foo()) == 0) { ...
+}}}
+</font>
+
+</li>
+
+</ol>
 
 == File Organization ==
 
