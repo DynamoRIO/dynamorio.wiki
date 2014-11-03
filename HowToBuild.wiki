@@ -37,7 +37,7 @@ To build DynamoRIO on Windows, first install the following software.
 
   * Visual Studio.  VS 2005, 2008, 2010, 2012, and 2013 are all supported.  If you use [http://www.microsoft.com/visualstudio/en-us/products/2010-editions/visual-cpp-express Visual Studio Express], which is free, you will need to take extra steps in order to build as 64-bit, as by default Express only supports 32-bit.  You'll need to [http://stackoverflow.com/questions/1865069/how-to-compile-a-64-bit-application-using-visual-c-2010-express configure it to use the 64-bit compiler from the SDK].
   * [http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=8279 Windows SDK].  This link is for v7.1, there may be a more recent SDK.  (If you have the Professional version of Visual Studio instead of Express you should not need the SDK.)
-  * [http://cmake.org/cmake/resources/software.html CMake]. 2.8.10 is recommended (and required for VS 2010+). When prompted, we recommend adding it to your PATH.
+  * [http://cmake.org/cmake/resources/software.html CMake]. 2.8.10 is recommended (and required for VS 2010+); 3.x is not yet supported. When prompted, we recommend adding it to your PATH.
   * Subversion.  We recommend either [http://tortoisesvn.tigris.org/ TortoiseSVN] or Cygwin svn.
   * Perl.  We recommend either [http://strawberryperl.com/ Strawberry Perl] or Cygwin perl.
   * (optional) [http://cygwin.com Cygwin].  Only needed for building documentation.  Select the imagemagick, transfig, and doxygen packages if you do install it.  (You can also select Cygwin's perl and subversion as alternatives to the links above.)
@@ -103,7 +103,7 @@ In order to build you'll need the following packages:
 
   * gcc
   * binutils
-  * cmake (at least version 2.6)
+  * cmake (at least version 2.6, *not version 3.x*)
   * perl
 
 In order to build the documentation, you will additionally need:
@@ -203,7 +203,7 @@ You need CMake (2.8.4 is recommended) for Windows (_not_ for Cygwin, as we need 
 with drive letters to our compiler), at least version 2.6.  You will
 need at least version 2.8.2 in order to use the Visual Studio
 generators, and if using Visual Studio 2010 or 2012, you will need at least version
-2.8.8.  If you are using Visual Studio 2013, you will want at least version 2.8.12.  You can download a binary installation here:
+2.8.8.  If you are using Visual Studio 2013, you will want at least version 2.8.12.  We do not yet support version 3.x.  You can download a binary installation here:
 
   http://www.cmake.org/cmake/resources/software.html
 
