@@ -428,7 +428,7 @@ new code, refer to case 3966.
 </li>
 
 <li>Use an indentation level of 4 spaces (no tabs, always expand them to
-spaces when saving the file).
+spaces when saving the file).  (Exception: in CMakeLists.txt and other CMake scripts, use an indentation level of 2 spaces.)
 
 <strong>WARNING</strong>: Emacs defaults are not always correct here.  Make
 sure your .emacs contains the following:
@@ -442,6 +442,8 @@ sure your .emacs contains the following:
   (add-hook 'c-mode-hook '(lambda ()
                             (setq c-basic-offset 4)))
 }}}
+
+For CMake, use cmake-mode which does default to 2 spaces.
 </li>
 
 <li>K&R-style braces: opening braces at the end of the line preceding
