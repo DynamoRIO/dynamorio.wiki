@@ -109,7 +109,7 @@ In order to build you'll need the following packages:
 In order to build the documentation, you will additionally need:
 
   - doxygen
-  - !ImageMagick
+  - ImageMagick
   - transfig
   - ghostscript
 
@@ -217,7 +217,7 @@ Cygwin perl or a native Windows perl.
 In order to build the documentation, you will additionally need:
 
   - doxygen
-  - !ImageMagick
+  - ImageMagick
   - transfig
   - ghostscript
 

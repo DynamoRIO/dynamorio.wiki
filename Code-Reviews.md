@@ -69,7 +69,7 @@ Next, perform a one-time configuration inside your git checkout (replacing "*at*
 
 ```
 % git cl config
-Rietveld server (host[[https://codereview.appspot.com](:port])):
+Rietveld server (host[:port]) [https://codereview.appspot.com]:
 CC list:dynamorio-devs_at_googlegroups.com
 Private flag (rietveld only):
 Tree status URL:
@@ -107,7 +107,9 @@ the review, but now we use the Rietveld issue and emails for that purpose.
 
 The top-level reviews/ directory is organized as follows:
 
+```
   /reviews/`<`author`>`/`<`year`>`/i`<`issue#`>`-brief-description.diff
+```
 
 The year is present to avoid having thousands of files in one directory.
 
@@ -117,7 +119,9 @@ may not require Issues.
 
 Here's an example of a name:
 
+```
   /reviews/derek.bruening/2009/i4-make-review.diff
+```
 
 Be sure to a summary of your changes along with any detailed design notes
 that the reviewer will need that are not present in the corresponding
@@ -132,7 +136,9 @@ REVIEWER variable to specify the target reviewer (using his or her Google
 Code username), and the AUTHOR variable to specify your username.  Here's an
 example:
 
+```
   cmake -DAUTHOR=derek.bruening -DREVIEWER=qin.zhao -DLABEL=i64-cmake-review -P make/codereview.cmake
+```
 
 You'll need to either check out /reviews/ at ../reviews from your trunk/
 checkout with the proposed changes, or point at your /reviews/ checkout
@@ -164,12 +170,16 @@ The codereview.cmake script supports use of git-svn via the DIFFARGS
 variable for specifying which args to pass to git to create the diff.  Here
 are some examples:
 
+```
   cmake -DAUTHOR=derek.bruening -DREVIEWER=qin.zhao -DLABEL=git-review -DCOMMIT=ON -DNOTES=/work/notes/mynotes -DREVIEWS=/work/opensource/reviews -DDIFFARGS=master.. -P make/codereview.cmake
+```
 
 For multi-word arguments, be sure to separate with \; and do not quote with
 spaces:
 
+```
   cmake -DAUTHOR=derek.bruening -DREVIEWER=qin.zhao -DLABEL=cpuid-updates -DCOMMIT=OFF -DNOTES=/work/notes/decoding -DREVIEWS=/work/opensource/reviews -DDIFFARGS=8373a5e95043d4096bf32047d6886ac6fd0678cb\;5a9b096e296a5e3066d7429c313e6094749c6595 -P make/codereview.cmake
+```
 
 ### Performing a Review
 
@@ -182,12 +192,12 @@ place.
 To use the /reviews/ method, add comments directly to the .diff file,
 prefixing each line with your name or username.  E.g.:
 
-  {{{
+```
   + void foo()
   qin: you forgot (void)
   qin: and in fact this function is never used outside this module:
   qin: why not make it static?
-  }}}
+```
 
 Put overall comments at the top of the file, again prefixed by your name.
 
@@ -207,11 +217,11 @@ reviews should occur.  Usually a comment like "Looks good" is used.
 Edit the .diff file directly to answer questions and clarify issues, using
 your name as a prefix.  E.g.:
 
-  {{{
+```
   +     ASSERT(found);
   derek: shouldn't this just be a CURIOSITY?
   qin: no, if this happens then our assumptions are all wrong
-  }}}
+```
 
 For general or high-level discussions, comments in the Issue covering the
 review can be used rather than prefixed lines at the top of the .diff

@@ -22,4 +22,4 @@ Please read our wiki pages, including CodeContent and CodeStyle, before writing 
 
 # Project Ideas
 
-See [the Dr. Memory project list](http://code.google.com/p/drmemory/wiki/Projects), which includes DynamoRIO-specific projects.  Also search the issue tracker for the "!GoodContrib" label.
+See [the Dr. Memory project list](http://code.google.com/p/drmemory/wiki/Projects), which includes DynamoRIO-specific projects.  Also search the issue tracker for the "GoodContrib" label.

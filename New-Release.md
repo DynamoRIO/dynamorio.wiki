@@ -78,7 +78,7 @@ bin32/drrun.exe -stderr_mask 15 -c samples/bin32/stats.dll -- calc &
 bin32/DRstats.exe
 ```
 
-On Windows, test !AppInit injection as administrator:
+On Windows, test AppInit injection as administrator:
 
 ```
 bin32/drconfig.exe -reg calc.exe -syswide_on -c samples/bin32/bbsize.dll

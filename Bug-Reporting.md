@@ -83,10 +83,10 @@ The most basic information is the most critical:
 
 ## Acquiring A Crash Dump On Windows
 
-If your runtime options are not set up for an .ldmp, try to attach !WinDbg
+If your runtime options are not set up for an .ldmp, try to attach WinDbg
 and acquire a crash dump.
 
-Run !WinDbg and press `F6` to attach to the process (or start as "windbg -p pid").
+Run WinDbg and press `F6` to attach to the process (or start as "windbg -p pid").
 Then create a dump file:
 
 ```

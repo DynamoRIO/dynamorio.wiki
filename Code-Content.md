@@ -1,91 +1,72 @@
 # Guidelines on adding code to DynamoRIO
 
-<h1>Code Content Guidelines</h1>
+# Code Content Guidelines
 
-<h3>Adding New Features</h3>
+## Adding New Features
 
-<ol>
 
-<li>A new feature should be added under its own preprocessor define as well
+1. A new feature should be added under its own preprocessor define as well
 as under its own off-by-default runtime option, to facilitate incremental
 development and testing.  Once it is working properly, the ifdefs can be
 removed.  Once it is proven to be worthwhile and robust, the option can be
 turned on by default.
-</li>
 
-<li>For new client frameworks, or utility routines that are not present in
+1. For new client frameworks, or utility routines that are not present in
 DynamoRIO itself, consider adding the feature(s) as a DynamoRIO Extension.
 A DynamoRIO Extension is a shared or static library that is packaged with
 DynamoRIO for easy use by clients.  Its sources live in the DynamoRIO
 repository in the ext/ directory, and its documentation is included as a
-section in the DynamoRIO documentation.</li>
+section in the DynamoRIO documentation.
+1. Code reviews are required for any commit, regardless of how trivial.
 
-<li>Code reviews are required for any commit, regardless of how trivial.
-</li>
-
-<li>Add a new regression test, or augment an existing test, to test
+1. Add a new regression test, or augment an existing test, to test
 your new feature.
-</li>
 
-<li>If your feature involves new runtime options, consider adding new
+1. If your feature involves new runtime options, consider adding new
 regression suite runs for the option.
-</li>
 
-<li>If your feature involves new API routines, consider adding a new
+1. If your feature involves new API routines, consider adding a new
 sample client that uses the feature.
-</li>
 
-<li>If your feature is user-visible, add it to api/docs/release.dox in
+1. If your feature is user-visible, add it to api/docs/release.dox in
 the list of new features added to the next release.
-</li>
 
-<li>Use assertions whenever an assumption is made.  We have several types
+1. Use assertions whenever an assumption is made.  We have several types
 of ASSERT macros: use the appropriate one.  For any API-visible function,
 use CLIENT_ASSERT to provide an understandable string to the user.
-</li>
 
-<li>Add a new statistic to `core/lib/statsx.h` for anything we might
+1. Add a new statistic to `core/lib/statsx.h` for anything we might
 want to keep track of.
-</li>
 
-<li>Be careful with locks.  Make sure to follow our deadlock-avoidance
+1. Be careful with locks.  Make sure to follow our deadlock-avoidance
 scheme when adding a new lock: add it to the list in `core/utils.h`.
-</li>
-
-</ol>
 
 
-<h3>Backward Compatibility</h3>
 
-<ol>
-<li>Remember that the DynamoRIO API is an interface used by many people.
+## Backward Compatibility
+
+1. Remember that the DynamoRIO API is an interface used by many people.
 Do not take changes to the interface lightly.  In general strive to
 avoid breaking either source compatibility or binary compatibility,
 though for us source is more important.
-</li>
-<li>If we decided that changing an interface is required, please
+1. If we decided that changing an interface is required, please
 update the changelog in api/docs/release.dox with a description of
 the change and a note that it breaks either binary or source
 compatibility.
-</li>
-</ol>
 
-<h3>Security</h3>
+## Security
 
-<ol>
 
-<li>Be security aware. Carefully watch your buffers and input validation to
+1. Be security aware. Carefully watch your buffers and input validation to
 avoid introducing vulnerabilities.
-</li>
 
-<li>Do not use unsafe string routines.  Never use `strcpy` or `sprintf`: use `strncpy` and `snprintf` instead.  Use BUFFER_SIZE_ELEMENTS() for the size of statically-sized buffers.  Always null-terminate buffers after calling `strncpy` or `snprintf`: for statically-sized buffers, use  NULL_TERMINATE_BUFFER().
-</li>
+1. Do not use unsafe string routines.  Never use `strcpy` or `sprintf`: use `strncpy` and `snprintf` instead.  Use BUFFER_SIZE_ELEMENTS() for the size of statically-sized buffers.  Always null-terminate buffers after calling `strncpy` or `snprintf`: for statically-sized buffers, use  NULL_TERMINATE_BUFFER().
 
-<li>Variable placement: <strong>.data is read-only!</strong>
+1. Variable placement: <strong>.data is read-only!</strong>
   
-For self-protection from inadvertent or malicious application activity,
-DynamoRIO uses a non-standard data section layout with five separate
-sections:
+  For self-protection from inadvertent or malicious application activity,
+  DynamoRIO uses a non-standard data section layout with five separate
+  sections:
 
   - *.rdata* = read-only data
 
@@ -107,14 +88,14 @@ sections:
     If you must write to a variable after initialization,
     you can either unprotect it with this pair of macros (however, see the
     next item):
-    {{{
+    ```
       SELF_UNPROTECT_DATASEC(DATASEC_RARELY_PROT);
       SELF_PROTECT_DATASEC(DATASEC_RARELY_PROT);
-    }}}
+    ```
     Or you can move it to another section, probably .fspdata, like this:
-    {{{
+    ```
       DECLARE_FREQPROT_VAR(static vartype myvar, initial-value);
-    }}}
+    ```
     
     Only unprotect if you write <strong>very infrequently</strong>, as in
     zero times on any critical path.  Keep an eye on the stats for
@@ -163,40 +144,30 @@ sections:
 
 DynamoRIO has several other features for self-protection:
 
-<ol>
 
-<li>The base of its heap is randomized.  This is why we consider
+1. The base of its heap is randomized.  This is why we consider
 writable pointers in the heap to be safer than writable pointers in a
 data section.
-</li>
 
-<li>Guard pages protect both ends of every stack and heap unit to
+1. Guard pages protect both ends of every stack and heap unit to
 protect against sequential overwrites.
-</li>
 
-<li>No state is kept on the DynamoRIO stack across code cache
+1. No state is kept on the DynamoRIO stack across code cache
 execution: execution starts from a clean slate at the base of the stack
 on every exit from the code cache.
-</li>
 
-<li>Generated code is made read-only after initialization.
-</li>
+1. Generated code is made read-only after initialization.
 
-<li>The options are made read-only after initialization.
+1. The options are made read-only after initialization.
 Now that we have .data read-only, this is simply part of that feature.
-</li>
 
-<li>The base of the dynamorio.dll library is randomized.
-</li>
-
-</ol>
-
-</li>
-
-</ol>
+1. The base of the dynamorio.dll library is randomized.
 
 
-<h3>Transparency</h3>
+
+
+
+## Transparency
 
 
 The DynamoRIO core must be absolutely transparent.  It cannot interfere
@@ -207,50 +178,41 @@ resources.  See the API documentation for more details.  The following
 guidelines list some common mistakes to avoid.
 
 
-<ol>
 
-<li>Do not introduce new user library dependencies.  On Windows we only
+1. Do not introduce new user library dependencies.  On Windows we only
 use ntdll.dll, and there we only call routines that we are sure are
 re-entrant.  On Linux, we have no library dependencies at all when using the default build and runtime options.  Avoid adding any new library calls.
-</li>
 
-<li> Never call any potentially non-reentrant library routines.  These
+1.  Never call any potentially non-reentrant library routines.  These
 include malloc, calloc, fprintf, etc., and everything that calls these
 routines, such as strdup.  Usually you'll be violating the prior point if
 you use these, but keep in mind that many ntdll.dll routines are
 non-reentrant because they acquire locks or allocate memory.  Use raw
 system calls instead of library routines (yes we have hit many bugs due to
 using library routines).
-</li>
 
-<li>Do not make any alertable system calls on Windows.
+1. Do not make any alertable system calls on Windows.
 This includes any `Wait*` API routine.  Use the system calls instead, which
 let you specify whether it should be alertable or not.
-</li>
 
-<li> For memory allocation, use either the local heap (via
+1.  For memory allocation, use either the local heap (via
 `heap_alloc`) or the global heap (via
 `global_heap_alloc`). (In certain circumstances, such as inside
 signal handlers, other heaps should be used.)  Always de-allocate
 memory.  We cannot assume we will last as long as the application, since
 we may be detached before the application exits.
-</li>
 
-<li> For I/O, use the interfaces exported by the OS subdirectories.  Do not
+1.  For I/O, use the interfaces exported by the OS subdirectories.  Do not
 use `stderr` or `stdout` -- due to `FILE` problems on windows we use
 `HANDLE` on windows and hide the distinction behind the
 `file_t` type.  Use the `STDERR` and `STDOUT` macros.
-</li>
 
-<li>DO NOT USE FLOATING-POINT OPERATIONS!
+1. DO NOT USE FLOATING-POINT OPERATIONS!
 DynamoRIO does not save or restore floating-point state on context
 switches.  You can use the routines `save_fpstate` and
 `restore_fpstate` (includes mmx & sse state) around your code if
 you really need floating point operations.
-</li>
 
-<li>DO NOT HOLD LOCKS ACROSS CODE CACHE EXECUTION!
+1. DO NOT HOLD LOCKS ACROSS CODE CACHE EXECUTION!
 Doing so violates the assumptions of our synchronization algorithms.
-</li>
 
-</ol>

@@ -16,11 +16,11 @@ api/docs/intro.dox).  Key points are summarized here:
  - Logging can be enabled with `-loglevel N`.  Logs are written to DR-install/logs/.
  - Use the load_syms or load_syms64 script to locate libraries on Windows (`-no_hide` is no longer necessary (it never helped with the   client library anyway)).  Pre-install these are in tools/windbg-scripts/load_syms and tools/windbg-scripts/load_syms64. I simply change my windbg shortcuts to point at these via -c:
 
-   {{{
+   ```
    "C:\Program Files (x86)\Debugging Tools for Windows\windbg.exe" -pt 1 -c "$><E:\derek\dr\git\src\tools\windbg-scripts\load_syms"
 
    "C:\Program Files\Debugging Tools for Windows (x64)\windbg.exe" -pt 1 -c "$><E:\derek\dr\git\src\tools\windbg-scripts\load_syms64"
-   }}}
+   ```
 
    For debugging a 32-bit process with the 64-bit windbg, use the load_symsWOW64 variant.  However, this is less well-tested than using a 32-bit windbg on a 32-bit process.
 
@@ -167,18 +167,18 @@ except for win32 gdb.
 The Visual Studio debugger is completely inadequate for debugging
 applications running under DynamoRIO.  It frequently fails due to our
 manipulation of its injected thread, it has no command-line interface,
-etc.  We use !WinDbg (and its counterparts ntsd and cdb) exclusively.
-!WinDbg is a low-level debugger that provides symbolic debugging too.
+etc.  We use WinDbg (and its counterparts ntsd and cdb) exclusively.
+WinDbg is a low-level debugger that provides symbolic debugging too.
 
-Install the Debugging Tools for Windows to get the full !WinDbg.  For debugging 32-bit applications, we
-recommend using !WinDbg version 6.3.0017, *not* the newer versions 6.4
+Install the Debugging Tools for Windows to get the full WinDbg.  For debugging 32-bit applications, we
+recommend using WinDbg version 6.3.0017, *not* the newer versions 6.4
 through 6.11, as they have problems displaying callstacks involving
 DynamoRIO code.  However, if you cannot obtain 6.3.0017 (it is no longer
 supported), get the latest version.  You'll have to go to extra effort to
 get a callstack when attaching at a DynamoRIO messagebox midway through
-execution for a 32-bit process (see below).  For 64-bit, use the most recent version of !WinDbg.
+execution for a 32-bit process (see below).  For 64-bit, use the most recent version of WinDbg.
 
-Most of the information about how to use this !WinDbg is available from its
+Most of the information about how to use this WinDbg is available from its
 excellent help file.  Some key commands include:
 
  - Display callstacks of all threads: `~**kb`
@@ -195,13 +195,13 @@ excellent help file.  Some key commands include:
  - Set a breakpoint: `bp <address>`
  - Continue execution: `g`
 
-See the `tools/windbg-scripts` scripts and the !WindDbg Tips section below
+See the `tools/windbg-scripts` scripts and the WindDbg Tips section below
 for further examples.
 
 You also need access to the symbol files both for DynamoRIO and for the
 operating system libraries.  You can use the `.symfix` command to
 automatically download symbols from the Microsoft symbol server.  You
-should specify a local cache directory so that !WinDbg doesn't query the
+should specify a local cache directory so that WinDbg doesn't query the
 server every time: `.symfix c:\my\symbol\dir`.  The symbol path and cache
 directory are stored in a global environment variable `_NT_SYMBOL_PATH`.
 Here is an example path:
@@ -225,11 +225,11 @@ available and you can choose your application.  You can also view the
 attach list through the File->Attach menu item.  After you have attached
 click 'ok' on the pop up window.
 
-## Launching Within !WinDbg
+## Launching Within WinDbg
 
 To get control of DynamoRIO right when it is invoked, i.e., even before it executes its
-first instruction, invoke !WinDbg from the cygwin
-command line as follows.  Make sure !WinDbg is in your path.
+first instruction, invoke WinDbg from the cygwin
+command line as follows.  Make sure WinDbg is in your path.
 
 ```
 % windbg bin32/drrun.exe -- c:\\path\\to\\targetapp.exe
@@ -250,8 +250,8 @@ will get you to the first instruction in DynamoRIO and then pause:
 ## The -hide Option
 
 With the `-hide` option on (it is on by default) dynamorio.dll does not
-show up in the module list.  This means that it won't show up in !WinDbg or
-in other third party tools.  To get !WinDbg to use its symbols you first
+show up in the module list.  This means that it won't show up in WinDbg or
+in other third party tools.  To get WinDbg to use its symbols you first
 need to find what address dynamorio.dll was loaded at (this is typically
 0x15000000 for debug builds and 0x71000000 for release builds; you can use
 !vprot/!vadump to look for MEM_IMAGE memory at those addresses).  Once you
@@ -269,7 +269,7 @@ directory with the right pdb file.  Here's an example:
 You may need to specify the size and timestamp to the .reload command, but
 I've never needed to do that.
 
-A simpler method of obtaining DynamoRIO symbols is to use our convenience scripts.  See the top of this file for how to load these scripts at !WinDbg startup.  From within !WinDbg, for 32-bit:
+A simpler method of obtaining DynamoRIO symbols is to use our convenience scripts.  See the top of this file for how to load these scripts at WinDbg startup.  From within WinDbg, for 32-bit:
 
 ```
 $><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_syms
@@ -314,7 +314,7 @@ For a 32-bit application but a 64-bit windbg:
 $><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_symsWOW64
 ```
 
-## 32-bit DynamoRIO Callstacks with !WinDbg 6.4+
+## 32-bit DynamoRIO Callstacks with WinDbg 6.4+
 
 Windbg versions from 6.4 onward refuse to show a callstack if it's not part of the main stack for that thread, for 32-bit processes.  You'll see just the top frame, often `ntdll!NtRaiseHardError` if you attached at a message box.  Something like this should show the right callstack although it won't let you examine frames:
 
@@ -404,8 +404,8 @@ A cmd shell example:
 ```
 
 Ldmp will print out a process id and a bunch of mapping information.  Use
-!WinDbg to attach to the process id specified, making sure to attach
-**NON-INVASIVELY** (you will crash !WinDbg with an invasive attach).  You
+WinDbg to attach to the process id specified, making sure to attach
+**NON-INVASIVELY** (you will crash WinDbg with an invasive attach).  You
 should now be ready to debug.
 
 Note that process ids and thread ids will differ from the original process
@@ -422,7 +422,7 @@ the shared_user_data/vsyscall page (so note that if debugging across os
 versions).
 
 Once you are finished you will need to use task manager or DRkill.exe to
-kill the recreated process (will show up as dummy.exe unlike in !WinDbg).
+kill the recreated process (will show up as dummy.exe unlike in WinDbg).
 Ldmp files are also somewhat human readable.
 
 ## Kernel debugging
@@ -464,7 +464,7 @@ keys are used, in case you're using a KVM that messes it up.
 
 ## Remote Debugging
 
-There is also an easy way to debug remotely with !WinDbg when you can
+There is also an easy way to debug remotely with WinDbg when you can
 actually start it on the target machine.  This saves you the trouble of
 VNCing or to the target and we should give it a try.  Of course, in this
 mode it is not secure at all - read up on docs for better ways of doing
@@ -492,7 +492,7 @@ convert it into a remote server with
 and such debugging is much faster than over RDP or VNC, and helpful
 for sharing a debug session with someone else.  
 
-## !WinDbg Tips
+## WinDbg Tips
 
 These apply only to debug builds:
 
@@ -515,16 +515,16 @@ These work in both release and debug:
    You need to obtain the heap.units address and then dump the first two
    fields in the !list command:
 
-     {{{
+     ```
      > dt dynamorio!heap units .
      +0x000 units            : 0x1a151000 
         +0x000 start_pc         : 0x1a15101c  "1X@"
         +0x004 end_pc           : 0x1a160fff  ""
-     }}}
+     ```
 
    Alternatively:
 
-     {{{
+     ```
      > ?? heap.units
      struct theHeapUnit * 0x1a151000
 
@@ -534,7 +534,7 @@ These work in both release and debug:
 
      dd 1a131000 L2
      1a131000  1a13101c 1a140fff
-     }}}
+     ```
 
  - See current memory state with initial allocation information: `!vadump -v`
 
@@ -543,12 +543,12 @@ These work in both release and debug:
    Invoke by setting up parameters in the pseudo-registers and then using
    the `$><` command:
 
-   {{{
+   ```
    > r $t0=18345270
    > $><c:\path\to\tools\windbg-scripts\fragment_flags
-   }}}
+   ```
 
-## !Addr2Line
+## Addr2Line
 
 The address_query.pl script in the tools module can be used for a
 command-line address-to-line utility. It requires that you have already
