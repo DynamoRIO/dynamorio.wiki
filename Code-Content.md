@@ -1,4 +1,4 @@
-#summary Guidelines on adding code to DynamoRIO
+# Guidelines on adding code to DynamoRIO
 
 <h1>Code Content Guidelines</h1>
 
@@ -87,12 +87,12 @@ For self-protection from inadvertent or malicious application activity,
 DynamoRIO uses a non-standard data section layout with five separate
 sections:
 
-  * _.rdata_ = read-only data
+  - *.rdata* = read-only data
 
     Mark all non-written variables as `const` to get them into this
     section.
 
-  * _.data_ = rarely-written data
+  - *.data* = rarely-written data
 
     Variables that are written only during initialization, cleanup, or a
     handful of times during execution. This section is write-protected by
@@ -135,7 +135,7 @@ sections:
     Be aware that DO_ONCE introduces a window where .data is unprotected
     (see PR 212510).
 
- * _.fspdata_ = frequently-written self-protected data
+ - *.fspdata* = frequently-written self-protected data
 
    Variables that are written enough that we do not want to unprotect .data
    every time. We place them in a separate section called .fspdata (for
@@ -149,13 +149,13 @@ sections:
    eliminate this section.  Note that this is not yet protected at all: PR
    212508.
 
- * _.cspdata_ = context-switch-written self-protected data
+ - *.cspdata* = context-switch-written self-protected data
 
    This is our section for locks, which are written so frequently that
    unprotecting them is best done at each context switch.  Note that this
    is not yet protected at all: PR 212508.
 
- * _.nspdata_ = not self-protected data
+ - *.nspdata* = not self-protected data
 
    Debug-build-only variables, statistics, or data that is not persistent
    across code cache execution fall into this category of variables that we

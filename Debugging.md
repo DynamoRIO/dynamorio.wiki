@@ -1,19 +1,20 @@
-#summary Debugging tips
-<wiki:toc max_depth="2" />
+# Debugging tips
 
-= Debugging Tips =
+<!-- No auto-Table of Contents support! -->
+
+# Debugging Tips
 
 In general, it is much easier to debug with the debug build of DynamoRIO (pass "-debug" to drrun).
 A release build crash may show up as an earlier assert in debug build.
 
-See also the debugging tips in the API documentation [http://dynamorio.org/docs/using.html#sec_debugging here] (the source is in
+See also the debugging tips in the API documentation [here](http://dynamorio.org/docs/using.html#sec_debugging) (the source is in
 api/docs/intro.dox).  Key points are summarized here:
 
- * Use debug builds (pass "-debug" to drrun) with notifications turned on to diagnose errors
- * Try running without any client to isolate where the error is
- * Asserts can be suppressed with the `-ignore_assert_list` option
- * Logging can be enabled with `-loglevel N`.  Logs are written to DR-install/logs/.
- * Use the load_syms or load_syms64 script to locate libraries on Windows (`-no_hide` is no longer necessary (it never helped with the   client library anyway)).  Pre-install these are in tools/windbg-scripts/load_syms and tools/windbg-scripts/load_syms64. I simply change my windbg shortcuts to point at these via -c:
+ - Use debug builds (pass "-debug" to drrun) with notifications turned on to diagnose errors
+ - Try running without any client to isolate where the error is
+ - Asserts can be suppressed with the `-ignore_assert_list` option
+ - Logging can be enabled with `-loglevel N`.  Logs are written to DR-install/logs/.
+ - Use the load_syms or load_syms64 script to locate libraries on Windows (`-no_hide` is no longer necessary (it never helped with the   client library anyway)).  Pre-install these are in tools/windbg-scripts/load_syms and tools/windbg-scripts/load_syms64. I simply change my windbg shortcuts to point at these via -c:
 
    {{{
    "C:\Program Files (x86)\Debugging Tools for Windows\windbg.exe" -pt 1 -c "$><E:\derek\dr\git\src\tools\windbg-scripts\load_syms"
@@ -23,20 +24,20 @@ api/docs/intro.dox).  Key points are summarized here:
 
    For debugging a 32-bit process with the 64-bit windbg, use the load_symsWOW64 variant.  However, this is less well-tested than using a 32-bit windbg on a 32-bit process.
 
- * Use read watchpoints instead of breakpoints in application code
- * On Windows, if an application invokes OutputDebugString() while under a debugger, DynamoRIO can end up losing control of the application.
+ - Use read watchpoints instead of breakpoints in application code
+ - On Windows, if an application invokes OutputDebugString() while under a debugger, DynamoRIO can end up losing control of the application.
 
 
 ---------------------------------------------------------------------------
 
-= Debugging On Linux =
+# Debugging On Linux
 
 On Linux we use gdb for debugging.  Note that we now use debug information
 files that are separate from their corresponding shared libraries: e.g.,
 `libdynamorio.so` and `libdynamorio.so.debug`.  There is a section inside
 the shared library that identifies the debug file.
 
-== Attaching ==
+## Attaching
 
 Use one of the DynamoRIO runtime options `-msgbox_mask` or
 `-pause_on_error` to cause a target application to wait and let you attach
@@ -46,45 +47,45 @@ documentation.
 
 DynamoRIO also has two options for obtaining a call stack on an error:
 
- * backtrace_symbols_fd() in glibc, which is only useful when our symbols are visible (the default for an INTERNAL DEBUG build; can be overridden through the KEEP_SYMBOLS_FOR_LIBC_BACKTRACE CMake cache variable)
- * fork, core dump, and launch gdb on the core, which only works if the core limit in your shell is set to allow core dumps
+ - backtrace_symbols_fd() in glibc, which is only useful when our symbols are visible (the default for an INTERNAL DEBUG build; can be overridden through the KEEP_SYMBOLS_FOR_LIBC_BACKTRACE CMake cache variable)
+ - fork, core dump, and launch gdb on the core, which only works if the core limit in your shell is set to allow core dumps
 
 If you have the appropriate `-coredump_mask` set for the error type in
 question you will get both types of call stacks.
 
-== Launching From Shell ==
+## Launching From Shell
 
 For fast iterative debugging of small applications, it's nice to be able to launch the app under DR under gdb with one command.  However, you can't run drrun under gdb because it's a shell script, so you have to run bash under gdb first, as in this example:
 
-{{{
+```
 $ gdb --args /bin/bash ./bin64/drrun -ops... -- ./path/to/myapp
-}}}
+```
 
 gdb will launch bash on drrun, and then it will follow it across the execve() syscall to run the app.
 
 One drawback over attaching is that gdb's breakpoints in the loader can interfere with the dlopen() execution, and you will have to continue through them.
 
-== Launching Within GDB ==
+## Launching Within GDB
 
 Manually set `LD_PRELOAD` within gdb.  Here's an example:
 
-{{{
+```
 % gdb <target-app>
 (gdb) set env LD_LIBRARY_PATH /work/opensource/dr/exports/lib64/debug
 (gdb) set env LD_PRELOAD libdrpreload.so libdynamorio.so
 (gdb) set break pending on
 (gdb) break report_dynamorio_problem
 (gdb) run
-}}}
+```
 
 The `set env` command doesn't interpret other environment variables so you
 may want to do this instead:
 
-{{{
+```
 % echo -e "set env LD_LIBRARY_PATH $DYNAMORIO_HOME/exports/lib64/debug:\
 $LD_LIBRARY_PATH\nset env LD_PRELOAD libdrpreload.so libdynamorio.so" > _gdb_cmds
 % gdb --command=_gdb_cmds <target-app>
-}}}
+```
 
 If you do not execute `set break pending on`, gdb will ask you whether to
 place a pending breakpoint: you should answer `y`.  If you are using ddd,
@@ -102,11 +103,11 @@ If you have control of the target application you can build it with the
 start/stop interface so that it invokes DynamoRIO and then run it under gdb
 just like a native application.
 
-== Loading Client Symbols ==
+## Loading Client Symbols
 
 To isolate clients and their libraries from the application, DR uses its own private loader to load clients.  By default, gdb can only see libraries loaded by the glibc loader (ld-linux.so).  To work around this problem, DR prints the gdb commands necessary to load symbols in a debug build.  It looks like this:
 
-{{{
+```
 <Starting application /usr/local/google/home/rnk/dynamorio/build/suite/tests/bin/client.events (10801)>
 <Paste into GDB to debug DynamoRIO clients:
 set confirm off
@@ -114,43 +115,43 @@ add-symbol-file '/usr/local/google/home/rnk/dynamorio/build/suite/tests/bin/libc
 add-symbol-file '/lib/x86_64-linux-gnu/libc.so.6' 0x00000000481ddfa0
 add-symbol-file '/lib64/ld-linux-x86-64.so.2' 0x000000004857eaf0
 >
-}}}
+```
 
 In a release build, that message is not printed.  However, the same string of commands is available in the global variable `gdb_priv_cmds`, which can be displayed within gdb with something like this:
 
-{{{
+```
 x/3s gdb_priv_cmds
-}}}
+```
 
 You can also use the -no_private_loader option to use the system loader to load the client, although this will break many clients and apps.
 
 For gdb 7.3 or newer, DR has a Python script that will attempt to automatically load symbols for clients if gdb is present from the beginning, as is described in the "Launching From Shell" section.  If it works, symbols will be loaded automatically and you won't need to do anything.
 
-== Switching Stacks ==
+## Switching Stacks
 
 The `frame` command has never worked for me: it always prints 
 `#0  0x00000000 in ?? ()`.  Instead I set `$ebp`, and
 sometimes have to also set `$esp` and `$eip` (which can only be set from
 frame 0).  Or you can manually walk frame pointers:
 
-{{{
-(gdb) info symbol *(sc->ebp+4)
+```
+(gdb) info symbol **(sc->ebp+4)
 get_memory_info + 647 in section .text
-(gdb) info symbol *(*(sc->ebp)+4)
+(gdb) info symbol **(**(sc->ebp)+4)
 check_thread_vm_area + 7012 in section .text
-(gdb) info symbol *(*(*(sc->ebp))+4)
+(gdb) info symbol **(**(**(sc->ebp))+4)
 check_new_page_start + 79 in section .text
-(gdb) info symbol *(*(*(*(sc->ebp)))+4)
+(gdb) info symbol **(**(**(**(sc->ebp)))+4)
 build_bb_ilist + 514 in section .text
-}}}
+```
 
 To get line numbers use `info line` instead:
 
-{{{
-info line *(*(sc->ebp+4))
-}}}
+```
+info line **(**(sc->ebp+4))
+```
 
-== GDB Deficiencies ==
+## GDB Deficiencies
 
 I haven't been able to get gdb to display memory addresses involving
 segments: I see no information in the documentation on how to do this,
@@ -159,9 +160,9 @@ except for win32 gdb.
 
 ---------------------------------------------------------------------------
 
-= Debugging On Windows =
+# Debugging On Windows
 
-== Debugging Tools ==
+## Debugging Tools
 
 The Visual Studio debugger is completely inadequate for debugging
 applications running under DynamoRIO.  It frequently fails due to our
@@ -170,7 +171,7 @@ etc.  We use !WinDbg (and its counterparts ntsd and cdb) exclusively.
 !WinDbg is a low-level debugger that provides symbolic debugging too.
 
 Install the Debugging Tools for Windows to get the full !WinDbg.  For debugging 32-bit applications, we
-recommend using !WinDbg version 6.3.0017, _not_ the newer versions 6.4
+recommend using !WinDbg version 6.3.0017, *not* the newer versions 6.4
 through 6.11, as they have problems displaying callstacks involving
 DynamoRIO code.  However, if you cannot obtain 6.3.0017 (it is no longer
 supported), get the latest version.  You'll have to go to extra effort to
@@ -180,19 +181,19 @@ execution for a 32-bit process (see below).  For 64-bit, use the most recent ver
 Most of the information about how to use this !WinDbg is available from its
 excellent help file.  Some key commands include:
 
- * Display callstacks of all threads: `~*kb`
- * Select thread number N: `~Ns`
- * Display callstack of current thread with numbered frames: `kn`
- * Select frame number N: `.frame N`
- * Display local variables (only useful in debug builds): `dv`
- * Display local variable x: `dt x`
- * Display all symbols in module M starting with XYZ: `x M!XYZ*`
- * Display stack with symbolic references: `dds esp`
- * Switch context (e.g., to an exception context): `.cxr <CONTEXT address>`
- * Display loaded modules: `lm`
- * Open a log file: `.logopen <filename>`
- * Set a breakpoint: `bp <address>`
- * Continue execution: `g`
+ - Display callstacks of all threads: `~**kb`
+ - Select thread number N: `~Ns`
+ - Display callstack of current thread with numbered frames: `kn`
+ - Select frame number N: `.frame N`
+ - Display local variables (only useful in debug builds): `dv`
+ - Display local variable x: `dt x`
+ - Display all symbols in module M starting with XYZ: `x M!XYZ**`
+ - Display stack with symbolic references: `dds esp`
+ - Switch context (e.g., to an exception context): `.cxr <CONTEXT address>`
+ - Display loaded modules: `lm`
+ - Open a log file: `.logopen <filename>`
+ - Set a breakpoint: `bp <address>`
+ - Continue execution: `g`
 
 See the `tools/windbg-scripts` scripts and the !WindDbg Tips section below
 for further examples.
@@ -205,14 +206,14 @@ server every time: `.symfix c:\my\symbol\dir`.  The symbol path and cache
 directory are stored in a global environment variable `_NT_SYMBOL_PATH`.
 Here is an example path:
 
-{{{
+```
 c:\build12012\release;srv*c:\symbols*http://msdl.microsoft.com/download/symbols
-}}}
+```
 
 Note that you may want to remove any network paths once you have the
 symbols of interest locally to speed up debugging.
 
-== Attaching ==
+## Attaching
 
 To attach to a process on Windows, use the `-msgbox_mask` option and attach
 the debugger while the dialog box has paused the application.  Use
@@ -224,29 +225,29 @@ available and you can choose your application.  You can also view the
 attach list through the File->Attach menu item.  After you have attached
 click 'ok' on the pop up window.
 
-== Launching Within !WinDbg ==
+## Launching Within !WinDbg
 
 To get control of DynamoRIO right when it is invoked, i.e., even before it executes its
 first instruction, invoke !WinDbg from the cygwin
 command line as follows.  Make sure !WinDbg is in your path.
 
-{{{
+```
 % windbg bin32/drrun.exe -- c:\\path\\to\\targetapp.exe
-}}}
+```
 
 Once the debugger command line comes up, type the following commands; they
 will get you to the first instruction in DynamoRIO and then pause:
 
-{{{
+```
 > .childdbg 1
 > g
 > l+t
 > l+s
 > bp dynamo_auto_start
 > g
-}}}
+```
 
-== The -hide Option ==
+## The -hide Option
 
 With the `-hide` option on (it is on by default) dynamorio.dll does not
 show up in the module list.  This means that it won't show up in !WinDbg or
@@ -260,70 +261,70 @@ DynamoRIO this is.  Now use .reload to load symbols for dynamorio.dll (if
 this is a custom build you may need to point your symbol file path to the
 directory with the right pdb file.  Here's an example:
 
-{{{
+```
 > .sympath c:\derek\dr\tot\exports\lib32;e:\derek\symbols
 > .reload dynamorio.dll=15000000
-}}}
+```
 
 You may need to specify the size and timestamp to the .reload command, but
 I've never needed to do that.
 
 A simpler method of obtaining DynamoRIO symbols is to use our convenience scripts.  See the top of this file for how to load these scripts at !WinDbg startup.  From within !WinDbg, for 32-bit:
 
-{{{
+```
 $><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_syms
-}}}
+```
 
 For 64-bit:
 
-{{{
+```
 $><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_syms64
-}}}
+```
 
 For a 32-bit application but a 64-bit windbg:
 
-{{{
+```
 $><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_symsWOW64
-}}}
+```
 
-== Private Libraries ==
+## Private Libraries
 
 Libraries loaded for a client are not on the system library list.
 To identify these modules use the following command:
 
-{{{
+```
 !list -t dynamorio!privmod_t.next -x "dt" -a "dynamorio!privmod_t" @@(dynamorio!modlist)
-}}}
+```
 
 Symbols for private libraries can be automatically loaded using the load_syms script.  For 32-bit:
 
-{{{
+```
 $><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_syms
-}}}
+```
 
 For 64-bit:
 
-{{{
+```
 $><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_syms64
-}}}
+```
 
 For a 32-bit application but a 64-bit windbg:
 
-{{{
+```
 $><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_symsWOW64
-}}}
+```
 
-== 32-bit DynamoRIO Callstacks with !WinDbg 6.4+ ==
+## 32-bit DynamoRIO Callstacks with !WinDbg 6.4+
 
 Windbg versions from 6.4 onward refuse to show a callstack if it's not part of the main stack for that thread, for 32-bit processes.  You'll see just the top frame, often `ntdll!NtRaiseHardError` if you attached at a message box.  Something like this should show the right callstack although it won't let you examine frames:
 
-{{{
+```
 kn =esp esp eip
-}}}
+```
 
 Another trick is to clobber the TEB stack fields:
 
-{{{
+```
 $><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_syms
 !teb
 r $t0=poi(dynamorio!tls_dcontext_offs)
@@ -331,47 +332,47 @@ r $t0=poi(fs:@$t0)
 ed @$teb+4 @@(((dynamorio!dcontext_t*)@$t0)->dstack)
 ed @$teb+8 @@(((dynamorio!dcontext_t*)@$t0)->dstack - dynamorio!dynamo_options.stack_size)
 kn
-}}}
+```
 
 Which will then result in the k commands working nicely (I've done this in 6.11.001.402; should work in all other versions).  Though of course only do this when not planning to continue app execution, or restore the TEB fields, just in case (that's what the `!teb` is for, to print out the original values for restoring).
 
-== Crash Callstacks ==
+## Crash Callstacks
 
 When DynamoRIO catches an unhandled exception, the callstack should have a `dynamorio!intercept_exception` frame.  Navigate to that frame, where we have a `CONTEXT*` local var named `cxt`.  Then change the thread's context and ask for a stack trace.  So if you see in the initial callstack:
 
-{{{
- # Child-SP          RetAddr           Call Site
+```
+ 1. Child-SP          RetAddr           Call Site
 00 00000000`bfc9df68 00000000`153f05f6 ntdll!NtRaiseHardError+0xa
-01 00000000`bfc9df70 00000000`153a93ed dynamorio!nt_messagebox+0x176 [...\dr\git\src\core\win32\ntdll.c @ 3486]
-02 00000000`bfc9e010 00000000`15177168 dynamorio!debugbox+0x5d [...\dr\git\src\core\win32\os.c @ 4570]
-03 00000000`bfc9e040 00000000`153e132d dynamorio!notify+0x298 [...\dr\git\src\core\utils.c @ 1956]
-04 00000000`bfc9e8b0 00000000`15548cfc dynamorio!intercept_exception+0x27dd [...\dr\git\src\core\win32\callback.c @ 5521]
+01 00000000`bfc9df70 00000000`153a93ed dynamorio!nt_messagebox+0x176 [@ 3486](...\dr\git\src\core\win32\ntdll.c)
+02 00000000`bfc9e010 00000000`15177168 dynamorio!debugbox+0x5d [@ 4570](...\dr\git\src\core\win32\os.c)
+03 00000000`bfc9e040 00000000`153e132d dynamorio!notify+0x298 [@ 1956](...\dr\git\src\core\utils.c)
+04 00000000`bfc9e8b0 00000000`15548cfc dynamorio!intercept_exception+0x27dd [@ 5521](...\dr\git\src\core\win32\callback.c)
 05 00000000`bfc9ee60 00000000`bfc9ee80 dynamorio!interception_code_array+0xcfc
-}}}
+```
 
 Execute these commands:
 
-{{{
+```
 .frame 4
 .cxr @@(cxt)
 kn
-}}}
+```
 
 And now you should see the callstack as of the exception itself.
 
-== Creating Core Dumps ==
+## Creating Core Dumps
 
 You can create a core dump from windbg that allows others, or you at a
 later date, to re-analyze the bug:
 
-{{{
+```
 .dump /ma c:\path\to\new\dump\file.dmp
-}}}
+```
 
 It is good practice to always create a dump file when attaching windbg,
 just in case the bug is not reproducible.
 
-== Debugging .ldmp Files ==
+## Debugging .ldmp Files
 
 .ldmp files are generated automatically by the core in certain failure situations.
 The failure situations on which a .ldmp file is created are specified by the 
@@ -384,27 +385,27 @@ Once you have a .ldmp file you can use it to recreate the process for
 debugging purposes.  To do so use the ldmp.exe utility in the tools
 module. The syntax is:
 
-{{{
+```
 % ./ldmp.exe <ldmp_file> <dummy_executable>
-}}}
+```
 
 where `ldmp_file` is the ldmp you wish to view and `dummy_executable` is a fully 
 qualified absolute windows style path to `dummy.exe` (also located in the tools
 module).
 
 A cygwin example:
-{{{
+```
 % ./ldmp.exe ../foo.ldmp c:\\foo\\bar\\tools\\dummy.exe
-}}}
+```
 
 A cmd shell example:
-{{{
+```
 % ldmp ../foo.ldmp c:\foo\bar\tools\dummy.exe
-}}}
+```
 
 Ldmp will print out a process id and a bunch of mapping information.  Use
 !WinDbg to attach to the process id specified, making sure to attach
-*NON-INVASIVELY* (you will crash !WinDbg with an invasive attach).  You
+**NON-INVASIVELY** (you will crash !WinDbg with an invasive attach).  You
 should now be ready to debug.
 
 Note that process ids and thread ids will differ from the original process
@@ -424,7 +425,7 @@ Once you are finished you will need to use task manager or DRkill.exe to
 kill the recreated process (will show up as dummy.exe unlike in !WinDbg).
 Ldmp files are also somewhat human readable.
 
-== Kernel debugging ==
+## Kernel debugging
 
 Some debugging scenarios include services that start very early in the
 system initialization before we are able to start any programs -
@@ -433,7 +434,7 @@ becomes completely unresponsive.  Our only resort to getting control
 over such a machine is with a kernel debugger.  Later we'll add notes here on
 how to use a kernel debugger.
 
-== System Dumps ==
+## System Dumps
 
 If a Windows machine is hung without a chance of attaching a user mode
 debugger we can still get a full system dump with a keyboard command.
@@ -445,24 +446,23 @@ be able to do this.
 
 How to set it up:
 
- * Go to Control Panel | System | Advanced | Startup and Recovery Settings
- * Choose a Complete Memory Dump and note the location: it should be `%SystemRoot%\MEMORY.DMP`
- * Keep the overwrite setting checked, but remember after getting a dump to rename it with a meaningful name if you want to keep it
- * Go to Performance Settings | Advanced | Virtual Memory and make sure you have a large enough pagefile
+ - Go to Control Panel | System | Advanced | Startup and Recovery Settings
+ - Choose a Complete Memory Dump and note the location: it should be `%SystemRoot%\MEMORY.DMP`
+ - Keep the overwrite setting checked, but remember after getting a dump to rename it with a meaningful name if you want to keep it
+ - Go to Performance Settings | Advanced | Virtual Memory and make sure you have a large enough pagefile
 
 To set up the key combination, set this registry key:
 
-{{{
-[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\i8042prt\Parameters]
-"CrashOnCtrlScroll"=dword:00000001
-}}}
+```
+["CrashOnCtrlScroll"=dword:00000001
+```
 
-The magic key combination is `[Right Ctrl]+[Scroll Lock] [Scroll Lock]`
+The magic key combination is `[[Right|Ctrl]]+[[Scroll|Lock]] [[Scroll|Lock]]`
 
 See http://support.microsoft.com/kb/244139/ for details on changing which
 keys are used, in case you're using a KVM that messes it up.
 
-== Remote Debugging ==
+## Remote Debugging
 
 There is also an easy way to debug remotely with !WinDbg when you can
 actually start it on the target machine.  This saves you the trouble of
@@ -470,47 +470,47 @@ VNCing or to the target and we should give it a try.  Of course, in this
 mode it is not secure at all - read up on docs for better ways of doing
 this if you like it.
 
-{{{
+```
 % windbg -server tcp:port=1099 -p PID
 % windbg -remote tcp:server=SERVER-NAME,port=1099
 
 % "C:\Progra~1\Debugg~1\ntsd.exe" -server tcp:port=1227 -g -x "C:\WINNT\System32\notepad.exe"
-}}}
+```
 
 You can also set this in 
-{{{
+```
 HKLM\Software\Microsoft\Windows NT\Current version\Image File Options
-}}}
+```
 However, be careful not to try this on services like `winlogon.exe` on
 which it doesn't work.  You will need a recovery CD if you mess it up.
 
 Note that if you have already started a debug session you can easily
 convert it into a remote server with 
-{{{
+```
 > .server tcp:port=1099
-}}}
+```
 and such debugging is much faster than over RDP or VNC, and helpful
 for sharing a debug session with someone else.  
 
-== !WinDbg Tips ==
+## !WinDbg Tips
 
 These apply only to debug builds:
 
- * Dump stats: `dt stats`
+ - Dump stats: `dt stats`
 
- * See info on all locks - most importantly contention stats: `dt innermost_lock -l next_process_lock`
+ - See info on all locks - most importantly contention stats: `dt innermost_lock -l next_process_lock`
 
 These work in both release and debug:
 
- * Always save to a logfile via the .logopen command.  After debugging, copy the logfile to the bug directory to keep a record of your analysis.  This is particularly important for a bug you gave up on or didn't have time to complete analysis of.
+ - Always save to a logfile via the .logopen command.  After debugging, copy the logfile to the bug directory to keep a record of your analysis.  This is particularly important for a bug you gave up on or didn't have time to complete analysis of.
 
- * Dump all callstacks:
-   * In user mode debugger: `~*kp`
-   * In kernel mode debugger on XP+: `!process 0 1f [lsass.exe]`
+ - Dump all callstacks:
+   - In user mode debugger: `~*kp`
+   - In kernel mode debugger on XP+: `!process 0 1f [lsass.exe](HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\i8042prt\Parameters])`
 
- * Check which build you're using in the target: `lm vm dynamorio`
+ - Check which build you're using in the target: `lm vm dynamorio`
 
- * Dump heap units: 
+ - Dump heap units:
 
    You need to obtain the heap.units address and then dump the first two
    fields in the !list command:
@@ -536,9 +536,9 @@ These work in both release and debug:
      1a131000  1a13101c 1a140fff
      }}}
 
- * See current memory state with initial allocation information: `!vadump -v`
+ - See current memory state with initial allocation information: `!vadump -v`
 
- * Use the scripts in the `tools/windbg-scripts` module to simplify analyses of DynamoRIO data structures.
+ - Use the scripts in the `tools/windbg-scripts` module to simplify analyses of DynamoRIO data structures.
 
    Invoke by setting up parameters in the pseudo-registers and then using
    the `$><` command:
@@ -548,7 +548,7 @@ These work in both release and debug:
    > $><c:\path\to\tools\windbg-scripts\fragment_flags
    }}}
 
-== !Addr2Line ==
+## !Addr2Line
 
 The address_query.pl script in the tools module can be used for a
 command-line address-to-line utility. It requires that you have already
@@ -559,22 +559,22 @@ the ntsd present on every machine and goes through a temporary log file.
 It can take as input stdin, a file, or command-line arguments listing the
 addresses to be queried. Here's the usage:
 
-{{{
-Usage: /i/dr/tools/address_query.pl [-raw] [-f <addrfile>] [-d <debuggerpath>] <DRdllpath> [<addr1> ... <addrN>]
-}}}
+```
+Usage: /i/dr/tools/address_query.pl [[-f <addrfile>](-raw]) [<debuggerpath>](-d) <DRdllpath> [... <addrN>](<addr1>)
+```
 
 Here's an example using a command-line argument:
-{{{
+```
 % address_query.pl /i/dr/builds/11105/exports/x86_win32_rel/dynamorio.dll 0x7000ddb9
 
 0x7000ddb9:
 vmareas.c(2420)+0x1
 (7000dc40)   dynamorio!check_thread_vm_area+0x179   |  (7000e1b0)   dynamorio!prepend_fraglist
-}}}
+```
 
 As another example, if you have a callstack in the file "cstack" with two columns (frame pointers followed by addresses), you could do something like this:
 
-{{{
+```
 % awk '{print $2}' < cstack | address_query.pl /c/derek/dr/builds/11087/exports/x86_win32_rel/dynamorio.dll 
 
 77f830e7:
@@ -588,6 +588,6 @@ As another example, if you have a callstack in the file "cstack" with two column
 
 77f88a29:
 (77f8b3cf)   ntdll!RtlAllocateHeapSlowly+0x84f   |  (77f85a4e)   ntdll!RtlFreeHandle
-}}}
+```
 
 See the comments at the top of the script for more information. 

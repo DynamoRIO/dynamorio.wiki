@@ -1,23 +1,23 @@
-#summary Links to download DynamoRIO packages
+# Links to download DynamoRIO packages
 
-= Packages Available for Download =
+# Packages Available for Download
 
-DynamoRIO packages are hosted on [https://bintray.com/bruening/DynamoRIO Bintray] at https://bintray.com/bruening/DynamoRIO.
+DynamoRIO packages are hosted on [Bintray](https://bintray.com/bruening/DynamoRIO) at https://bintray.com/bruening/DynamoRIO.
 
-== Direct Download Links ==
+## Direct Download Links
 
 The latest versions can be directly accessed here:
 
-  * [https://bintray.com/bruening/DynamoRIO/DynamoRIO-Windows/view DynamoRIO for Windows] ([http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-Windows-5.0.0-9.zip DynamoRIO-Windows-5.0.0-9.zip])
+  - [DynamoRIO for Windows](https://bintray.com/bruening/DynamoRIO/DynamoRIO-Windows/view) ([DynamoRIO-Windows-5.0.0-9.zip](http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-Windows-5.0.0-9.zip))
 
-  * [https://bintray.com/bruening/DynamoRIO/DynamoRIO-Linux/view DynamoRIO for Linux] ([http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-Linux-5.0.0-9.tar.gz DynamoRIO-Linux-5.0.0-9.tar.gz])
+  - [DynamoRIO for Linux](https://bintray.com/bruening/DynamoRIO/DynamoRIO-Linux/view) ([DynamoRIO-Linux-5.0.0-9.tar.gz](http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-Linux-5.0.0-9.tar.gz))
 
 Tutorials and talks:
 
-  * [https://bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-pdf/view DynamoRIO tutorial (PDF)] ([http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-2014.pdf DynamoRIO-tutorial-2014.pdf])
+  - [DynamoRIO tutorial (PDF)](https://bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-pdf/view) ([DynamoRIO-tutorial-2014.pdf](http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-2014.pdf))
 
-  * [https://bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-ppsx/view DynamoRIO tutorial (PPSX)] ([http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-2014.ppsx DynamoRIO-tutorial-2014.ppsx])
+  - [DynamoRIO tutorial (PPSX)](https://bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-ppsx/view) ([DynamoRIO-tutorial-2014.ppsx](http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-2014.ppsx))
 
-  * [https://bintray.com/bruening/DynamoRIO/DynamoRIO-talk-pdf/view DynamoRIO talk: "Building Customized Dynamic Program Inspectors" (PDF)] ([http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-program-inspectors-aug2014.pdf DynamoRIO-program-inspectors-aug2014.pdf])
+  - [DynamoRIO talk: "Building Customized Dynamic Program Inspectors" (PDF)](https://bintray.com/bruening/DynamoRIO/DynamoRIO-talk-pdf/view) ([DynamoRIO-program-inspectors-aug2014.pdf](http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-program-inspectors-aug2014.pdf))
 
-  * [https://bintray.com/bruening/DynamoRIO/DynamoRIO-talk-ppsx/view DynamoRIO talk: "Building Customized Dynamic Program Inspectors" (PPSX)] ([http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-program-inspectors-aug2014.ppsx DynamoRIO-program-inspectors-aug2014.ppsx])
+  - [DynamoRIO talk: "Building Customized Dynamic Program Inspectors" (PPSX)](https://bintray.com/bruening/DynamoRIO/DynamoRIO-talk-ppsx/view) ([DynamoRIO-program-inspectors-aug2014.ppsx](http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-program-inspectors-aug2014.ppsx))

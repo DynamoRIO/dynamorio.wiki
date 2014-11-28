@@ -1,19 +1,20 @@
-#summary How to file an Issue
-<wiki:toc max_depth="2" />
+# How to file an Issue
 
-= Issue Tracking =
+<!-- No auto-Table of Contents support! -->
+
+# Issue Tracking
 
 The Issue Tracker is not only how we record bugs but also how we drive our
 work and track our progress on features.  The Issue Tracker is only as
 useful as the data that we enter into it, which means we need to have some
 conventions and rules on entering new Issues.
 
-== Issue Title ==
+## Issue Title
 
 Please use one of these keywords as the first word in the title of an
 Issue involving a bug:
 
- * CRASH
+ - CRASH
 
    An Unrecoverable Error in DynamoRIO. This is a bad thing. Record the
    exception address.  If you were able to acquire the DynamoRIO file and
@@ -28,7 +29,7 @@ Issue involving a bug:
    `<logdir>/<appname>.<pid>.00000000.ldmp` file (it should shrink quite
    a bit) and attach to the Issue report.
 
- * APP CRASH
+ - APP CRASH
 
    An application crash. The application's behavior under DynamoRIO is
    different from its native behavior, but DynamoRIO itself did not
@@ -38,14 +39,14 @@ Issue involving a bug:
    not occur natively. In your bug report, post any messages that the
    application gives you.
 
- * HANG
+ - HANG
 
    A deadlock or in some cases just a lot of lock contention that results
    in the process making little forward progress. For a hang we want two
    call stack dumps so we can tell if it is a deadlock or if in fact some
    progress is being made.
 
- * ASSERT
+ - ASSERT
 
    An Internal Error in DynamoRIO. This will only happen in a debug
    build. It is similar to a crash but occurs sooner and so is usually
@@ -64,23 +65,23 @@ parentheses include additional information.  Here are some example titles:
 
   ASSERT (1.3.0 suite/tests/common/segfault) study_hashtable:fragment.c:1745 ASSERT_NOT_REACHED
 
-== Cross-References ==
+## Cross-References
 
 The text `issue N` will be auto-linked to Issue N.
 
-== Describing A Bug ==
+## Describing A Bug
 
 The most basic information is the most critical:
 
- * What did you run?  Which application, on which platform?  When did the bug occur?  On startup, or after a particular command given to the app?
+ - What did you run?  Which application, on which platform?  When did the bug occur?  On startup, or after a particular command given to the app?
 
- * What version of DynamoRIO are you using?  If a custom version, please provide the symbols.
+ - What version of DynamoRIO are you using?  If a custom version, please provide the symbols.
 
- * If any data files are needed to reproduce it, attach them, but first try to minimize the setup in which the bug happens (i.e., don't send a 1MB file if a 1KB one shows the same bug).
+ - If any data files are needed to reproduce it, attach them, but first try to minimize the setup in which the bug happens (i.e., don't send a 1MB file if a 1KB one shows the same bug).
 
- * Is the error deterministic?  If it happened in release build, what's the behavior in debug build?
+ - Is the error deterministic?  If it happened in release build, what's the behavior in debug build?
 
-== Acquiring A Crash Dump On Windows ==
+## Acquiring A Crash Dump On Windows
 
 If your runtime options are not set up for an .ldmp, try to attach !WinDbg
 and acquire a crash dump.
@@ -88,6 +89,6 @@ and acquire a crash dump.
 Run !WinDbg and press `F6` to attach to the process (or start as "windbg -p pid").
 Then create a dump file:
 
-{{{
+```
 .dump /ma full-dumpfile.dmp
-}}}
+```

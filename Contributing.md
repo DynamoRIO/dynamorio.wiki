@@ -1,10 +1,11 @@
-#summary Policies for contributors to DynamoRIO
-<wiki:toc max_depth="2" />
+# Policies for contributors to DynamoRIO
 
-= Contributing to DynamoRIO =
+<!-- No auto-Table of Contents support! -->
+
+# Contributing to DynamoRIO
 
 If you would like to contribute code to DynamoRIO, you will need to first sign a
-[https://developers.google.com/open-source/cla/individual Contributor License Agreement].
+[Contributor License Agreement](https://developers.google.com/open-source/cla/individual).
 
 If you would like to contribute an individual source code change to
 DynamoRIO by having an existing developer commit it, submit a patch to Rietveld using upload.py (see CodeReviews).
@@ -19,6 +20,6 @@ directory, and its documentation is included as a section in the DynamoRIO docum
 
 Please read our wiki pages, including CodeContent and CodeStyle, before writing new DynamoRIO code.
 
-= Project Ideas =
+# Project Ideas
 
-See [http://code.google.com/p/drmemory/wiki/Projects the Dr. Memory project list], which includes DynamoRIO-specific projects.  Also search the issue tracker for the "!GoodContrib" label.
+See [the Dr. Memory project list](http://code.google.com/p/drmemory/wiki/Projects), which includes DynamoRIO-specific projects.  Also search the issue tracker for the "!GoodContrib" label.

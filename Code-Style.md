@@ -1,16 +1,16 @@
-#summary Coding conventions for DynamoRIO
-#labels Phase-Implementation
-<wiki:toc max_depth="2" />
+# Coding conventions for DynamoRIO
+
+<!-- No auto-Table of Contents support! -->
 
 <wiki:comment>
 Like most wikis, the list support in this one is IMHO terrible.  I always
 write my notes in text files like this:
 
-* Item 1 paragraph that has
+** Item 1 paragraph that has
   some newlines in it since I
   auto-filled it inside emacs.
 
-* Item 2 paragraph that has
+** Item 2 paragraph that has
   some newlines in it since I
   auto-filled it inside emacs.
 
@@ -23,25 +23,25 @@ Try pasting this in and using the Preview button.  I tried everything and
 none of them work.  Looks like I either have to use html tags or have no
 newlines for the 1st paragraph:
 
-  # At least one DynamoRIO project member must have reviewed the changes.
+  1. At least one DynamoRIO project member must have reviewed the changes.
     See CodeReviews.
 
-  # At least one DynamoRIO project member must have reviewed the changes.
+  1. At least one DynamoRIO project member must have reviewed the changes.
   See CodeReviews.
 
-  * At least one DynamoRIO project member must have reviewed the changes.
+  - At least one DynamoRIO project member must have reviewed the changes.
 
   See CodeReviews.
 
-  * At least one DynamoRIO project member must have reviewed the changes.
+  - At least one DynamoRIO project member must have reviewed the changes.
 
     See CodeReviews.
 
-  # 
+  1. 
     See CodeReviews.
     At least one DynamoRIO project member must have reviewed the changes.
 
-  # 
+  1. 
     See CodeReviews.
     At least one DynamoRIO project member must have reviewed the changes.
     At least one DynamoRIO project member must have reviewed the changes.
@@ -51,7 +51,7 @@ newlines for the 1st paragraph:
 </wiki:comment>
 
 
-= DynamoRIO Coding Style Conventions =
+# DynamoRIO Coding Style Conventions
 
 The overall goal is to <strong>make the source code as readable and
 as self-documenting as possible</strong>.  Everyone following the same
@@ -59,7 +59,7 @@ style guidelines is an important part of keeping the code consistent and
 maintainable.
 
 
-== Naming Conventions ==
+## Naming Conventions
 
 <ol>
 
@@ -68,56 +68,56 @@ function and variable names are all lowercase with underscores delimiting
 words.  Do not use !CamelCase for names, unless mirroring Windows-defined
 data structures.
 
-  _GOOD_: `instr_get_target()`
+  *GOOD*: `instr_get_target()`
 
-  <font color=gray>_BAD_:  `instrGetTarget()`</font>
+  <font color=gray>*BAD*:  `instrGetTarget()`</font>
 </li>
 
 <li>Type names are all lowercase, with underscores dividing words, and
 ending in `_t`:
-{{{
+```
   instr_t
   build_bb_t
-}}}
+```
 </li>
 
 <li>The name of a struct in a typedef should be the type name with an
 underscore prefixed:
-{{{
+```
   typedef struct _build_bb_t {
       ...
   } build_bb_t;
-}}}
+```
 </li>
 
 <li>Constants should be in all capital letters, with underscores dividing
 words.  Enum members should use a common descriptive prefix.
-{{{
+```
   static const int MAX_SIZE = 256;
   enum {
       DUMPCORE_DEADLOCK           = 0x0004,
       DUMPCORE_ASSERTION          = 0x0008,
   };
-}}}
+```
 </li>
 
 <li>Preprocessor defines and macros should be in all capital letters, with
 underscores dividing words.
-{{{
+```
   #ifdef WINDOWS
-  # define IF_WINDOWS(x) x
+  1. define IF_WINDOWS(x) x
   #else
-  # define IF_WINDOWS(x)
+  1. define IF_WINDOWS(x)
   #endif
-}}}
+```
 </li>
 
 <li>Preprocessor defines that include a leading or trailing comma should
 have a corresponding leading or trailing underscore:
-{{{
+```
   #define _IF_WINDOWS(x) , x
   #define IF_WINDOWS_(x) x, 
-}}}
+```
 </li>
 
 <li>Functions that operate on a data structure should contain that
@@ -132,7 +132,7 @@ that is not needed outside of its own file.
 </ol>
 
 
-== Types ==
+## Types
 
 <ol>
 
@@ -143,9 +143,9 @@ that is not needed outside of its own file.
 the `void` keyword.  Otherwise the compiler will not be able to
 check whether you are incorrectly passing arguments to that function.
 
-  _GOOD_: `int foo(void);`
+  *GOOD*: `int foo(void);`
 
-  <font color=gray>_BAD_:  `int foo();`</font>
+  <font color=gray>*BAD*:  `int foo();`</font>
 </li>
 
 <li>Use the `IN`, `OUT`, and `INOUT` labels to
@@ -153,54 +153,54 @@ describe function parameters.  This is a recent addition to DynamoRIO so
 you will see many older functions without these labels, but use them on all
 new functions.
 
-  _GOOD_: `int foo(IN int length, OUT char *buf);`
+  *GOOD*: `int foo(IN int length, OUT char *buf);`
 
-  <font color=gray>_BAD_:  `int foo(int length, char *buf);`</font>
+  <font color=gray>*BAD*:  `int foo(int length, char **buf);`</font>
 </li>
 
 <li>Only use boolean types as conditionals.  This means using explicit NULL
 comparisons and result comparisons.  In particular with functions like
 strcmp() and memcmp(), the use of ! is counter-intuitive.
 
-  _GOOD_: `if (p == NULL) ...`
+  *GOOD*: `if (p == NULL) ...`
 
-  <font color=gray>_BAD_:  `if (p)`</font>
+  <font color=gray>*BAD*:  `if (p)`</font>
 
-  _GOOD_: `if (p != NULL) ...`
+  *GOOD*: `if (p != NULL) ...`
 
-  <font color=gray>_BAD_:  `if (!p)`</font>
+  <font color=gray>*BAD*:  `if (!p)`</font>
 
-  _GOOD_: `if (strncmp(...) == 0) ...`
+  *GOOD*: `if (strncmp(...) == 0) ...`
 
-  <font color=gray>_BAD_:  `if (!strncmp(...))`</font>
+  <font color=gray>*BAD*:  `if (!strncmp(...))`</font>
 </li>
 
 <li>It's much easier to read `if (i == 0)` than `if (0 == i)`.
 The compiler, with all warnings turned on (which we have), will
 warn you if you use assignment rather than equality.
 
-  _GOOD_: `if (i == 0) ...`
+  *GOOD*: `if (i == 0) ...`
 
-  <font color=gray>_BAD_:  `if (0 == i)`</font>
+  <font color=gray>*BAD*:  `if (0 == i)`</font>
 </li>
 
 <li>Use the `TEST` and related macros for testing bits.
 
-  _GOOD_: `if (TEST(BITMASK, x))`
+  *GOOD*: `if (TEST(BITMASK, x))`
 
-  <font color=gray>_BAD_:  `if ((x & BITMASK) != 0)`</font>
+  <font color=gray>*BAD*:  `if ((x & BITMASK) != 0)`</font>
 </li>
 
 <li>Write code that is 32-bit and 64-bit aware:
 
-  * Use int and uint for 32-bit integers.  Do not use long as its size is 64-bit for Linux but 32-bit for Windows.  We assume that int is a 32-bit type.
-  * Use int64 and uint64 for 64-bit integers.  Use `INT64_FORMAT` and related macros for printing 64-bit integers.
-  * Use ptr_uint_t and ptr_int_t for pointer-sized integers.
-  * Use size_t for sizes of memory regions.
-  * Use reg_t for register-sized values whose type is not known.
-  * Use `ASSERT_TRUNCATE` macros when casting to a smaller type.
-  * Use `PFX` (rather than %p, which is inconsistent across compilers) and other printf macros for printing pointer-sized variables.
-  * When generating code or writing assembler code, be aware of stack alignment restrictions.
+  - Use int and uint for 32-bit integers.  Do not use long as its size is 64-bit for Linux but 32-bit for Windows.  We assume that int is a 32-bit type.
+  - Use int64 and uint64 for 64-bit integers.  Use `INT64_FORMAT` and related macros for printing 64-bit integers.
+  - Use ptr_uint_t and ptr_int_t for pointer-sized integers.
+  - Use size_t for sizes of memory regions.
+  - Use reg_t for register-sized values whose type is not known.
+  - Use `ASSERT_TRUNCATE` macros when casting to a smaller type.
+  - Use `PFX` (rather than %p, which is inconsistent across compilers) and other printf macros for printing pointer-sized variables.
+  - When generating code or writing assembler code, be aware of stack alignment restrictions.
 
 </li>
 
@@ -214,30 +214,30 @@ about errors and generate better code.  It is also required for the most
 efficient self-protection.  Use whenever possible.
 </li>
 
-<li>Place `*` prefixing variable names (C style), not suffixing type names
+<li>Place `**` prefixing variable names (C style), not suffixing type names
 (Java style):
 
-  _GOOD_: `char *foo;`
+  *GOOD*: `char **foo;`
 
-  <font color=gray>_BAD_:  `char* foo;`</font>
+  <font color=gray>*BAD*:  `char** foo;`</font>
 </li>
 
 <li>In a struct, union, or class, list each field on its own line with its own type declaration, even when sharing the type of the prior field.  Similarly, declare global variables separately.  Local variables of the same type can optionally be combined on a line.
 
-  _GOOD_:
-{{{
+  *GOOD*:
+```
   struct foo {
       int field1;
       int field2;
   };
-}}}
+```
 
-  <font color=gray>_BAD_:
-{{{
+  <font color=gray>*BAD*:
+```
   struct foo {
       int field1, field2;
   };
-}}}
+```
 </font>
 
 </li>
@@ -245,19 +245,19 @@ efficient self-protection.  Use whenever possible.
 </ol>
 
 
-== Commenting Conventions ==
+## Commenting Conventions
 
 <ol>
 
-<li>This is C, so `/* */` comments are preferable to `//`.
+<li>This is C, so `/** **/` comments are preferable to `//`.
 Put stars on each line of a multi-line comment, like this:
-{{{
-  /* multi-line
-   * comment
-   * with stars
-   */
-}}}
-Generally the trailing `*/` should be on its own line, but it can
+```
+  /** multi-line
+   - comment
+   - with stars
+   **/
+```
+Generally the trailing `**/` should be on its own line, but it can
 optionally be on the end of the precending line if the comment is not a full-line comment.
 </li>
 
@@ -277,38 +277,38 @@ leaner, more maintainable, and more readable implementation files by using
 self-descriptive function and parameter names and placing comments for
 function parameters next to the parameters themselves.
 
-_GOOD_: 
-{{{
-  /* Retrieves the name of the logfile for a particular thread. 
-   * Returns false if no such thread exists.
+*GOOD*: 
+```
+  /** Retrieves the name of the logfile for a particular thread. 
+   - Returns false if no such thread exists.
    */
   bool get_logfile(IN thread_id_t thread, 
-                   OUT char *fname,
+                   OUT char **fname,
                    IN size_t fname_len)
-}}}
-<font color=gray>_BAD_:
-{{{
-  /*------------------------------------------------------
-   * Name: get_logfile
-   *
-   * Purpose:
-   *    Retrieves the name of the logfile for a particular thread. 
-   *
-   * Parameters:
-   *    [IN]  thread    = which thread
-   *    [OUT] fname     = where to store the logfile name
-   *    [IN]  fname_len = the size of the fname buffer
-   *
-   * Returns:
-   *     True if successful.
-   *     False if no such thread exists.
-   *
-   * Side effects:
-   *     None.
-   * ------------------------------------------------------
+```
+<font color=gray>*BAD*:
+```
+  /**------------------------------------------------------
+   - Name: get_logfile
+   **
+   - Purpose:
+   - Retrieves the name of the logfile for a particular thread.
+   **
+   - Parameters:
+   - [thread    = which thread
+   - [OUT](IN]) fname     = where to store the logfile name
+   - [IN]  fname_len = the size of the fname buffer
+   **
+   - Returns:
+   - True if successful.
+   - False if no such thread exists.
+   **
+   - Side effects:
+   - None.
+   - ------------------------------------------------------
    */
   bool get_logfile(thread_id_t thread, char *fname, size_t fname_len)
-}}}
+```
 </font>
 </li>
 
@@ -316,28 +316,28 @@ _GOOD_:
 exported as part of the API.  For comments starting with `/**`,
 leave the rest of the first line empty, unless the entire comment is a
 single line.  Some examples:
-{{{
+```
   DR_API
   /**
-   * Returns the entry point of the function with the given name in the module
-   * with the given base. Returns NULL on failure.
-   * \note Currently Windows only.
+   - Returns the entry point of the function with the given name in the module
+   - with the given base. Returns NULL on failure.
+   - \note Currently Windows only.
    */
   generic_func_t
   dr_get_proc_address(IN module_handle_t lib, IN const char *name);
 
   /**
-   * Data structure passed with a signal event.  Contains the machine
-   * context at the signal interruption point and other signal
-   * information.
+   - Data structure passed with a signal event.  Contains the machine
+   - context at the signal interruption point and other signal
+   - information.
    */
   typedef struct _dr_siginfo_t {
       int sig;                /**< The signal number. */
       void *drcontext;        /**< The context of the thread receiving the signal. */
       dr_mcontext_t mcontext; /**< The machine state at the signal interruption point. */
-      siginfo_t siginfo;      /**< The signal information provided by the kernel. */
+      siginfo_t siginfo;      /**< The signal information provided by the kernel. **/
   } dr_siginfo_t;
-}}}
+```
 </li>
 
 <li><strong>NEVER</strong> check in commented-out code.  This is
@@ -363,41 +363,41 @@ especially with our all-lower-case variable and function naming scheme.
 <li>Use `XXX` in comments to indicate code that
 could be optimized or something that may warrant re-examination later.
 Include the issue number using the syntax `i#<number>`.  For example:
-{{{
-  /* XXX i#391: this could be done more efficiently via ...
-   */
-}}}
+```
+  /** XXX i#391: this could be done more efficiently via ...
+   **/
+```
 </li>
 
 <li>Use `FIXME` in comments to indicate missing features that are required and not just optimizations or optional improvements (use `XXX` for those).
 Include the issue number using the syntax `i#<number>`.  For example:
-{{{
-  /* FIXME i#999: we do not yet handle a corner case where ...
-   */
-}}}
+```
+  /** FIXME i#999: we do not yet handle a corner case where ...
+   **/
+```
 </li>
 
 <li>Mark any temporary or unfinished code unsuitable for committing with a
 `NOCHECKIN` comment.  The `make/codereview.cmake` script will remind you to clean
 up the code.
-{{{
-  x = 4; /* NOCHECKIN: temporary debugging change */
-}}}
+```
+  x = 4; /** NOCHECKIN: temporary debugging change */
+```
 </li>
 
 <li>For banner comments that separate out groups of related functions, use the following style:
-{{{
+```
 /****************************************************************************
- * Name for this group of functions
+ - Name for this group of functions
  */
 
-}}}
+```
 </li>
 
 </ol>
 
 
-== Warnings Are Errors ==
+## Warnings Are Errors
 
 <ol>
 
@@ -420,7 +420,7 @@ new code, refer to case 3966.
 </ol>
 
 
-== Program Structure ==
+## Program Structure
 
 <ol>
 
@@ -433,7 +433,7 @@ spaces when saving the file).  (Exception: in CMakeLists.txt and other CMake scr
 <strong>WARNING</strong>: Emacs defaults are not always correct here.  Make
 sure your .emacs contains the following:
 
-{{{
+```
   ; always expand tabs to spaces
   (setq-default indent-tabs-mode 'nil)
 
@@ -441,7 +441,7 @@ sure your .emacs contains the following:
   (setq c-basic-offset 4)
   (add-hook 'c-mode-hook '(lambda ()
                             (setq c-basic-offset 4)))
-}}}
+```
 
 For CMake, use cmake-mode which does default to 2 spaces.
 </li>
@@ -455,22 +455,22 @@ exception -- see below.
 <li>Functions should have their type on a separate line from their name.
 Place the function's opening brace on a line by itself at zero
 indentation.
-{{{
+```
   int
   foo(int x, int y)
   {
       return 42;
   }
-}}}
+```
 
 Function declarations should also have the type on a separate line, although this rule can be relaxed for short (single-line) signatures with a one-line comment or no comment beforehand.
 </li>
 
 <li>Put spaces after commas in parameter and argument lists
 
-  _GOOD_: `foo(x, y, z);`
+  *GOOD*: `foo(x, y, z);`
 
-  <font color=gray>_BAD_:  `foo(x,y,z);`</font>
+  <font color=gray>*BAD*:  `foo(x,y,z);`</font>
 </li>
 
 <li>Do not put spaces between a function name and the
@@ -479,31 +479,31 @@ following parenthesis.  Do put a space between a `for`, `if`, `while`,
 an opening parenthesis or before a closing parenthesis, unless the interior
 expression is complex and contains multiple layers of parentheses.
 
-  _GOOD_: `foo(x, y, z);`
+  *GOOD*: `foo(x, y, z);`
 
-  <font color=gray>_BAD_:  `foo (x, y, z);`</font>
+  <font color=gray>*BAD*:  `foo (x, y, z);`</font>
 
-  <font color=gray>_BAD_:  `foo( x, y, z);`</font>
+  <font color=gray>*BAD*:  `foo( x, y, z);`</font>
 
-  <font color=gray>_BAD_:  `foo(x, y, z );`</font>
+  <font color=gray>*BAD*:  `foo(x, y, z );`</font>
 
-  _GOOD_: `if (x == 6)`
+  *GOOD*: `if (x == 6)`
 
-  <font color=gray>_BAD_:  `if( x==6 )`</font>
+  <font color=gray>*BAD*:  `if( x==6 )`</font>
 </li>
 
 <li>Always put the body of an if or loop on a separate line from the
 line containing the keyword.
 
-  _GOOD_:
-{{{
+  *GOOD*:
+```
   if (x == 6)
       y = 5;
-}}}
-  <font color=gray>_BAD_:
-{{{
+```
+  <font color=gray>*BAD*:
+```
   if (x==6) y = 5;
-}}}
+```
 </font>
 </li>
 
@@ -517,36 +517,36 @@ statements on the same line).
 </li>
 
 <li>The case statements of a switch statement should not be indented: they should line up with the switch itself.
-  _GOOD_:
-{{{
+  *GOOD*:
+```
   switch (opc) {
   case OP_add: ...
   case OP_sub: ...
   default: ...
   }
-}}}
-  <font color=gray>_BAD_:
-{{{
+```
+  <font color=gray>*BAD*:
+```
   switch (opc) {
       case OP_add: ...
       case OP_sub: ...
       default: ...
   }
-}}}
+```
 </font>
 </li>
 
 <li>Indent nested preprocessor statements.  The `#` character must be in
 the first column, but the rest of the statement can be indented.  Use 1-space indentation here.
-{{{
+```
   #ifdef OUTERDEF
-  # ifdef INNERDEF
-  #  define INSIDE
-  # endif
+  1. ifdef INNERDEF
+  1. define INSIDE
+  1. endif
   #else
-  # define OUTSIDE
+  1. define OUTSIDE
   #endif
-}}}
+```
 </li>
 
 <li>Macros and globals should be declared either at the top of the file or at the top of a related group of functions that are delineated by a banner comment.  Do not place global declarations or defines at random places in the middle of a file.
@@ -563,7 +563,7 @@ related macros, rather than ifdefs, for common defines.
 
 <li>Use `make/codereview.cmake`'s style checks to examine the code for
 known poor coding patterns.  In the future we may add checks using `astyle`
-(issue 83).
+([issue 83](https://github.com/DynamoRIO/dynamorio/issues#issue/83)).
 </li>
 
 <li>In .asm files, place opcodes on column 8 and start operands on column 17.
@@ -574,37 +574,37 @@ known poor coding patterns.  In the future we may add checks using `astyle`
 
 <li>When using DEBUG_DECLARE or other conditional macros at the start of a line, move any code not within the macro to the subsequent line, to aid readability and avoid the reader skipping over it under the assumption that it's debug-only.  E.g.:
 
-  _GOOD_:
-{{{
+  *GOOD*:
+```
   DEBUG_DECLARE(bool res =)
       foo(bar);
-}}}
-  <font color=gray>_BAD_:
-{{{
+```
+  <font color=gray>*BAD*:
+```
   DEBUG_DECLARE(bool res =) foo(bar);
-}}}
+```
 </font>
 </li>
 
 <li>
 Avoid embedding assignments inside expressions.  We consider a separate assignment statement to be more readable.  E.g.:
 
-  _GOOD_:
-{{{
+  *GOOD*:
+```
   x = foo();
   if (x == 0) { ...
-}}}
-  <font color=gray>_BAD_:
-{{{
+```
+  <font color=gray>*BAD*:
+```
   if ((x = foo()) == 0) { ...
-}}}
+```
 </font>
 
 </li>
 
 </ol>
 
-== File Organization ==
+## File Organization
 
 <ol>
 
