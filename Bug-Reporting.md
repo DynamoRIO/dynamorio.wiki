@@ -53,9 +53,6 @@ Issue involving a bug:
    easier to debug.  Include in the title the line number and at least part
    of the text of the assert.
 
-<wiki:comment>
-Should we revive forensic files and tools/bugtitle.pl?
-</wiki:comment>
 
 After the keyword, include in parentheses the build or version number, the
 application name, and any non-default runtime options.  After the
