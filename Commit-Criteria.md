@@ -34,10 +34,13 @@ being committed to the repository:
 
 When you are ready to commit, be sure to include the Issue number in the
 commit log message, and to resolve the Issue with a message indicating the
-commit revision number.  If you use the exact string "Fixes issue NNNNN"
-(where NNNNN is replaced by an Issue number) with nothing else on that line, the svn commit will
-auto-update the Issue to say "Fixed".  You can see other options at
-http://code.google.com/p/support/wiki/IssueTracker#Integration_with_version_control.
+commit revision number.  If you use the exact string "Fixes #NNNNN"
+(where NNNNN is replaced by an Issue number) with nothing else on that
+line, the git push will
+auto-update the Issue to say "Fixed".
+You can also auto-close a Dr. Memory issue with "Fixes DynamoRIO/drmemory#NNN".
+You can see other options in
+the [GitHub documentation](https://help.github.com/articles/closing-issues-via-commit-messages/).
 
 Use a summary with the issue number on the first line of the commit message to make it easy for those viewing commit messages to know what each commit is about.  For example:
 

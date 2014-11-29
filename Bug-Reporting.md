@@ -5,7 +5,7 @@ work and track our progress on features.  The Issue Tracker is only as
 useful as the data that we enter into it, which means we need to have some
 conventions and rules on entering new Issues.
 
-## Issue Title
+## Issue title
 
 Please use one of these keywords as the first word in the title of an
 Issue involving a bug:
@@ -58,11 +58,27 @@ parentheses include additional information.  Here are some example titles:
 
   ASSERT (1.3.0 suite/tests/common/segfault) study_hashtable:fragment.c:1745 ASSERT_NOT_REACHED
 
-## Cross-References
+## Cross-references
 
 The text `#N` will be auto-linked to Issue N.
 
-## Describing A Bug
+## Including code in issues
+
+The text in an issue is interpreted as Markdown.  To include any kind of
+raw output or code that contains Markdown symbols, place it between lines
+that consist solely of three backtics:
+<pre>
+```
+put code here
+```
+</pre>
+
+## Attaching images or files to issues
+
+Place the attachment on Google Drive or some other location and include a
+link to it in the issue text.
+
+## Describing a bug
 
 The most basic information is the most critical:
 
@@ -74,7 +90,7 @@ The most basic information is the most critical:
 
  - Is the error deterministic?  If it happened in release build, what's the behavior in debug build?
 
-## Acquiring A Crash Dump On Windows
+## Acquiring a crash dump on Windows
 
 If your runtime options are not set up for an .ldmp, try to attach WinDbg
 and acquire a crash dump.
