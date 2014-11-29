@@ -1,9 +1,5 @@
 # How to file an Issue
 
-<!-- No auto-Table of Contents support! -->
-
-# Issue Tracking
-
 The Issue Tracker is not only how we record bugs but also how we drive our
 work and track our progress on features.  The Issue Tracker is only as
 useful as the data that we enter into it, which means we need to have some
@@ -16,7 +12,7 @@ Issue involving a bug:
 
  - CRASH
 
-   An Unrecoverable Error in DynamoRIO. This is a bad thing. Record the
+   An internal crash in DynamoRIO. This is a bad thing. Record the
    exception address.  If you were able to acquire the DynamoRIO file and
    line number (via tools/address_query.pl), include that as well.
 
@@ -48,7 +44,7 @@ Issue involving a bug:
 
  - ASSERT
 
-   An Internal Error in DynamoRIO. This will only happen in a debug
+   An internal debug check in DynamoRIO. This will only happen in a debug
    build. It is similar to a crash but occurs sooner and so is usually
    easier to debug.  Include in the title the line number and at least part
    of the text of the assert.
@@ -64,7 +60,7 @@ parentheses include additional information.  Here are some example titles:
 
 ## Cross-References
 
-The text `issue N` will be auto-linked to Issue N.
+The text `#N` will be auto-linked to Issue N.
 
 ## Describing A Bug
 
