@@ -1,7 +1,3 @@
-# Coding conventions for DynamoRIO
-
-<!-- No auto-Table of Contents support! -->
-
 # DynamoRIO Coding Style Conventions
 
 The overall goal is to <strong>make the source code as readable and

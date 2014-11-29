@@ -1,6 +1,6 @@
-# Guidelines on adding code to DynamoRIO
-
 # Code Content Guidelines
+
+See also [Workflow](wiki/Workflow) and [Code Style](wiki/Code-Style).
 
 ## Adding New Features
 
