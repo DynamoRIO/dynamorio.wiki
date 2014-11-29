@@ -25,6 +25,12 @@ Or via https:
 git clone https://github.com/DynamoRIO/dynamorio.git
 ```
 
+Now run the development setup script:
+
+```
+make/git/devsetup.sh
+```
+
 ## Working on a feature
 
 Ensure origin is up to date:
