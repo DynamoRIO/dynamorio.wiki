@@ -18,8 +18,8 @@ shared or static library that is packaged with DynamoRIO for easy use by
 clients.  Its sources live in the DynamoRIO repository in the ext/
 directory, and its documentation is included as a section in the DynamoRIO documentation.
 
-Please read our wiki pages, including [Workflow](wiki/Workflow), [Code
-Content](wiki/Code-Content), and [Code Style](wiki/Code-Style), before
+Please read our wiki pages, including [Workflow](Workflow), [Code
+Content](Code-Content), and [Code Style](Code-Style), before
 writing new DynamoRIO code.
 
 # Project Ideas

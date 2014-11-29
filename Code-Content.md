@@ -1,6 +1,6 @@
 # Code Content Guidelines
 
-See also [Workflow](wiki/Workflow) and [Code Style](wiki/Code-Style).
+See also [Workflow](Workflow) and [Code Style](Code-Style).
 
 ## Adding New Features
 
