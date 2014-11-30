@@ -16,7 +16,7 @@ To build DynamoRIO on Linux, use the following commands as a guide.  This builds
 # other distributions.
 $ sudo apt-get install cmake ia32-libs g++ g++-multilib doxygen transfig imagemagick ghostscript subversion
 # Get sources.
-$ svn checkout http://dynamorio.googlecode.com/svn/trunk/ dynamorio
+$ git clone https://github.com/DynamoRIO/dynamorio.git
 # Make a separate build directory.  Building in the source directory is not
 # supported.
 $ cd dynamorio && mkdir build && cd build
@@ -46,7 +46,7 @@ Once these programs are installed, you need to generate your project and solutio
 
 ```
 # Get sources.
-$ svn checkout http://dynamorio.googlecode.com/svn/trunk/ dynamorio
+$ git clone https://github.com/DynamoRIO/dynamorio.git
 # Make a separate build directory.  Building in the source directory is not
 # supported.
 $ cd dynamorio && mkdir build && cd build
