@@ -43,7 +43,7 @@ function drreview {
     echo "Reviewer: $1" > /tmp/diffnotes
     echo $2 >> /tmp/diffnotes
     git log ${3:-master..} | sed '/^commit/d;/^Author/d;/^Date/d;s/^    //;' >> /tmp/diffnotes
-    /my/dr/checkout/make/upload.py -y -r $1 $4 -t "$2" -F /tmp/diffnotes --send_mail --cc=dynamorio-devs_at_googlegroups.com ${3:-master..}
+    /my/dr/checkout/make/upload.py -y -r $1 $4 -t "$2" -F /tmp/diffnotes --send_mail --cc=dynamorio-devs_at_googlegroups.com ${3:-origin/master..}
 }
 ```
 
