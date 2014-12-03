@@ -73,7 +73,7 @@ Rietveld server (host[:port]) [https://codereview.appspot.com]:
 CC list:dynamorio-devs_at_googlegroups.com
 Private flag (rietveld only):
 Tree status URL:
-ViewVC URL:http://code.google.com/p/dynamorio/source/detail?r=
+ViewVC URL:https://github.com/DynamoRIO/drmemory/issues/
 Bug Prefix:
 ```
 
