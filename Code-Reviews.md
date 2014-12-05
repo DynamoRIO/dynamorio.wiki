@@ -4,7 +4,7 @@
 
 # Code Reviews
 
-A code review is required for any change to the trunk of the svn repository
+A code review is required for any change to the trunk of the git repository
 or a branch that is not private to a single developer.  This is regardless
 of how seemingly trivial the change is!  ***All changes must be reviewed!***
 
@@ -51,7 +51,7 @@ On Rietveld, iterate until you receive a "LGTM" ("Looks Good To Me") comment.  Y
 
 ### Code reviews using `git cl`
 
-If you are using `git-svn`, you can use the `git cl` tool, which provides several benefits:
+You can also use the `git cl` tool, which provides several benefits:
 
  1. It keeps track of the code review issue number, making it easier to add a new patch to an existing review.
  1. It automatically adds a link to the code review in the final subversion commit message.
@@ -92,7 +92,7 @@ Now navigate to the review page and publish it ("Publish+Mail Comments") in orde
 
 To add a new patchset to the review, simply commit it locally and run `git cl upload` again.  Publish the new patchset with a comment like "PTAL" ("Please Take A Look") to notify the reviewer that a new patchset is available for review.
 
-Once you've iterated until a "LGTM" is received from the reviewer, commit using `git cl dcommit` (instead of `git svn dcommit`) in order to attach the review URL and to clear the changelist state from the git branch.
+Once you've iterated until a "LGTM" is received from the reviewer, commit using `git cl land` (instead of `git dcommit`) in order to attach the review URL and to clear the changelist state from the git branch.
 
 ## Deprecated Review Mechanism using make/codereview.cmake
 
