@@ -50,7 +50,7 @@ i#1434: fix crash in get_base_named_obj_dir_name() for earliest injection.
 The PEB fields used there are not yet initialized, so we construct the
 string using what we've observed on different Windows versions.
 
-Fixes [issue 1434](https://github.com/DynamoRIO/dynamorio/issues#issue/1434)
+Fixes #1434
 ```
 
 For multi-commit solutions to an Issue, using a "part N" type of label can make it easier to see that each one is incremental:
