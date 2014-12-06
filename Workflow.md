@@ -63,7 +63,35 @@ git pull --rebase
 ```
 
 If you've run the development setup script, you don't need the `--rebase`
-argument.
+argument, and you can also use the `git pullall` alias.
+
+## Requesting a code review
+
+If you've run the development setup script, you can request a code review
+for the changes on the current branch by executing:
+
+```
+git review
+```
+
+The review script will ask you for the email address of the reviewer.  You
+can pass it directly via `-r`:
+
+```
+git review -r john.doe@emails.r.us
+```
+
+After making and committing changes in response to review comments, you can
+upload a new patchset for the review by simply running `git review` again.
+The script will query you for a summary of the new patchset.  This can be
+passed directly via the `-s` flag:
+
+```
+git review -s "Addressed reviewer concerns"
+```
+
+See the [Code Review page](Code-Reviews) for more information on the review
+process.
 
 ## Pushing local changes upstream
 
@@ -80,6 +108,10 @@ If you've run the development setup script, you can shorten this to:
 ```
 git dcommit
 ```
+
+If you're using `git review`, you should also use `git dcommit` in order to
+update the review page with the commit hash and to remove the marker in the
+current branch that points at that particular review page.
 
 ## Deleting a topical branch
 
