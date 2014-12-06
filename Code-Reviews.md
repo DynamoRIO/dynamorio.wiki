@@ -21,7 +21,7 @@ central repository.
 ### Requesting a Review
 
 Make sure you have built and tested your changes using the [pre-commit test
-suite](TestSuite#Pre-Commit_Test_Suite) before requesting a review.  Re-run
+suite](Test-Suite) before requesting a review.  Re-run
 the test suite after merging or making any changes during the review
 process, prior to the final push.
 
