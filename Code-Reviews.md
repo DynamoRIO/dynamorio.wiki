@@ -110,7 +110,7 @@ will be created.
 
 ## Review Sizes
 
-See [Commit Criteria](Commit-Criteria) for discussion of breaking large diffs into incremental pieces, and for size guidelines for new committers.  See also [additional discussion below](CodeReviews#Review_Etiquette).
+See [Commit Criteria](Commit-Criteria) for discussion of breaking large diffs into incremental pieces, and for size guidelines for new committers.  See also [additional discussion below](CodeReviews#review_etiquette).
 
 ## Review Etiquette
 
