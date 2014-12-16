@@ -61,7 +61,7 @@ $ bin32\drrun.exe calc.exe
 ```
 
 For developers who plan to modify the DynamoRIO sources and build on a
-regular basis, we recommend using [Ninja](HowToBuild#Using_Ninja_For_Better_Error_Messages,_Faster_Builds,_and_Proper).
+regular basis, we recommend using [Ninja](How-To-Build#using-ninja-for-better-error-messages-faster-builds-and-proper-incremental-builds).
 
 ## Debug Build
 
