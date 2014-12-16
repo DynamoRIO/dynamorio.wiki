@@ -327,7 +327,7 @@ expected failures is greatly appreciated.
 
 In order to add any tests to the regression suite, first choose the sub
 directory in which you are going to add your tests (see
-[Test Organization](TestSuite#Test_Organization)).  Pick a test from that
+[Test Organization](Test-Suite#test-organization)).  Pick a test from that
 directory based on which you are going to model yours and study it well,
 especially the .template file associated with that test case, because that
 determines what the expected output will be for this particular test in
