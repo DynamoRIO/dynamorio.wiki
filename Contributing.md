@@ -25,4 +25,4 @@ writing new DynamoRIO code.
 
 # Project Ideas
 
-See [the Dr. Memory project list](http://code.google.com/p/drmemory/wiki/Projects), which includes DynamoRIO-specific projects.  Also search the issue tracker for the "GoodContrib" label.
+See [the Dr. Memory project list](https://github.com/DynamoRIO/drmemory/wiki/Projects), which includes DynamoRIO-specific projects.  Also search the issue tracker for the "GoodContrib" label.
