@@ -126,7 +126,7 @@ setting up Ubuntu appropriately).
 We have two different suites: the short suite, which is required to be run
 prior to committing code changes (see CommitCriteria), and the long suite,
 which is meant to be run as a nightly test suite on different platforms
-(see [Nightly Suite](TestSuite#Nightly_Suite)).
+(see [Nightly Suite](Test-Suite#nightly-suite)).
 The suite/tests/CMakeLists.txt file controls which runs are executed for
 each build, while suite/runsuite.cmake lists the builds.  The long suite
 can be executed by using the suite/runsuite_long.cmake wrapper script.
