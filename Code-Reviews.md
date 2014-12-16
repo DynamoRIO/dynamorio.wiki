@@ -7,7 +7,7 @@ be reviewed!***
 ## The Review Process
 
 We use web-based reviews using the [Rietveld code review
-site](codereview.appspot.com).  We upload review requests using the python
+site](http://codereview.appspot.com).  We upload review requests using the python
 script `make/upload.py`, which was obtained from
 http://codereview.appspot.com/static/upload.py.  We use a front-end script
 `make/git/git_review.sh`, accessed via the alias `git review`.  Be sure
