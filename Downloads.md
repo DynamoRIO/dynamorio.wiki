@@ -6,7 +6,13 @@ DynamoRIO packages are hosted on [Bintray](https://bintray.com/bruening/DynamoRI
 
 ## Direct Download Links
 
-The latest versions can be directly accessed here:
+Release Candidate 1 of the new 5.1.0 release can be directly accessed here:
+
+  - [DynamoRIO for Windows](https://bintray.com/bruening/DynamoRIO/DynamoRIO-Windows/view) ([DynamoRIO-Windows-5.1.0-RC1.zip](http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-Windows-5.1.0-RC1.zip))
+
+  - [DynamoRIO for Linux](https://bintray.com/bruening/DynamoRIO/DynamoRIO-Linux/view) ([DynamoRIO-Linux-5.1.0-RC1.tar.gz](http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-Linux-5.1.0-RC1.tar.gz))
+
+Links to the prior 5.0 release:
 
   - [DynamoRIO for Windows](https://bintray.com/bruening/DynamoRIO/DynamoRIO-Windows/view) ([DynamoRIO-Windows-5.0.0-9.zip](http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-Windows-5.0.0-9.zip))
 
