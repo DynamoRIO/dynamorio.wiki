@@ -20,9 +20,7 @@ Links to the prior 5.0 release:
 
 Tutorials and talks:
 
-  - [DynamoRIO tutorial (PDF)](https://bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-pdf/view) ([DynamoRIO-tutorial-2014.pdf](http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-2014.pdf))
-
-  - [DynamoRIO tutorial (PPSX)](https://bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-ppsx/view) ([DynamoRIO-tutorial-2014.ppsx](http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-2014.ppsx))
+  - [DynamoRIO tutorial at CGO Feb 2015 (PDF)](https://bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-pdf/view) ([DynamoRIO-tutorial-2015.pdf](https://bintray.com/artifact/download/bruening/DynamoRIO/DynamoRIO-tutorial-2015.pdf))
 
   - [DynamoRIO talk: "Building Customized Dynamic Program Inspectors" (PDF)](https://bintray.com/bruening/DynamoRIO/DynamoRIO-talk-pdf/view) ([DynamoRIO-program-inspectors-aug2014.pdf](http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-program-inspectors-aug2014.pdf))
 
