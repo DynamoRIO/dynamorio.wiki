@@ -9,7 +9,7 @@ If you would like to contribute code to DynamoRIO, you will need to first sign a
 
 If you would like to contribute an individual source code change to
 DynamoRIO by having an existing developer commit it, submit a patch
-following our [Code Review process](Code-Reviews)).
+following our [Code Review process](Code-Reviews).
 
 If you would like to become a project member and contribute directly, please contact us.  By accepting write access to the repository you will also be implicitly agreeing to abide by all policies and conventions of the DynamoRIO project.  This includes agreeing to submit all changes to at least one other project member for code review and to abide by reasonable requests for modifications to your proposed changes.
 
