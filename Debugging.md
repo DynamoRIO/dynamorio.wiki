@@ -39,13 +39,14 @@ the shared library that identifies the debug file.
 
 ## Attaching
 
-Use one of the DynamoRIO runtime options `-msgbox_mask` or
-`-pause_on_error` to cause a target application to wait and let you attach
+Use the DynamoRIO runtime option `-msgbox_mask` with a desired mask, optionally 
+along with `-pause_via_loop` if the application uses stdin, to cause a target
+application to wait and let you attach
 gdb.  To attach early on, use a debug internal build and set the mask for
 informational messages. See the option descriptions in the API
 documentation.
 
-DynamoRIO also has two options for obtaining a call stack on an error:
+DynamoRIO also has two options for obtaining a call stack on an error, but both are off by default and have not been used recently:
 
  - backtrace_symbols_fd() in glibc, which is only useful when our symbols are visible (the default for an INTERNAL DEBUG build; can be overridden through the KEEP_SYMBOLS_FOR_LIBC_BACKTRACE CMake cache variable)
  - fork, core dump, and launch gdb on the core, which only works if the core limit in your shell is set to allow core dumps
@@ -53,51 +54,26 @@ DynamoRIO also has two options for obtaining a call stack on an error:
 If you have the appropriate `-coredump_mask` set for the error type in
 question you will get both types of call stacks.
 
-## Launching From Shell
+## Launching From GDB
 
-For fast iterative debugging of small applications, it's nice to be able to launch the app under DR under gdb with one command.  However, you can't run drrun under gdb because it's a shell script, so you have to run bash under gdb first, as in this example:
-
-```
-$ gdb --args /bin/bash ./bin64/drrun -ops... -- ./path/to/myapp
-```
-
-gdb will launch bash on drrun, and then it will follow it across the execve() syscall to run the app.
-
-One drawback over attaching is that gdb's breakpoints in the loader can interfere with the dlopen() execution, and you will have to continue through them.
-
-## Launching Within GDB
-
-Manually set `LD_PRELOAD` within gdb.  Here's an example:
+For fast iterative debugging of small applications, it's nice to be able to launch the app under DR under gdb with one command:
 
 ```
-% gdb <target-app>
-(gdb) set env LD_LIBRARY_PATH /work/opensource/dr/exports/lib64/debug
-(gdb) set env LD_PRELOAD libdrpreload.so libdynamorio.so
-(gdb) set break pending on
-(gdb) break report_dynamorio_problem
-(gdb) run
+$ gdb --args bin64/drrun -ops... -- ./path/to/myapp
 ```
 
-The `set env` command doesn't interpret other environment variables so you
-may want to do this instead:
+However, be sure to run this command within gdb prior to running the app to ensure success:
 
 ```
-% echo -e "set env LD_LIBRARY_PATH $DYNAMORIO_HOME/exports/lib64/debug:\
-$LD_LIBRARY_PATH\nset env LD_PRELOAD libdrpreload.so libdynamorio.so" > _gdb_cmds
-% gdb --command=_gdb_cmds <target-app>
+set disable-randomization off
 ```
 
-If you do not execute `set break pending on`, gdb will ask you whether to
-place a pending breakpoint: you should answer `y`.  If you are using ddd,
-it does not ask that question, so you must set the pending flag ahead of
-time.
+One drawback over attaching is that gdb's breakpoints in the loader can interfere with the dlopen() execution, and you will have to continue through them.  DR's safe_read faults may also show up.  It's best to ignore them via:
 
-When launching under gdb you may see bash launched and then an execve to
-run the target application.  On a 64-bit machine you may need to set the
-LD_LIBRARY_PATH to lib64 even when running a 32-bit application, in order
-to inject into bash and from there the target application.  Gdb does not
-set breakpoints for the execution of bash prior to the execve, so you can't
-catch early issues that occur when executing bash under DynamoRIO.
+```
+handle SIGSEGV nostop pass
+handle SIGBUS nostop pass
+```
 
 If you have control of the target application you can build it with the
 start/stop interface so that it invokes DynamoRIO and then run it under gdb
