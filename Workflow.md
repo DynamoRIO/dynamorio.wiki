@@ -10,6 +10,10 @@ should occur on a topical branch.  For simplicity, pulls and pushes are
 done directly on the topical branch, so normally the local "master" branch is
 rarely used.
 
+Code reviews use the online Rietveld system (please note that we
+are not using GitHub pull requests as they do not directly support rebase workflows).
+Details are given below.
+
 ## Checking out the code
 
 Clone the repository, either via ssh if you've set up ssh keys in your
@@ -67,8 +71,8 @@ argument, and you can also use the `git pullall` alias.
 
 ## Requesting a code review
 
-If you've run the development setup script, you can request a code review
-for the changes on the current branch by executing:
+If you've run the development setup script,
+you can request a code review for the changes on the current branch by executing:
 
 ```
 git review
@@ -91,7 +95,8 @@ git review -s "Addressed reviewer concerns"
 ```
 
 See the [Code Review page](Code-Reviews) for more information on the review
-process.
+process.  Please note that we are not using GitHub pull requests as they do
+not directly support rebase workflows.  
 
 ## Pushing local changes upstream
 
