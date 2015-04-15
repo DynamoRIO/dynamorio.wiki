@@ -14,6 +14,8 @@ http://codereview.appspot.com/static/upload.py.  We use a front-end script
 that you have run the development setup script `make/git/devsetup.sh` and
 that python is on your path.
 
+Please note that we are not using GitHub pull requests as they do not directly support rebase workflows.
+
 We support one commit per branch, so use a separate branch to review each
 piece of a large feature that is intended to be a separate push to the
 central repository.
