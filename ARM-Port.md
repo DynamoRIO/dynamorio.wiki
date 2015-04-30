@@ -288,26 +288,30 @@ If no subdir: signal.c and signal_{linux,macos}.c
 
 
 Split into 3 pieces .c file:
-
-A) core/arch/instr.c, core/arch/{x86,arm}/instr.c => voted down, duplicated names
-B) core/arch/instr.c, core/arch/{x86,arm}/instr_{x86,arm}.c => redundant names
-C) core/arch/instr_shared.c, core/arch/{x86,arm}/instr.c => winner!
-D) core/arch/instr_shared.c, core/arch/{x86,arm}/instr_{x86,arm}.c => redundant
-E) core/arch/instr_shared.c, core/arch/{x86,arm}/instr_private.c
-F) core/arch/instr_shared.c, core/arch/{x86,arm}/instr_impl.c
-G) core/arch/instr_common.c, core/arch/{x86,arm}/instr.c
-F) core/arch/instr_base.c, core/arch/{x86,arm}/instr.c
-H) core/arch/instr_crossarch.c, core/arch/{x86,arm}/instr.c
-I) core/arch/instr_x86_and_arm_and_future_ISA_we_port_to.c, core/arch/{x86,arm}/instr.c
+```
+ A) core/arch/instr.c, core/arch/{x86,arm}/instr.c => voted down, duplicated names
+ B) core/arch/instr.c, core/arch/{x86,arm}/instr_{x86,arm}.c => redundant names
+ C) core/arch/instr_shared.c, core/arch/{x86,arm}/instr.c => winner!
+ D) core/arch/instr_shared.c, core/arch/{x86,arm}/instr_{x86,arm}.c => redundant
+ E) core/arch/instr_shared.c, core/arch/{x86,arm}/instr_private.c
+ F) core/arch/instr_shared.c, core/arch/{x86,arm}/instr_impl.c
+ G) core/arch/instr_common.c, core/arch/{x86,arm}/instr.c
+ F) core/arch/instr_base.c, core/arch/{x86,arm}/instr.c
+ H) core/arch/instr_crossarch.c, core/arch/{x86,arm}/instr.c
+ I) core/arch/instr_x86_and_arm_and_future_ISA_we_port_to.c, core/arch/{x86,arm}/instr.c
+```
 So we should pick C to match precedent.
 
 Header split into 3 pieces:
+```
 HA) core/arch/decode_shared.h, core/arch/{x86,arm}/decode_{x86,arm}.h
         xref core/module_shared.h
 HB) core/arch/decode.h, core/arch/{x86,arm}/decode_private.h => winner
         xref core/os_shared.h and core/unix/os_private.h
+```
 
 Two alternative versions:
+
 A) core/arch/{x86,arm}/asmcode.asm x86.asm
 
 core/arch/x86/instr_x86.c, core/arch/x86/decode_x86.c, core/arch/x86/encode_x86.c,
@@ -319,7 +323,7 @@ core/arch/instr_shared.c, core/arch/opnd_shared.c, core/arch/decode_shared.h, co
 
 core/{unix,win32}/os.c, 
 
-
+There is a wart here: "_shared" is being used for 2 different things: 1) shared bet libs and 2) shared bet platforms.  Xref #1409 where this observation was made.
 
 # Code refactoring: opcodes
 
