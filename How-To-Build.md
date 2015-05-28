@@ -163,6 +163,26 @@ If you wish to run the test suite, you should enable BUILD_TESTS.
 
 ----------------
 
+## Cross-Compiling for ARM on Linux
+
+Install the cross compiler for the `gnueabihf` target:
+
+```
+$ sudo apt-get install gcc-arm-linux-gnueabihf binutils-arm-linux-gnueabihf g++-arm-linux-gnueabihf
+```
+
+Check out the sources as normal, and point at our toolchain CMake file:
+
+```
+$ git clone https://github.com/DynamoRIO/dynamorio.git
+$ mkdir build_arm
+$ cd build_arm
+$ cmake -DCMAKE_TOOLCHAIN_FILE=../dynamorio/make/toolchain-arm32.cmake ../dynamorio
+$ make -j
+```
+
+----------------
+
 # Details for Building on Windows
 
 ## Compiler
