@@ -20,46 +20,46 @@ data structures.
 
 1. Type names are all lowercase, with underscores dividing words, and
 ending in `_t`:
-```
+ ```
   instr_t
   build_bb_t
-```
+ ```
 This is true for C++ class names as well.
 
 1. The name of a struct in a typedef should be the type name with an
 underscore prefixed:
-```
+ ```
   typedef struct _build_bb_t {
       ...
   } build_bb_t;
-```
+ ```
 
 1. Constants should be in all capital letters, with underscores dividing
 words.  Enum members should use a common descriptive prefix.
-```
+ ```
   static const int MAX_SIZE = 256;
   enum {
       DUMPCORE_DEADLOCK           = 0x0004,
       DUMPCORE_ASSERTION          = 0x0008,
   };
-```
+ ```
 
 1. Preprocessor defines and macros should be in all capital letters, with
 underscores dividing words.
-```
+ ```
   #ifdef WINDOWS
   1. define IF_WINDOWS(x) x
   #else
   1. define IF_WINDOWS(x)
   #endif
-```
+ ```
 
 1. Preprocessor defines that include a leading or trailing comma should
 have a corresponding leading or trailing underscore:
-```
+ ```
   #define _IF_WINDOWS(x) , x
   #define IF_WINDOWS_(x) x, 
-```
+ ```
 
 1. Functions that operate on a data structure should contain that
 structure as a prefix.  For example, all of the routines that operate on
@@ -175,16 +175,16 @@ efficient self-protection.  Use whenever possible.
 
 1. For C code, `/** **/` comments are preferable to `//`.
 Put stars on each line of a multi-line comment, like this:
-```
+ ```
   /** multi-line
    - comment
    - with stars
    **/
-```
+ ```
 Generally the trailing `**/` should be on its own line, but it can
 optionally be on the end of the precending line if the comment is not a full-line comment.
 
-For C++ code, `//` comments are allowed.
+ For C++ code, `//` comments are allowed.
 
 1. Make liberal use of comments.  However, too many comments can impair
 readability.  Choose self-descriptive function and variable names to reduce
@@ -201,17 +201,17 @@ leaner, more maintainable, and more readable implementation files by using
 self-descriptive function and parameter names and placing comments for
 function parameters next to the parameters themselves.
 
-*GOOD*: 
-```
+ *GOOD*: 
+ ```
   /** Retrieves the name of the logfile for a particular thread. 
    - Returns false if no such thread exists.
    */
   bool get_logfile(IN thread_id_t thread, 
                    OUT char **fname,
                    IN size_t fname_len)
-```
-<font color=gray>*BAD*:
-```
+ ```
+ <font color=gray>*BAD*:
+ ```
   /**------------------------------------------------------
    - Name: get_logfile
    **
@@ -232,14 +232,14 @@ function parameters next to the parameters themselves.
    - ------------------------------------------------------
    */
   bool get_logfile(thread_id_t thread, char *fname, size_t fname_len)
-```
-</font>
+ ```
+ </font>
 
 1. Use doxygen comments on all function and type declarations that are
 exported as part of the API.  For comments starting with `/**`,
 leave the rest of the first line empty, unless the entire comment is a
 single line.  Some examples:
-```
+ ```
   DR_API
   /**
    - Returns the entry point of the function with the given name in the module
@@ -260,7 +260,7 @@ single line.  Some examples:
       dr_mcontext_t mcontext; /**< The machine state at the signal interruption point. */
       siginfo_t siginfo;      /**< The signal information provided by the kernel. **/
   } dr_siginfo_t;
-```
+ ```
 
 1. <strong>NEVER</strong> check in commented-out code.  This is
 unacceptable.  If you feel strongly that you need to leave code in that is
@@ -282,32 +282,32 @@ especially with our all-lower-case variable and function naming scheme.
 1. Use `XXX` in comments to indicate code that
 could be optimized or something that may warrant re-examination later.
 Include the issue number using the syntax `i#<number>`.  For example:
-```
+ ```
   /** XXX i#391: this could be done more efficiently via ...
    **/
-```
+ ```
 
 1. Use `FIXME` in comments to indicate missing features that are required and not just optimizations or optional improvements (use `XXX` for those).
 Include the issue number using the syntax `i#<number>`.  For example:
-```
+ ```
   /** FIXME i#999: we do not yet handle a corner case where ...
    **/
-```
+ ```
 
 1. Mark any temporary or unfinished code unsuitable for committing with a
 `NOCHECKIN` comment.  The `make/codereview.cmake` script will remind you to clean
 up the code.
-```
+ ```
   x = 4; /** NOCHECKIN: temporary debugging change */
-```
+ ```
 
 1. For banner comments that separate out groups of related functions, use the following style:
-```
+ ```
 /****************************************************************************
  - Name for this group of functions
  */
 
-```
+ ```
 
 
 
@@ -320,10 +320,10 @@ about uninitialized variables in the future.  Only if the compiler can't
 analyze code properly is it better to err on the side of a deterministic
 bug and set to 0 or `{0}`.
 
-Use `do {} while ()` loops to help the compiler figure out that variables
-will get initialized.  The generated code on those constructs is faster and
-better predicted (although optimizations should be able to transform simple
-loops).
+ Use `do {} while ()` loops to help the compiler figure out that variables
+ will get initialized.  The generated code on those constructs is faster and
+ better predicted (although optimizations should be able to transform simple
+ loops).
 
 1.  For suggested use of static analysis tools: PreFAST or /analyze for
 new code, refer to case 3966.
@@ -338,10 +338,10 @@ new code, refer to case 3966.
 1. Use an indentation level of 4 spaces (no tabs, always expand them to
 spaces when saving the file).  (Exception: in CMakeLists.txt and other CMake scripts, use an indentation level of 2 spaces.)
 
-<strong>WARNING</strong>: Emacs defaults are not always correct here.  Make
-sure your .emacs contains the following:
+ <strong>WARNING</strong>: Emacs defaults are not always correct here.  Make
+ sure your .emacs contains the following:
 
-```
+ ```
   ; always expand tabs to spaces
   (setq-default indent-tabs-mode 'nil)
 
@@ -349,9 +349,9 @@ sure your .emacs contains the following:
   (setq c-basic-offset 4)
   (add-hook 'c-mode-hook '(lambda ()
                             (setq c-basic-offset 4)))
-```
+ ```
 
-For CMake, use cmake-mode which does default to 2 spaces.
+ For CMake, use cmake-mode which does default to 2 spaces.
 
 1. K&R-style braces: opening braces at the end of the line preceding
 the new code block, closing braces on their own line at the same
@@ -361,15 +361,15 @@ exception -- see below.
 1. Functions should have their type on a separate line from their name.
 Place the function's opening brace on a line by itself at zero
 indentation.
-```
+ ```
   int
   foo(int x, int y)
   {
       return 42;
   }
-```
+ ```
 
-Function declarations should also have the type on a separate line, although this rule can be relaxed for short (single-line) signatures with a one-line comment or no comment beforehand.
+ Function declarations should also have the type on a separate line, although this rule can be relaxed  for short (single-line) signatures with a one-line comment or no comment beforehand.
 
 1. Put spaces after commas in parameter and argument lists
 
@@ -399,15 +399,15 @@ expression is complex and contains multiple layers of parentheses.
 line containing the keyword.
 
   *GOOD*:
-```
+ ```
   if (x == 6)
       y = 5;
-```
+ ```
   <font color=gray>*BAD*:
-```
+ ```
   if (x==6) y = 5;
-```
-</font>
+ ```
+ </font>
 
 1. A multi-line (not just multi-statement) body (of an if, loop, etc.)
 should always be surrounded with braces (to avoid errors in later
@@ -418,26 +418,26 @@ statements on the same line).
 
 1. The case statements of a switch statement should not be indented: they should line up with the switch itself.
   *GOOD*:
-```
+ ```
   switch (opc) {
   case OP_add: ...
   case OP_sub: ...
   default: ...
   }
-```
+ ```
   <font color=gray>*BAD*:
-```
+ ```
   switch (opc) {
       case OP_add: ...
       case OP_sub: ...
       default: ...
   }
-```
-</font>
+ ```
+ </font>
 
 1. Indent nested preprocessor statements.  The `#` character must be in
 the first column, but the rest of the statement can be indented.  Use 1-space indentation here.
-```
+ ```
   #ifdef OUTERDEF
   1. ifdef INNERDEF
   1. define INSIDE
@@ -445,7 +445,7 @@ the first column, but the rest of the statement can be indented.  Use 1-space in
   #else
   1. define OUTSIDE
   #endif
-```
+ ```
 
 1. Macros and globals should be declared either at the top of the file or at the top of a related group of functions that are delineated by a banner comment.  Do not place global declarations or defines at random places in the middle of a file.
 
@@ -467,29 +467,29 @@ known poor coding patterns.  In the future we may add checks using `astyle`
 1. When using DEBUG_DECLARE or other conditional macros at the start of a line, move any code not within the macro to the subsequent line, to aid readability and avoid the reader skipping over it under the assumption that it's debug-only.  E.g.:
 
   *GOOD*:
-```
+ ```
   DEBUG_DECLARE(bool res =)
       foo(bar);
-```
+ ```
   <font color=gray>*BAD*:
-```
+ ```
   DEBUG_DECLARE(bool res =) foo(bar);
-```
-</font>
+ ```
+ </font>
 
 1. 
 Avoid embedding assignments inside expressions.  We consider a separate assignment statement to be more readable.  E.g.:
 
   *GOOD*:
-```
+ ```
   x = foo();
   if (x == 0) { ...
-```
+ ```
   <font color=gray>*BAD*:
-```
+ ```
   if ((x = foo()) == 0) { ...
-```
-</font>
+ ```
+ </font>
 
 
 
