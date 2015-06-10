@@ -24,6 +24,7 @@ ending in `_t`:
   instr_t
   build_bb_t
 ```
+This is true for C++ class names as well.
 
 1. The name of a struct in a typedef should be the type name with an
 underscore prefixed:
@@ -172,7 +173,7 @@ efficient self-protection.  Use whenever possible.
 ## Commenting Conventions
 
 
-1. This is C, so `/** **/` comments are preferable to `//`.
+1. For C code, `/** **/` comments are preferable to `//`.
 Put stars on each line of a multi-line comment, like this:
 ```
   /** multi-line
@@ -182,6 +183,8 @@ Put stars on each line of a multi-line comment, like this:
 ```
 Generally the trailing `**/` should be on its own line, but it can
 optionally be on the end of the precending line if the comment is not a full-line comment.
+
+For C++ code, `//` comments are allowed.
 
 1. Make liberal use of comments.  However, too many comments can impair
 readability.  Choose self-descriptive function and variable names to reduce
