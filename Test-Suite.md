@@ -151,13 +151,12 @@ execute the script.  Here is an example:
   ctest -S ../dynamorio/suite/runsuite.cmake
 ```
 
-We recommend using Visual Studio 2010 and MSBuild, in which case pass the
-use_msbuild parameter:
+We recommend using Ninja, in which case pass the use_ninja parameter:
 
 ```
   mkdir ../build_suite
   cd ../build_suite
-  ctest -S ../dynamorio/suite/runsuite.cmake,use_msbuild
+  ctest -S ../dynamorio/suite/runsuite.cmake,use_ninja
 ```
 
 You can pass -V to ctest to see the results as the test suite runs.  Note
@@ -180,6 +179,13 @@ At the end of the suite a file called results.txt will be created and
 displayed.  It shows configure failures, build failures, and test failures.
 It also looks for DynamoRIO crashes, asserts, and curiosities and displays
 those.
+
+For details on configure, build, or test failures, look in the Testing/Temporary/Last* log files inside the appropriate build subdirectory of the top-level suite directory.  For example:
+
+```
+  cd ~/dr/build_suite
+  less build_debug-internal-32/Testing/Temporary/LastTest_20150708-1437.log 
+```
 
 Note that the build directories are quite large.  For a short suite on
 Linux they occupy about 600MB altogether.
