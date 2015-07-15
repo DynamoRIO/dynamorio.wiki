@@ -183,6 +183,34 @@ $ make -j
 
 ----------------
 
+## Cross-Compiling for ARM Android
+
+Install the Android NDK and configure it for the androideabi standalone toolchain.  Something like this:
+
+```
+/myndkpath/android-ndk-r10e/build/tools/make-standalone-toolchain.sh --arch=arm --platform=android-21 --install-dir=/mytooldir/android-ndk-21 --toolchain=arm-linux-androideabi-4.9
+```
+
+Switch from the gold linker to bfd:
+
+```
+ln -sf arm-linux-androideabi-ld.bfd /mytooldir/android-ndk-21/bin/arm-linux-androideabi-ld
+```
+
+Check out the sources as normal, and point at our toolchain CMake file:
+
+```
+$ git clone https://github.com/DynamoRIO/dynamorio.git
+$ mkdir build_android
+$ cd build_android
+$ cmake -DCMAKE_TOOLCHAIN_FILE=../dynamorio/make/toolchain-android.cmake -DANDROID_TOOLCHAIN=/mytooldir/android-ndk-21 ../dynamorio
+$ make -j
+```
+
+If your Android system does not have a writable `/data/local/tmp` directory, you will need to either set `DYNAMORIO_CONFIGDIR` to a writable location or always run from a writable current directory.
+
+----------------
+
 # Details for Building on Windows
 
 ## Compiler
