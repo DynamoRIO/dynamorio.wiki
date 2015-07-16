@@ -152,20 +152,20 @@ efficient self-protection.  Use whenever possible.
 1. In a struct, union, or class, list each field on its own line with its own type declaration, even when sharing the type of the prior field.  Similarly, declare global variables separately.  Local variables of the same type can optionally be combined on a line.
 
   *GOOD*:
-```
+  ```
   struct foo {
       int field1;
       int field2;
   };
-```
+  ```
 
   <font color=gray>*BAD*:
-```
+  ```
   struct foo {
       int field1, field2;
   };
-```
-</font>
+  ```
+  </font>
 
 
 
@@ -173,13 +173,12 @@ efficient self-protection.  Use whenever possible.
 ## Commenting Conventions
 
 
-1. For C code, `/** **/` comments are preferable to `//`.
+1. For C code, `/* */` comments are preferable to `//`.
 Put stars on each line of a multi-line comment, like this:
  ```
-  /** multi-line
-   - comment
-   - with stars
-   **/
+ /* multi-line comment
+   * with stars
+   */
  ```
 Generally the trailing `**/` should be on its own line, but it can
 optionally be on the end of the precending line if the comment is not a full-line comment.
@@ -203,8 +202,8 @@ function parameters next to the parameters themselves.
 
  *GOOD*: 
  ```
-  /** Retrieves the name of the logfile for a particular thread. 
-   - Returns false if no such thread exists.
+  /* Retrieves the name of the logfile for a particular thread. 
+   * Returns false if no such thread exists.
    */
   bool get_logfile(IN thread_id_t thread, 
                    OUT char **fname,
@@ -212,24 +211,24 @@ function parameters next to the parameters themselves.
  ```
  <font color=gray>*BAD*:
  ```
-  /**------------------------------------------------------
-   - Name: get_logfile
-   **
-   - Purpose:
-   - Retrieves the name of the logfile for a particular thread.
-   **
-   - Parameters:
-   - [thread    = which thread
-   - [OUT](IN]) fname     = where to store the logfile name
-   - [IN]  fname_len = the size of the fname buffer
-   **
-   - Returns:
-   - True if successful.
-   - False if no such thread exists.
-   **
-   - Side effects:
-   - None.
-   - ------------------------------------------------------
+  /*------------------------------------------------------
+   * Name: get_logfile
+   *
+   * Purpose:
+   * Retrieves the name of the logfile for a particular thread.
+   *
+   * Parameters:
+   * [thread    = which thread
+   * [OUT](IN]) fname     = where to store the logfile name
+   * [IN]  fname_len = the size of the fname buffer
+   *
+   * Returns:
+   * True if successful.
+   * False if no such thread exists.
+   *
+   * Side effects:
+   * None.
+   * ------------------------------------------------------
    */
   bool get_logfile(thread_id_t thread, char *fname, size_t fname_len)
  ```
@@ -242,17 +241,17 @@ single line.  Some examples:
  ```
   DR_API
   /**
-   - Returns the entry point of the function with the given name in the module
-   - with the given base. Returns NULL on failure.
-   - \note Currently Windows only.
+   * Returns the entry point of the function with the given name in the module
+   * with the given base. Returns NULL on failure.
+   * \note Currently Windows only.
    */
   generic_func_t
   dr_get_proc_address(IN module_handle_t lib, IN const char *name);
 
   /**
-   - Data structure passed with a signal event.  Contains the machine
-   - context at the signal interruption point and other signal
-   - information.
+   * Data structure passed with a signal event.  Contains the machine
+   * context at the signal interruption point and other signal
+   * information.
    */
   typedef struct _dr_siginfo_t {
       int sig;                /**< The signal number. */
@@ -283,15 +282,15 @@ especially with our all-lower-case variable and function naming scheme.
 could be optimized or something that may warrant re-examination later.
 Include the issue number using the syntax `i#<number>`.  For example:
  ```
-  /** XXX i#391: this could be done more efficiently via ...
-   **/
+  /* XXX i#391: this could be done more efficiently via ...
+   */
  ```
 
 1. Use `FIXME` in comments to indicate missing features that are required and not just optimizations or optional improvements (use `XXX` for those).
 Include the issue number using the syntax `i#<number>`.  For example:
  ```
-  /** FIXME i#999: we do not yet handle a corner case where ...
-   **/
+  /* FIXME i#999: we do not yet handle a corner case where ...
+   */
  ```
 
 1. Mark any temporary or unfinished code unsuitable for committing with a
@@ -304,7 +303,7 @@ up the code.
 1. For banner comments that separate out groups of related functions, use the following style:
  ```
 /****************************************************************************
- - Name for this group of functions
+ * Name for this group of functions
  */
 
  ```
