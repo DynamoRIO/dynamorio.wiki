@@ -107,6 +107,9 @@ strcmp() and memcmp(), the use of ! is counter-intuitive.
   *GOOD*: `if (strncmp(...) == 0) ...`
 
   <font color=gray>*BAD*:  `if (!strncmp(...))`</font>
+# 
+
+## 
 
 1. It's much easier to read `if (i == 0)` than `if (0 == i)`.
 The compiler, with all warnings turned on (which we have), will
@@ -174,11 +177,11 @@ efficient self-protection.  Use whenever possible.
 
 
 1. For C code, `/* */` comments are preferable to `//`.
-Put stars on each line of a multi-line comment, like this:
+Put stars on each line of a multi-line comment, like this (ignore leading dots -- only there to work around GitHub markdown problems with leading spaces in literal blocks in list entries):
  ```
- /* multi-line comment
-   * with stars
-   */
+ .   /* multi-line comment
+ .    * with stars
+ .    */
  ```
 Generally the trailing `**/` should be on its own line, but it can
 optionally be on the end of the precending line if the comment is not a full-line comment.
@@ -199,66 +202,67 @@ functions, as they take up so much screen space.  It is better to have
 leaner, more maintainable, and more readable implementation files by using
 self-descriptive function and parameter names and placing comments for
 function parameters next to the parameters themselves.
+Ignore the leading dots -- only there to work around GitHub markdown problems with leading spaces in literal blocks in list entries:
 
  *GOOD*: 
  ```
-  /* Retrieves the name of the logfile for a particular thread. 
-   * Returns false if no such thread exists.
-   */
-  bool get_logfile(IN thread_id_t thread, 
-                   OUT char **fname,
-                   IN size_t fname_len)
+ .  /* Retrieves the name of the logfile for a particular thread. 
+ .   * Returns false if no such thread exists.
+ .   */
+ .  bool get_logfile(IN thread_id_t thread, 
+ .                   OUT char **fname,
+ .                   IN size_t fname_len)
  ```
  <font color=gray>*BAD*:
  ```
-  /*------------------------------------------------------
-   * Name: get_logfile
-   *
-   * Purpose:
-   * Retrieves the name of the logfile for a particular thread.
-   *
-   * Parameters:
-   * [thread    = which thread
-   * [OUT](IN]) fname     = where to store the logfile name
-   * [IN]  fname_len = the size of the fname buffer
-   *
-   * Returns:
-   * True if successful.
-   * False if no such thread exists.
-   *
-   * Side effects:
-   * None.
-   * ------------------------------------------------------
-   */
-  bool get_logfile(thread_id_t thread, char *fname, size_t fname_len)
+ .  /*------------------------------------------------------
+ .   * Name: get_logfile
+ .   *
+ .   * Purpose:
+ .   * Retrieves the name of the logfile for a particular thread.
+ .   *
+ .   * Parameters:
+ .   * [thread    = which thread
+ .   * [OUT](IN]) fname     = where to store the logfile name
+ .   * [IN]  fname_len = the size of the fname buffer
+ .   *
+ .   * Returns:
+ .   * True if successful.
+ .   * False if no such thread exists.
+ .   *
+ .   * Side effects:
+ .   * None.
+ .   * ------------------------------------------------------
+ .   */
+ .  bool get_logfile(thread_id_t thread, char *fname, size_t fname_len)
  ```
  </font>
 
 1. Use doxygen comments on all function and type declarations that are
 exported as part of the API.  For comments starting with `/**`,
 leave the rest of the first line empty, unless the entire comment is a
-single line.  Some examples:
+single line.  Some examples (ignore leading dots -- only there to work around GitHub markdown problems with leading spaces in literal blocks in list entries):
  ```
-  DR_API
-  /**
-   * Returns the entry point of the function with the given name in the module
-   * with the given base. Returns NULL on failure.
-   * \note Currently Windows only.
-   */
-  generic_func_t
-  dr_get_proc_address(IN module_handle_t lib, IN const char *name);
-
-  /**
-   * Data structure passed with a signal event.  Contains the machine
-   * context at the signal interruption point and other signal
-   * information.
-   */
-  typedef struct _dr_siginfo_t {
-      int sig;                /**< The signal number. */
-      void *drcontext;        /**< The context of the thread receiving the signal. */
-      dr_mcontext_t mcontext; /**< The machine state at the signal interruption point. */
-      siginfo_t siginfo;      /**< The signal information provided by the kernel. **/
-  } dr_siginfo_t;
+ .  DR_API
+ .  /**
+ .   * Returns the entry point of the function with the given name in the module
+ .   * with the given base. Returns NULL on failure.
+ .   * \note Currently Windows only.
+ .   */
+ .  generic_func_t
+ .  dr_get_proc_address(IN module_handle_t lib, IN const char *name);
+ .
+ .  /**
+ .   * Data structure passed with a signal event.  Contains the machine
+ .   * context at the signal interruption point and other signal
+ .   * information.
+ .   */
+ .  typedef struct _dr_siginfo_t {
+ .      int sig;                /**< The signal number. */
+ .      void *drcontext;        /**< The context of the thread receiving the signal. */
+ .      dr_mcontext_t mcontext; /**< The machine state at the signal interruption point. */
+ .      siginfo_t siginfo;      /**< The signal information provided by the kernel. **/
+ .  } dr_siginfo_t;
  ```
 
 1. <strong>NEVER</strong> check in commented-out code.  This is
@@ -280,10 +284,10 @@ especially with our all-lower-case variable and function naming scheme.
 
 1. Use `XXX` in comments to indicate code that
 could be optimized or something that may warrant re-examination later.
-Include the issue number using the syntax `i#<number>`.  For example:
+Include the issue number using the syntax `i#<number>`.  For example (ignore leading dots -- only there to work around GitHub markdown problems with leading spaces in literal blocks in list entries):
  ```
-  /* XXX i#391: this could be done more efficiently via ...
-   */
+ .  /* XXX i#391: this could be done more efficiently via ...
+ .   */
  ```
 
 1. Use `FIXME` in comments to indicate missing features that are required and not just optimizations or optional improvements (use `XXX` for those).
@@ -300,12 +304,12 @@ up the code.
   x = 4; /** NOCHECKIN: temporary debugging change */
  ```
 
-1. For banner comments that separate out groups of related functions, use the following style:
+1. For banner comments that separate out groups of related functions, use the following style (ignore leading dots -- only there to work around GitHub markdown problems with leading spaces in literal blocks in list entries):
  ```
-/****************************************************************************
- * Name for this group of functions
- */
-
+ .  /****************************************************************************
+ .   * Name for this group of functions
+ .   */
+ .
  ```
 
 
@@ -500,4 +504,3 @@ base `core/` directory.  If code must diverge for Windows versus
 Linux, provide an OS-independent interface documented
 in `core/os_shared.h` and implemented separately
 in `core/unix/` and `core/windows/`.
-
