@@ -291,17 +291,17 @@ Include the issue number using the syntax `i#<number>`.  For example (ignore lea
  ```
 
 1. Use `FIXME` in comments to indicate missing features that are required and not just optimizations or optional improvements (use `XXX` for those).
-Include the issue number using the syntax `i#<number>`.  For example:
+Include the issue number using the syntax `i#<number>`.  For example (ignore leading dots -- only there to work around GitHub markdown problems with leading spaces in literal blocks in list entries):
  ```
-  /* FIXME i#999: we do not yet handle a corner case where ...
-   */
+ .  /* FIXME i#999: we do not yet handle a corner case where ...
+ .   */
  ```
 
 1. Mark any temporary or unfinished code unsuitable for committing with a
 `NOCHECKIN` comment.  The `make/codereview.cmake` script will remind you to clean
 up the code.
  ```
-  x = 4; /** NOCHECKIN: temporary debugging change */
+  x = 4; /* NOCHECKIN: temporary debugging change */
  ```
 
 1. For banner comments that separate out groups of related functions, use the following style (ignore leading dots -- only there to work around GitHub markdown problems with leading spaces in literal blocks in list entries):
