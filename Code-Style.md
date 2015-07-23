@@ -145,12 +145,12 @@ application addresses that we're manipulating, have the value NULL, not 0.
 about errors and generate better code.  It is also required for the most
 efficient self-protection.  Use whenever possible.
 
-1. Place `**` prefixing variable names (C style), not suffixing type names
+1. Place `*` prefixing variable names (C style), not suffixing type names
 (Java style):
 
-  *GOOD*: `char **foo;`
+  *GOOD*: `char *foo;`
 
-  <font color=gray>*BAD*:  `char** foo;`</font>
+  <font color=gray>*BAD*:  `char* foo;`</font>
 
 1. In a struct, union, or class, list each field on its own line with its own type declaration, even when sharing the type of the prior field.  Similarly, declare global variables separately.  Local variables of the same type can optionally be combined on a line.
 
