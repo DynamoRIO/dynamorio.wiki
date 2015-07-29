@@ -504,3 +504,8 @@ base `core/` directory.  If code must diverge for Windows versus
 Linux, provide an OS-independent interface documented
 in `core/os_shared.h` and implemented separately
 in `core/unix/` and `core/windows/`.
+
+## C++
+
+
+1. While the core DynamoRIO library and API are C, we do support C++ clients and have some C++ tests and clients ourselves.  For broad compiler support we limit our code to C++98.
