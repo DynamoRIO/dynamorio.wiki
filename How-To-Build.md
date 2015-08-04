@@ -197,7 +197,14 @@ Switch from the gold linker to bfd:
 ln -sf arm-linux-androideabi-ld.bfd /mytooldir/android-ndk-21/bin/arm-linux-androideabi-ld
 ```
 
-Check out the sources as normal, and point at our toolchain CMake file:
+You'll need a cmake version of at least 3.0.2 -- otherwise you'll see this error:
+
+```
+System is unknown to cmake, create:
+Platform/Android to use this system, please send your config file to ...
+```
+
+Now check out the sources as normal, and point at our toolchain CMake file.
 
 ```
 $ git clone https://github.com/DynamoRIO/dynamorio.git
