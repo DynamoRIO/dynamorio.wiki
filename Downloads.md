@@ -14,9 +14,9 @@ Release Candidate 1 of the new 5.1.0 release can be directly accessed here:
 
 Links to the prior [5.0 release](https://github.com/DynamoRIO/dynamorio/releases/tag/release_5_0_0):
 
-  - DynamoRIO for Windows: ([DynamoRIO-Windows-5.0.0-9.zip](https://github.com/DynamoRIO/dynamorio/releases/download/release_5_0_0/DynamoRIO-Windows-5.0.0-9.zip))
+  - [DynamoRIO-Windows-5.0.0-9.zip](https://github.com/DynamoRIO/dynamorio/releases/download/release_5_0_0/DynamoRIO-Windows-5.0.0-9.zip)
 
-  - DynamoRIO for Linux: ([DynamoRIO-Linux-5.0.0-9.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_5_0_0/DynamoRIO-Linux-5.0.0-9.tar.gz))
+  - [DynamoRIO-Linux-5.0.0-9.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_5_0_0/DynamoRIO-Linux-5.0.0-9.tar.gz)
 
 Tutorials and talks:
 
