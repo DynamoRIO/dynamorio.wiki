@@ -35,7 +35,7 @@ hello world
 
 To build DynamoRIO on Windows, first install the following software.
 
-  - Visual Studio.  VS 2005, 2008, 2010, 2012, and 2013 are all supported.  If you use [Visual Studio Express](http://www.microsoft.com/visualstudio/en-us/products/2010-editions/visual-cpp-express), which is free, you will need to take extra steps in order to build as 64-bit, as by default Express only supports 32-bit.  You'll need to [configure it to use the 64-bit compiler from the SDK](http://stackoverflow.com/questions/1865069/how-to-compile-a-64-bit-application-using-visual-c-2010-express).
+  - Visual Studio.  VS 2010, 2012, and 2013 are all supported.  If you use [Visual Studio Express](http://www.microsoft.com/visualstudio/en-us/products/2010-editions/visual-cpp-express), which is free, you will need to take extra steps in order to build as 64-bit, as by default Express only supports 32-bit.  You'll need to [configure it to use the 64-bit compiler from the SDK](http://stackoverflow.com/questions/1865069/how-to-compile-a-64-bit-application-using-visual-c-2010-express).
   - [Windows SDK](http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=8279).  This link is for v7.1, there may be a more recent SDK.  (If you have the Professional version of Visual Studio instead of Express you should not need the SDK.)
   - [CMake](http://cmake.org/cmake/resources/software.html). 2.8.10+ is recommended (and required for VS 2010+). When prompted, we recommend adding it to your PATH.
   - Subversion.  We recommend either [TortoiseSVN](http://tortoisesvn.tigris.org/) or Cygwin svn.
@@ -224,13 +224,9 @@ If your Android system does not have a writable `/data/local/tmp` directory, you
 
 First, you need the compiler, linker, and associated tools.
 You must install either Visual Studio 2013, Visual Studio 2012, Visual Studio 2010,
-Visual Studio 2008, Visual
-Studio 2005, or the Vista SDK (6.1.6000) (with x64 libraries and compilers
+or the Vista SDK (6.1.6000) (with x64 libraries and compilers
 if you want to build for 64-bit, of course: including those is NOT the default
-for a Visual Studio install!).  If using Visual Studio 2005,
-you'll need Visual Studio 2005 Service Pack 1 to build the tests; if not
-building the tests, the service pack is not needed.
-The Vista SDK is missing MFC libraries and cannot be used to build DRstats
+for a Visual Studio install!).  The Vista SDK is missing MFC libraries and cannot be used to build DRstats
 (unless you have a Visual Studio 98 installation, in which case point the
 VSROOT environment variable at it).   For that reason, Visual Studio is
 preferred.  However, the Vista SDK can be used to build everything else, so
@@ -319,7 +315,7 @@ export PRE_VS_PATH=$PATH
 
 # pass 0 to not use 8.x, and 0 in 2nd arg to not use 7.1
 function set_SDKROOT2 {
-    1. VS2008 puts rc and mc in 64-bit ProgFiles/MS SDKs
+    # VS2008 puts rc and mc in 64-bit ProgFiles/MS SDKs
     export SDK2_SFX_INC=""
     export SDK2_SFX_LIB_X86=""
     export SDK2_SFX_LIB_X64="/x64"
@@ -344,73 +340,6 @@ function set_SDKROOT2 {
     fi
 }
 
-# VS6 VC98
-function compilerVS6 {
-    ninja_x86
-    export VS6ROOT=`cygpath -ms /e/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio`
-    export INCLUDE="${VS6ROOT}/VC98/INCLUDE"\;"${VS6ROOT}/VC98/MFC/INCLUDE"\;"${VS6ROOT}/ATL/Include"
-    export LIB="${VS6ROOT}/VC98/Lib"\;"${VS6ROOT}/VC98/MFC/Lib"
-    1. cmake bails if don't have LIBPATH set, though we don't need it
-    export LIBPATH="${VS6ROOT}/VC98/MFC/Lib"
-    1. put prior to /usr/bin for link.exe to beat out cygwin link.exe
-    export PATH=`cygpath -u ${VS6ROOT}/VC98/Bin`:`cygpath -u ${VS6ROOT}/Common/MSDev98/Bin`:${PRE_VS_PATH}
-}
-
-function compilerVS2005_32 {
-    set_SDKROOT2 0 0
-    export CMAKEGEN="Visual Studio 8 2005"
-    export CMAKEGEN64="Visual Studio 8 2005 Win64"
-    export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 8`
-    ninja_x86
-    export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT}/VC/PlatformSDK/Include"
-    export LIB="${SDKROOT}/VC/LIB"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib"\;"${SDKROOT}/VC/atlmfc/lib"
-    1. cmake bails if don't have LIBPATH set, though we don't need it
-    export LIBPATH="${SDKROOT}/VC/atlmfc/lib"
-    1. put prior to /usr/bin for link.exe to beat out cygwin link.exe
-    export PATH=`cygpath -u ${SDKROOT}/VC/Bin`:`cygpath -u ${SDKROOT}/Common7/Tools/Bin`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
-}
-
-function compilerVS2005_64 {
-    set_SDKROOT2 0 0
-    export CMAKEGEN="Visual Studio 8 2005"
-    export CMAKEGEN64="Visual Studio 8 2005 Win64"
-    export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 8`
-    ninja_x64
-    export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT}/VC/PlatformSDK/Include"
-    export LIB="${SDKROOT}/VC/LIB/amd64"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib/AMD64"\;"${SDKROOT}/VC/atlmfc/lib/amd64"
-    export LIBPATH="${SDKROOT}/VC/atlmfc/lib/amd64"
-    1. We need Common7/IDE for 32-bit mspdb*.dll for cross-compiler used by cmake
-    export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT}/Common7/Tools/Bin`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
-}
-
-function compilerVS2008_32 {
-    set_SDKROOT2 0 0
-    export CMAKEGEN="Visual Studio 9 2008"
-    export CMAKEGEN64="Visual Studio 9 2008 Win64"
-    export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 9.0`
-    ninja_x86
-    export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"
-    export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X86}"\;"${SDKROOT}/VC/LIB"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib"\;"${SDKROOT}/VC/atlmfc/lib"
-    1. cmake bails if don't have LIBPATH set, though we don't need it
-    export LIBPATH="${SDKROOT}/VC/atlmfc/lib"
-    1. put prior to /usr/bin for link.exe to beat out cygwin link.exe
-    1. VS2008 puts rc and mc in 64-bit ProgFiles/MS SDKs
-    export PATH=`cygpath -u ${SDKROOT}/VC/Bin`:`cygpath -u ${SDKROOT2}/Bin`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
-}
-
-function compilerVS2008_64 {
-    set_SDKROOT2 0 0
-    export CMAKEGEN="Visual Studio 9 2008"
-    export CMAKEGEN64="Visual Studio 9 2008 Win64"
-    export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 9.0`
-    ninja_x64
-    export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"
-    export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X64}"\;"${SDKROOT}/VC/LIB/amd64"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib/AMD64"\;"${SDKROOT}/VC/atlmfc/lib/amd64"
-    export LIBPATH="${SDKROOT}/VC/atlmfc/lib/amd64"
-    1. We need Common7/IDE for 32-bit mspdb*.dll for cross-compiler used by cmake
-    export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT2}/Bin/x64`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
-}
-
 function compilerVS2010_32 {
     set_SDKROOT2 0 1
     export CMAKEGEN="Visual Studio 10"
@@ -419,10 +348,10 @@ function compilerVS2010_32 {
     ninja_x86
     export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"
     export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X86}"\;"${SDKROOT}/VC/LIB"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib"\;"${SDKROOT}/VC/atlmfc/lib"
-    1. cmake bails if don't have LIBPATH set, though we don't need it
+    # cmake bails if don't have LIBPATH set, though we don't need it
     export LIBPATH="${SDKROOT}/VC/atlmfc/lib"
-    1. put prior to /usr/bin for link.exe to beat out cygwin link.exe
-    1. VS2008 puts rc and mc in 64-bit ProgFiles/MS SDKs
+    # put prior to /usr/bin for link.exe to beat out cygwin link.exe
+    # VS2008 puts rc and mc in 64-bit ProgFiles/MS SDKs
     export PATH=`cygpath -u ${SDKROOT}/VC/Bin`:`cygpath -u ${SDKROOT2}/Bin`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
 }
 
@@ -435,7 +364,7 @@ function compilerVS2010_64 {
     export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"
     export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X64}"\;"${SDKROOT}/VC/LIB/amd64"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib/AMD64"\;"${SDKROOT}/VC/atlmfc/lib/amd64"
     export LIBPATH="${SDKROOT}/VC/atlmfc/lib/amd64"
-    1. We need Common7/IDE for 32-bit mspdb*.dll for cross-compiler used by cmake
+    # We need Common7/IDE for 32-bit mspdb*.dll for cross-compiler used by cmake
     export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT}/VC/Bin`:`cygpath -u ${SDKROOT2}/Bin/x64`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
 }
 
@@ -447,10 +376,10 @@ function compilerVS2012_32 {
     ninja_x86
     export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"\;"${SDKROOT2}/Include/winrt"
     export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X86}"\;"${SDKROOT}/VC/LIB"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib"\;"${SDKROOT}/VC/atlmfc/lib"
-    1. cmake bails if don't have LIBPATH set, though we don't need it
+    # cmake bails if don't have LIBPATH set, though we don't need it
     export LIBPATH="${SDKROOT}/VC/atlmfc/lib"
-    1. put prior to /usr/bin for link.exe to beat out cygwin link.exe
-    1. VS2012 puts rc and mc in 32-bit ProgFiles/Windows Kits
+    # put prior to /usr/bin for link.exe to beat out cygwin link.exe
+    # VS2012 puts rc and mc in 32-bit ProgFiles/Windows Kits
     export PATH=`cygpath -u ${SDKROOT}/VC/Bin`:`cygpath -u ${SDKROOT2}/bin/x86`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
 }
 
@@ -463,7 +392,7 @@ function compilerVS2012_64 {
     export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"\;"${SDKROOT2}/Include/winrt"
     export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X64}"\;"${SDKROOT}/VC/LIB/amd64"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib/AMD64"\;"${SDKROOT}/VC/atlmfc/lib/amd64"
     export LIBPATH="${SDKROOT}/VC/atlmfc/lib/amd64"
-    1. We need Common7/IDE for 32-bit mspdb*.dll for cross-compiler used by cmake
+    # We need Common7/IDE for 32-bit mspdb*.dll for cross-compiler used by cmake
     export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT}/VC/Bin`:`cygpath -u ${SDKROOT2}/bin/x64`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
 }
 
@@ -475,10 +404,10 @@ function compilerVS2013_32 {
     ninja_x86
     export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"\;"${SDKROOT2}/Include/winrt"
     export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X86}"\;"${SDKROOT}/VC/LIB"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib"\;"${SDKROOT}/VC/atlmfc/lib"
-    1. cmake bails if don't have LIBPATH set, though we don't need it
+    # cmake bails if don't have LIBPATH set, though we don't need it
     export LIBPATH="${SDKROOT}/VC/atlmfc/lib"
-    1. put prior to /usr/bin for link.exe to beat out cygwin link.exe
-    1. VS2013 puts rc and mc in 32-bit ProgFiles/Windows Kits
+    # put prior to /usr/bin for link.exe to beat out cygwin link.exe
+    # VS2013 puts rc and mc in 32-bit ProgFiles/Windows Kits
     export PATH=`cygpath -u ${SDKROOT}/VC/Bin`:`cygpath -u ${SDKROOT2}/bin/x86`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
 }
 
@@ -491,7 +420,7 @@ function compilerVS2013_64 {
     export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"\;"${SDKROOT2}/Include/winrt"
     export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X64}"\;"${SDKROOT}/VC/LIB/amd64"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib/AMD64"\;"${SDKROOT}/VC/atlmfc/lib/amd64"
     export LIBPATH="${SDKROOT}/VC/atlmfc/lib/amd64"
-    1. We need the base VC/Bin/ for 32-bit mspdb*.dll for cross-compiler used by cmake
+    # We need the base VC/Bin/ for 32-bit mspdb*.dll for cross-compiler used by cmake
     export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT2}/bin/x64`:`cygpath -u ${SDKROOT}/VC/Bin`:${PRE_VS_PATH}
 }
 
@@ -499,12 +428,8 @@ if test -e /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 12.0; then
     compilerVS2013_32
 elif test -e /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 11.0; then
     compilerVS2012_32
-elif test -e /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 10.0; then
-    compilerVS2010_32
-elif test -e "$SDKROOT2"; then
-    compilerVS2008_32
 else
-    compilerVS2005_32
+    compilerVS2010_32
 fi
 ```
 
@@ -559,7 +484,7 @@ cd build
 cmake-gui ..
 ```
 
-Press Configure.  On Windows, select **Visual Studio 10**, **Visual Studio 9 2008** or **Visual Studio 8 2005**.  On Linux, select **Unix Makefiles**.
+Press Configure.  On Windows, select **Visual Studio 12 2013**, **Visual Studio 11 2012** or **Visual Studio 10 2010**.  On Linux, select **Unix Makefiles**.
 
 If you are using CMake 2.6 on Windows, the application is named
 `CMakeSetup` instead of `cmake-gui`.  If you are on Linux, `ccmake`, a
@@ -865,7 +790,7 @@ ctest -V -S c:/mycheckout/suite/runsuite.cmake,use_ninja
 
 ### Using Ninja With Pre-7.0 SDK
 
-For building release packages we use Visual Studio 2008, to support running on older Windows versions.  It's best to pair it with a pre-7.0 SDK, but Ninja runs into a problem there running `rc.exe`:
+If you end up using the (no longer officially supported) Visual Studio 2008, it's best to pair it with a pre-7.0 SDK, but Ninja runs into a problem there running `rc.exe`:
 
 ```
 fatal error RC1106: invalid option: -ologo
