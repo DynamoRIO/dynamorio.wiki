@@ -225,11 +225,12 @@ It's best to sanity-check on all platforms we support: XP32, 2003, XP64, and {Vi
 Tag the release point:
 
 ```
-git tag release_6.0.0 b205528
+git tag release_6_0_0 b205528
 git push origin --tags
 ```
 
-Then make a new release on github at https://github.com/DynamoRIO/drmemory/releases.
+Then make a new release on github at https://github.com/DynamoRIO/dynamorio/releases.  Point at the precise changelist version in the online source viewer (look at prior releases for examples).
+
 Update Downloads.wiki.
 
 Then commit to the top-level CMakeLists.txt (yes, *after* the tag) to update the line that sets `VERSION_NUMBER_DEFAULT`, the line that sets `OLDEST_COMPATIBLE_VERSION_DEFAULT`, and the release changelist.
