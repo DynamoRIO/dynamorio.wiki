@@ -12,7 +12,7 @@ The [6.0 release](https://github.com/DynamoRIO/dynamorio/releases/tag/release_6_
 
   - [DynamoRIO-Linux-6.0.0-6.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_6_0_0/DynamoRIO-Linux-6.0.0-6.tar.gz)
 
-  - [DynamoRIO-ARM-Linux-EABIHF-6.0.0-6.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_6_0_0/DynamoRIO-ARM-Linux-EABI-6.0.0-6.tar.gz)
+  - [DynamoRIO-ARM-Linux-EABIHF-6.0.0-6.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_6_0_0/DynamoRIO-ARM-Linux-EABIHF-6.0.0-6.tar.gz)
 
   - [DynamoRIO-ARM-Linux-EABI-6.0.0-6.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_6_0_0/DynamoRIO-ARM-Linux-EABI-6.0.0-6.tar.gz)
 
