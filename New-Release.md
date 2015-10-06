@@ -14,58 +14,181 @@ When incrementing the major and minor versions, changes may need to be made to t
 
 Be sure to use doxygen >= 1.8.1 for high-quality documentation.  On Windows, use a non-Cygwin build (I use ftp://ftp.stack.nl/pub/users/dimitri/doxygen-1.8.1.1.windows.bin.zip, with doxygen.exe placed in /usr/local/bin: see [issue 815](https://code.google.com/p/dynamorio/issues/detail?id=815)).
 
-Build using package.cmake:
+We now use bundle Dr. Memory into our DynamoRIO builds.
 
-```
-ctest -V -S ../withwiki/trunk/make/package.cmake,build=1\;version=4.0.0
-ctest -V -S e:/derek/dr/withwiki/trunk/make/package.cmake,build=1\;version=4.0.0
-```
+Due to the exposed source paths in Dr. Memory malloc replacement, we use professional-looking source paths with top-level names set up like so:
 
-Be sure to build the Windows package with Visual Studio 2008 so that the tools run on Windows 2000 (see [issue 1029](https://github.com/DynamoRIO/dynamorio/issues#issue/1029)).  If 2008 is not the latest installed on your machine, use:
-
+Linux:
 ```
-compilerVS2008_32
-ctest -V -S e:/derek/dr/withwiki/trunk/make/package.cmake,build=1\;version=4.0.0\;generator=Visual\ Studio\ 9\ 2008
+ln -s /work/dr/git/src /dynamorio_package
+ln -s /work/drmemory/git/src /drmemory_package
 ```
 
-# Sanity Checks
+Windows:
+```
+cd /d
+cmd /c mklink /J dynamorio_package 'd:\derek\dr\git\src'
+cmd /c mklink /J drmemory_package 'd:\derek\drmemory\git\src'
+```
+
+Build using package.cmake as follows, replacing the build=, tool_build=, and package name as appropriate.  First update to the latest source version in the dynamorio_package and drmemory_package directories.
+
+Windows:
+```
+compilerVS2010_32
+cd ~/dr/build_package/
+ctest -V -S d:/dynamorio_package/make/package.cmake,build=6\;version=6.0.0\;cacheappend=OLDEST_COMPATIBLE_VERSION:STRING=600\;cpackappend=set\(CPACK_PACKAGE_FILE_NAME\ DynamoRIO-Windows-6.0.0-6\)\;invoke=d:/drmemory_package/package.cmake\;drmem_only\;tool_build=4\;cacheappend=TOOL_VERSION_NUMBER:STRING=1.9.0\;cacheappend=DRMF_VERSION:STRING=1.0.0\;use_ninja
+```
+
+Linux:
+```
+cd /work/dr/build_package/
+ctest -V -S /dynamorio_package/make/package.cmake,build=6\;version=6.0.0\;cacheappend=OLDEST_COMPATIBLE_VERSION:STRING=600\;cpackappend=set\(CPACK_PACKAGE_FILE_NAME\ DynamoRIO-Linux-6.0.0-6\)\;invoke=/drmemory_package/package.cmake\;drmem_only\;tool_build=4\;cacheappend=TOOL_VERSION_NUMBER:STRING=1.9.0\;cacheappend=DRMF_VERSION:STRING=1.0.0
+```
+
+ARM eabihf:
+```
+cd /work/dr/build_package/
+ctest -D CMAKE_SYSTEM_PROCESSOR=arm -V -S /dynamorio_package/make/package.cmake,build=6\;version=6.0.0\;no64\;cacheappend=OLDEST_COMPATIBLE_VERSION:STRING=600\;cacheappend=TARGET_ABI=linux-gnueabihf\;cacheappend=CMAKE_TOOLCHAIN_FILE=/work/dr/git/src/make/toolchain-arm32.cmake\;cpackappend=set\(CPACK_PACKAGE_FILE_NAME\ DynamoRIO-ARM-Linux-EABIHF-6.0.0-6\)
+```
+
+ARM eabi:
+```
+cd /work/dr/build_package/
+ctest -D CMAKE_SYSTEM_PROCESSOR=arm -V -S /dynamorio_package/make/package.cmake,build=6\;version=6.0.0\;no64\;cacheappend=OLDEST_COMPATIBLE_VERSION:STRING=600\;cacheappend=TARGET_ABI=linux-gnueabi\;cacheappend=CMAKE_TOOLCHAIN_FILE=/work/dr/git/src/make/toolchain-arm32.cmake\;cpackappend=set\(CPACK_PACKAGE_FILE_NAME\ DynamoRIO-ARM-Linux-EABI-6.0.0-6\)
+```
+
+Android:
+```
+cd /work/dr/build_package/
+/extsw/pkgs/cmake/exports-3.2.0/bin/ctest -D CMAKE_SYSTEM_PROCESSOR=arm -V -S /dynamorio_package/make/package.cmake,build=7\;version=6.0.0\;no64\;cacheappend=OLDEST_COMPATIBLE_VERSION:STRING=600\;cacheappend=CMAKE_TOOLCHAIN_FILE=/work/dr/git/src/make/toolchain-android.cmake\;cacheappend=ANDROID_TOOLCHAIN=/work/toolchain/android-ndk-21\;cpackappend=set\(CPACK_PACKAGE_FILE_NAME\ DynamoRIO-ARM-Android-EABI-6.0.0-6\)
+```
+
+# Per-Platform Testing
 
 Perform at least the "README test" on all platforms: paste the commands from the README into your shell and make sure they behave as expected.
 
-Since samples aren't in suite I often test them (with release and debug), along with our built-in tools:
+Since the samples with their SHOW_RESULTS interactive setting aren't in our test suite I often test them (with release and debug), along with our built-in tools.  Also test building the samples, which is difficult for our test suite to test.
+
+For Linux:
 ```
-for i in samples/bin64/**.so; do echo -e "\n===============\n$i"; bin64/drrun -c $i -- ls; bin64/drrun -debug -c $i -- ls; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin64/**.log
-for i in samples/bin32/**.so; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- /work/dr/test/hello; bin32/drrun -debug -c $i -- /work/dr/test/hello; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin32/**.log
-grep -i error /tmp/OUT
+for ops in "" -debug; do bin32/drrun $ops -c samples/bin32/libbbsize.so -- /work/dr/test/hello; done
+for ops in "" -debug; do bin64/drrun $ops -c samples/bin64/libbbsize.so -- ls; done
+for i in samples/bin64/*.so; do echo -e "\n===============\n$i"; bin64/drrun -c $i -- ls; bin64/drrun -debug -c $i -- ls; done 2>&1 | tee /tmp/OUT64 ; ls -lt samples/bin64/*.log
+grep -i error /tmp/OUT64
+grep -c Starting /tmp/OUT64
+grep -c Stopping /tmp/OUT64
+for i in samples/bin32/*.so; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- /work/dr/test/hello; bin32/drrun -debug -c $i -- /work/dr/test/hello; done 2>&1 | tee /tmp/OUT32 ; ls -lt samples/bin32/*.log
+grep -i error /tmp/OUT32
+grep -c Starting /tmp/OUT32
+grep -c Stopping /tmp/OUT32
+for i in drmemory/drmf/samples/bin64/*.so; do echo -e "\n===============\n$i"; bin64/drrun -c $i -- ls; bin64/drrun -debug -c $i -- ls; done 2>&1 | tee /tmp/OUT64B
+for i in drmemory/drmf/samples/bin32/*.so; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- /work/dr/test/hello; bin32/drrun -debug -c $i -- /work/dr/test/hello; done 2>&1 | tee /tmp/OUT32B
+grep -i error /tmp/OUT32*
 bin32/drrun -t drcov -- /work/dr/test/hello
-bin64/drrun -t drcov -- /work/dr/test/hello64
 head drcov*.log
 tools/bin32/drcov2lcov --dir . --output drcov.out
+grep -A 10 hello drcov.out 
+rm drcov*.log
+bin64/drrun -t drcov -- /work/dr/test/hello64
+head drcov*.log
+tools/bin64/drcov2lcov --dir . --output drcov.out
+grep -A 10 hello drcov.out 
 rm drcov*.log
 bin32/drrun -t drltrace -- /work/dr/test/hello
 bin64/drrun -t drltrace -- /work/dr/test/hello64
+bin32/drrun -t drmemory -- /work/dr/test/hello
+bin32/drrun -t drmemory_light -- /work/dr/test/hello
+
+mkdir ../build_samples
+cd ../build_samples
+cmake -DDynamoRIO_DIR=$PWD/../DynamoRIO-Linux-6.0.0-6/cmake/ ../DynamoRIO-Linux-6.0.0-6/samples
+make -j8
+../DynamoRIO-Linux-6.0.0-6/bin64/drrun -c bin/libbbcount.so -- ls
+
+mkdir ../build_drmf
+cd ../build_drmf
+cmake -DDynamoRIO_DIR=$PWD/../DynamoRIO-Linux-6.0.0-6/cmake/ -DDrMemoryFramework_DIR=$PWD/../DynamoRIO-Linux-6.0.0-6/drmemory/drmf/ ../DynamoRIO-Linux-6.0.0-6/drmemory/drmf/samples
+make
+../DynamoRIO-Linux-6.0.0-6/bin64/drrun -c bin/libstrace.so -- ls
+```
+
+For Android:
+
+```
+tar xzf DynamoRIO-ARM-Android-EABI-6.0.0-3
+adb push DynamoRIO-ARM-Android-EABI-6.0.0-3 /data/local/tmp/DynamoRIO-ARM-Android-EABI-6.0.0-3
+
+<in abb shell>
+for ops in "" -debug; do bin32/drrun $ops -c samples/bin32/libbbsize.so -- ../hello.android; done
+for i in samples/bin32/*.so; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- ../hello.android; bin32/drrun -debug -c $i -- ../hello.android; done > ../OUT32 2>&1 ; ls -l samples/bin32/*.log
+more ../OUT32
+grep -i error ../OUT32
+grep -c Starting ../OUT32
+grep -c Stopping ../OUT32
+bin32/drrun -t drcov -- ../hello.android
+
+adb pull /data/local/tmp/DynamoRIO-ARM-Android-EABI-6.0.0-3/drcov.hello.android.28748.0000.proc.log
+head drcov*.log
+DynamoRIO-Linux-6.0.0-3/tools/bin32/drcov2lcov -dir . -pathmap /data/local/tmp/hello.android /extsw/android/test/hello-android -output drcov.out
+grep -A 10 hello drcov.out 
+rm drcov*.log
 ```
 
 For testing 32-bit on a 64-bit kernel I usually have a 32-bit hello, world app sitting around.
 
-For Windows:
-
+For Windows (substitute notepad for calc on win10):
 ```
-for i in samples/bin64/**.dll; do echo -e "\n===============\n$i"; bin64/drrun -c $i -- d:/derek/dr/test/hello64.exe; bin64/drrun -debug -c $i -- d:/derek/dr/test/hello64.exe; done 2>&1 | tee /tmp/OUT; ls -lt samples/bin64/**.log
-for i in samples/bin32/**.dll; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- d:/derek/dr/test/hello.exe; bin32/drrun -debug -c $i -- d:/derek/dr/test/hello.exe; done 2>&1 | tee /tmp/OUT ; ls -lt samples/bin32/**.log
+for ops in "" -debug; do for arch in 32 64; do bin${arch}/drrun.exe $ops -c samples/bin${arch}/bbsize.dll -- calc; done; done
+<on pre-vista, open calc help for each and test all features: popup, link, etc.>
+bin32/drrun.exe -debug -stderr_mask 15 -c samples/bin32/bbsize.dll -- c:/derek/hello.exe
+bin64/drrun.exe -debug -stderr_mask 15 -c samples/bin64/bbsize.dll -- c:/derek/hello64.exe
+for i in samples/bin64/*.dll; do echo -e "\n===============\n$i"; bin64/drrun -c $i -- c:/derek/hello64.exe; bin64/drrun -debug -c $i -- c:/derek/hello64.exe; done 2>&1 | tee /tmp/OUT64; ls -lt samples/bin64/*.log
+<ignore dynamorio.dll>
+grep -i error /tmp/OUT64
+grep -c Starting /tmp/OUT64
+grep -c Stopping /tmp/OUT64
+head samples/bin64/*.log
+for i in samples/bin32/*.dll; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- c:/derek/hello.exe; bin32/drrun -debug -c $i -- c:/derek/hello.exe; done 2>&1 | tee /tmp/OUT32 ; ls -lt samples/bin32/*.log
+<ignore dynamorio.dll>
+grep -i error /tmp/OUT32
+grep -c Starting /tmp/OUT32
+grep -c Stopping /tmp/OUT32
+head samples/bin32/*.log
+for i in drmemory/drmf/samples/bin64/*.dll; do echo -e "\n===============\n$i"; bin64/drrun -c $i -- c:/derek/hello64.exe; bin64/drrun -debug -c $i -- c:/derek/hello64.exe; done 2>&1 | tee /tmp/OUT64B
+for i in drmemory/drmf/samples/bin32/*.dll; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- c:/derek/hello.exe; bin32/drrun -debug -c $i -- c:/derek/hello.exe; done 2>&1 | tee /tmp/OUT32B
+grep -i error /tmp/OUT32*
 bin64/drconfig.exe -ops "-stderr_mask 15" -client samples/bin64/bbcount.dll "" 0 -reg calc.exe
 bin64/drinject.exe -- calc
 bin64/drconfig.exe -unreg calc.exe
 bin32/drconfig.exe -ops "-stderr_mask 15" -client samples/bin32/bbcount.dll "" 0 -reg calc.exe
 bin32/drinject.exe -- calc
 bin32/drconfig.exe -unreg calc.exe
-bin32/drrun.exe -t drcov -- d:/derek/dr/test/hello.exe
-bin64/drrun.exe -t drcov -- d:/derek/dr/test/hello64.exe
+bin32/drrun.exe -t drcov -- c:/derek/hello.exe
+bin64/drrun.exe -t drcov -- c:/derek/hello64.exe
 head drcov*.log
 tools/bin32/drcov2lcov.exe --dir . --output drcov.out
+grep -A 10 hello drcov.out
 rm drcov*.log
-bin32/drrun.exe -t drltrace -- d:/derek/dr/test/hello.exe
-bin64/drrun.exe -t drltrace -- d:/derek/dr/test/hello64.exe
+bin32/drrun.exe -t drltrace -- c:/derek/hello.exe
+bin64/drrun.exe -t drltrace -- c:/derek/hello64.exe
+bin32/drrun.exe -t drstrace -- c:/derek/hello.exe
+bin64/drrun.exe -t drstrace -- c:/derek/hello64.exe
+bin32/drrun.exe -t drmemory -- c:/derek/hello.exe
+bin32/drrun.exe -t drmemory_light -- notepad
+bin32/drrun.exe -t handle_leaks -- c:/derek/hello.exe
+
+mkdir ../build_samples
+cd ../build_samples
+cmake -GNinja -DDynamoRIO_DIR=c:/derek/DynamoRIO-Windows-6.0.0-6/cmake/ ../DynamoRIO-Windows-6.0.0-6/samples
+ninja
+../DynamoRIO-Windows-6.0.0-6/bin32/drrun -c bin/bbcount.dll -- notepad
+
+mkdir ../build_drmf
+cd ../build_drmf
+cmake -GNinja -DDynamoRIO_DIR=c:/derek/DynamoRIO-Windows-6.0.0-6/cmake/ -DDrMemoryFramework_DIR=c:/derek/DynamoRIO-Windows-6.0.0-6/drmemory/drmf/ ../DynamoRIO-Windows-6.0.0-6/drmemory/drmf/samples
+ninja
+../DynamoRIO-Windows-6.0.0-6/bin32/drrun -c bin/strace.dll -- notepad
 ```
 
 On Windows, test the statistics GUI with a moderately large app, like calc,
@@ -95,27 +218,21 @@ bin64/drconfig.exe -unreg calc.exe
 bin64/drconfig.exe -syswide_off
 ```
 
-Also it's good to sanity-check on all platforms: 2K (I ignore NT these days), XP32, 2003, XP64, Vista32, Vista64, Win732, Win764, for Windows.  For Linux, check at least one Ubuntu and one Fedora platform, ideally both 32-bit kernel and 64-bit kernel.
+It's best to sanity-check on all platforms we support: XP32, 2003, XP64, and {Vista, Win7, Win8, Win8.1, Win10} X {32-bit kernel, 64-bit kernel} for Windows.  For Linux, check at least one Ubuntu and one Fedora platform.
 
-Verify there are no weird libc symbol imports on Linux: I often build w/ an old gcc and compare imports.  I used to have access to some old linux distros with old glibc for sanity checks.
+# Tag and Post
 
-# Upload Packages
-
-I use googlecode_upload.py rather than manually through a browser.
-
-Examples:
-```
-googlecode_upload.py -s "API for building Windows tools" -p dynamorio -u <your-username> -l Featured,Type-Archive,OpSys-Windows DynamoRIO-Windows-2.2.0-1.zip
-googlecode_upload.py -s "API for building Linux tools" -p dynamorio -u <your-username> -l Featured,Type-Archive,OpSys-Linux DynamoRIO-Linux-2.2.0-2.tar.gz
-```
-
-Then I mark the prior releases as no longer "Featured".
-
-Update the subversion tag:
+Tag the release point:
 
 ```
-svn copy -r 2209 https://dynamorio.googlecode.com/svn/trunk https://dynamorio.googlecode.com/svn/tags/release_4_1_0 -m "release of API version 4.1.0"
+git tag release_6.0.0 b205528
+git push origin --tags
 ```
+
+Then make a new release on github at https://github.com/DynamoRIO/drmemory/releases.
+Update Downloads.wiki.
+
+Then commit to the top-level CMakeLists.txt (yes, *after* the tag) to update the line that sets `VERSION_NUMBER_DEFAULT`, the line that sets `OLDEST_COMPATIBLE_VERSION_DEFAULT`, and the release changelist.
 
 # Update Documentation
 
