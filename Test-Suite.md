@@ -13,7 +13,7 @@ ensure we're covering corner cases.
 The tests in suite/tests/ are divided into different directories according
 to type of test:
 
- - client-interface/ = tests of the API
+ - client-interface/ = tests of the regular client API
  - api/ = tests using the IR to test decoding and encoding, and a test of the start/stop interface
  - common/ = cross-platform basic test applications
  - linux/ = Linux-specific tests
@@ -135,11 +135,7 @@ On Windows, runsuite.cmake assumes that the environment variables are
 set up for building, just like when configuring a single build
 directory.  The script will change from 32-bit to 64-bit and vice
 versa when necessary; to do so, it assumes the typical Visual Studio
-layout of `amd64` subdirectories.  The script currently only supports
-the Unix Makefiles target and requires a version of `make.exe` and of
-`cp.exe`.  We normally run it within a Cygwin shell.  Since this suite
-is meant only for developer use we do not plan to support other
-generators or tools unless a new developer requests them.
+layout of 64-bit subdirectories.
 
 The runsuite.cmake script is meant to be executed from an empty directory.
 It creates a subdirectory for each build in the suite.  Use `ctest -S` to
@@ -159,7 +155,7 @@ We recommend using Ninja, in which case pass the use_ninja parameter:
   ctest -S ../dynamorio/suite/runsuite.cmake,use_ninja
 ```
 
-You can pass -V to ctest to see the results as the test suite runs.  Note
+You can pass -V (or -VV for more output) to ctest to see the results as the test suite runs.  Note
 that it is normal to have ctest output strings such as "No tests were
 found!!!" as we have builds for which we run no tests (particularly in the
 short suite).  It is also expected to have an error at the end of the
@@ -211,75 +207,13 @@ REMOTE_WINDOWS variable must be set to properly convert paths:
 
 The comments at the top of runsuite_ssh.cmake describe additional options.
 
-## Known Test Failures
+## Test Failures
 
-Unfortunately our test suite is not as clean as it could be.  We have a
-number of known test failures on Windows and temporarily-disabled tests on
-both platforms.  The causes include:
+Unfortunately our test suite is not as clean as it could be.  Some tests can be flaky and while they pass on the machines of the existing developers and on our automated test machines, they may fail occasionally on a new machine.  Please search the issue tracker before filing a new issue to see if a test failure has already been seen once before.  We welcome contributions to fix flaky tests.
 
- - Non-deterministic test output
- - Tests that don't build (e.g., for ARCH=x64: see [issue 16](https://github.com/DynamoRIO/dynamorio/issues#issue/16))
- - Incorrect or incomplete test output templates
- - Bugs in the core that we have not had the time to fix
+## Missing Tests
 
-Here are the expected results for the short suite on 64-bit Linux that
-supports running 32-bit applications (the output prior to the RESULTS line
-can be ignored):
-
-```
-> ctest -S /work/opensource/withwiki/trunk/suite/runsuite.cmake
-
-No tests were found!!!
-No tests were found!!!
-No tests were found!!!
-No tests were found!!!
-No tests were found!!!
-No tests were found!!!
-### ============================================
-
-RESULTS
-
-debug-external-32: build successful; no tests for this build
-debug-external-64: build successful; no tests for this build
-debug-internal-32: all 83 tests passed
-debug-internal-64: all 82 tests passed
-release-external-32: build successful; no tests for this build
-release-external-64: build successful; no tests for this build
-vmsafe-debug-internal-32: build successful; no tests for this build
-vps-debug-internal-32: build successful; no tests for this build
-```
-
-And on 64-bit Windows XP:
-
-```
-> ctest -S ../withwiki/trunk/suite/runsuite.cmake
-No tests were found!!!
-No tests were found!!!
-No tests were found!!!
-No tests were found!!!
-No tests were found!!!
-No tests were found!!!
-### ============================================
-
-RESULTS
-
-debug-external-32: build successful; no tests for this build
-debug-external-64: build successful; no tests for this build
-debug-internal-32: 90 tests passed, **** 2 tests failed: ****
-        code_api|win32.reload 
-        code_api|security-win32.hooker 
-debug-internal-64: 67 tests passed, **** 3 tests failed: ****
-        code_api|security-win32.apc-shellcode 
-        code_api|security-common.TestAllocWE 
-        code_api|security-common.TestMemProtChg 
-release-external-32: build successful; no tests for this build
-release-external-64: build successful; no tests for this build
-vmsafe-debug-internal-32: build successful; no tests for this build
-vps-debug-internal-32: build successful; no tests for this build
-```
-
-
-Test failures that are filed as Issues:
+Some features that were tested in our pre-cmake infrastructure have not been ported to cmake.  We welcome contributions in this area:
 
  - Issue 120: port runall test infrastructure to cmake.  This is needed to properly run all tests that use notepad or calc on Windows (these tests are currently disabled so they do not show up as failures):
     - client-interface/cbr2
@@ -291,40 +225,8 @@ Test failures that are filed as Issues:
     - all runall/ tests
 
  - Issue 16: tests not building or updated properly for X64.  Such tests include (these tests are currently disabled so they do not show up as failures):
-    - security-linux/stacktest
-    - security-common/selfmod-big
-    - security-common/selfmod2
-    - security-common/vbjmp-rac-test
-    - win32/except
-    - win32/getthreadcontext
-    - win32/hooker-secur32
-    - win32/hookerfirst
-    - win32/nativeexec
-    - win32/rsbtest
-    - win32/setcxtsyscall
-    - win32/setthreadcontext
-    - win32/tls
-    - security-win32/aslr-ind
-    - security-win32/codemod-threads
-    - security-win32/except-thread
-    - security-win32/except-execution
-    - security-win32/gbop-test
-    - security-win32/hooker
-    - security-win32/hooker-ntdll
-    - security-win32/indexisting
-    - security-win32/patterns
-    - security-win32/ret-SEH
-    - runall/initapc
- - Issue 16: tests not running updated properly on X64.  Such tests include:
-    - win32/fpe
-
- - Issue 22: ASSERT in detach_test
- - Issue 105: linux CRASH suite/tests/common/decode 32-bit test_modrm16
- - Issue 110: threadexit test failure due to concurrent output: switch to direct system call output
- - Issue 124: ASSERT (TOT security-win32.codemod-threads) utils.c:1413 false (unknown hash function?)
  - Issue 125: re-enable tests: linux.vfork, linux.vfork-fib, win32.debugger, security-common.selfmod-big
- - Issue 126: remove non-determinism from client.events test
- - Issue 267: CURIOSITY win32.reload-race test: fragment_add_ibl_target unknown reason
+ - Issue 1670: port rest of test suite to ARM
 
 Any effort put into cleaning up the test failures and moving toward zero
 expected failures is greatly appreciated.
@@ -347,6 +249,10 @@ Include `tools.h` in your test.
 
 Once the basic test has been set up and tested, following the process for
 checking in code at CommitCriteria to add your test.
+
+# Automated Test Machines
+
+We have several machines running automated tests after each commit (and periodically) using the Chromium buildbot infrastructure: http://build.chromium.org/p/client.dynamorio/waterfall.
 
 # Nightly Suite
 
