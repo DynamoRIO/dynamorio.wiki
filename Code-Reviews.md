@@ -20,6 +20,10 @@ We support one commit per branch, so use a separate branch to review each
 piece of a large feature that is intended to be a separate push to the
 central repository.
 
+### Authentication
+
+We use oauth2 to authenticate to the code review site.  By default, each review upload and finalization will auto-launch a web browser where you will need to authenticate.  To automate the process, visit https://codereview.appspot.com/get-access-token and store the text token displayed there into a file located at `$HOME/.codereview_dr_token`.  The `git review` script looks for that file and will pass the token to `upload.py`.  If you receive a 401 error, the token has expired and must be updated.
+
 ### Requesting a Review
 
 Make sure you have built and tested your changes using the [pre-commit test
@@ -45,10 +49,10 @@ should print some output similar to this:
 
 ```
 % git review -r john.doe@emails.r.us
+Using oauth2 token from /home/john.doe/.codereview_dr_token
 Creating a new code review request.
 Uploading the review...
 Upload server: codereview.appspot.com (change with -s/--server)
-Loaded authentication cookies from /home/john.doe/.codereview_upload_cookies
 Issue created. URL: http://codereview.appspot.com/187770044
 Uploading base file for make/git/git_review.sh
 Uploading base file for make/git/devsetup.sh
