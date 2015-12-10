@@ -24,6 +24,10 @@ central repository.
 
 We use oauth2 to authenticate to the code review site.  By default, each review upload and finalization will auto-launch a web browser where you will need to authenticate.  To automate the process, visit https://codereview.appspot.com/get-access-token and store the text token displayed there into a file located at `$HOME/.codereview_dr_token`.  The `git review` script looks for that file and will pass the token to `upload.py`.  If you receive a 401 error, the token has expired and must be updated.
 
+For repositories that reside on headless linux servers, the text-mode browser [elinks](http://www.elinks.cz) can obtain the token from within the terminal. The first token request using elinks will require a manual login, and after that the following command can be used to print the token to stdout:
+
+    elinks -dump 1 https://codereview.appspot.com/get-access-token | tail -1 | awk '{print $1}'
+
 ### Requesting a Review
 
 Make sure you have built and tested your changes using the [pre-commit test
