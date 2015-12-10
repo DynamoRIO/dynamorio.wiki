@@ -95,8 +95,9 @@ git review -s "Addressed reviewer concerns"
 ```
 
 See the [Code Review page](Code-Reviews) for more information on the review
-process.  Please note that we are not using GitHub pull requests as they do
-not directly support rebase workflows.  
+process, including authentication issues with oauth2.  Please note that we 
+are not using GitHub pull requests as they do not directly support rebase 
+workflows.  
 
 ## Pushing local changes upstream
 
