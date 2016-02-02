@@ -6,7 +6,17 @@ Official DynamoRIO packages are hosted as [GitHub releases](https://github.com/D
 
 ## Direct Download Links
 
-The [6.0 release](https://github.com/DynamoRIO/dynamorio/releases/tag/release_6_0_0):
+The [6.1 Release Candidate 1](https://github.com/DynamoRIO/dynamorio/releases/tag/release_6_1_0_rc1):
+
+  - [DynamoRIO-Windows-6.1.0-RC1.zip](https://github.com/DynamoRIO/dynamorio/releases/download/release_6_1_0_rc1/DynamoRIO-Windows-6.1.0-RC1.zip)
+
+  - [DynamoRIO-Linux-6.1.0-RC1.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_6_1_0_rc1/DynamoRIO-Linux-6.1.0-RC1.tar.gz)
+
+  - [DynamoRIO-ARM-Linux-EABIHF-6.1.0-RC1.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_6_1_0_rc1/DynamoRIO-ARM-Linux-EABIHF-6.1.0-RC1.tar.gz)
+
+  - [DynamoRIO-ARM-Android-EABI-6.1.0-RC1.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_6_1_0_rc1/DynamoRIO-ARM-Android-EABI-6.1.0-RC1.tar.gz)
+
+The prior [6.0 release](https://github.com/DynamoRIO/dynamorio/releases/tag/release_6_0_0):
 
   - [DynamoRIO-Windows-6.0.0-6.zip](https://github.com/DynamoRIO/dynamorio/releases/download/release_6_0_0/DynamoRIO-Windows-6.0.0-6.zip)
 
