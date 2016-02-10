@@ -4,8 +4,7 @@
 
 # Quick Start
 
-If you don't need to modify DR and just need a recent build, you can get packages built after every commit from:
-http://build.chromium.org/p/client.dynamorio/builds/
+If you don't need to modify DR and just need a recent build, you can download [packages built after every commit](Latest-Build).
 
 ## Linux
 
