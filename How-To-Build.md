@@ -203,13 +203,14 @@ System is unknown to cmake, create:
 Platform/Android to use this system, please send your config file to ...
 ```
 
-Now check out the sources as normal, and point at our toolchain CMake file.
+Now check out the sources as normal, and point at our toolchain CMake file.  If you have an attached Android device and the `adb` utility on your PATH, set the `DR_COPY_TO_DEVICE` variable to get the binaries needed for running tests automatically copied over via `adb push`.
+
 
 ```
 $ git clone https://github.com/DynamoRIO/dynamorio.git
 $ mkdir build_android
 $ cd build_android
-$ cmake -DCMAKE_TOOLCHAIN_FILE=../dynamorio/make/toolchain-android.cmake -DANDROID_TOOLCHAIN=/mytooldir/android-ndk-21 ../dynamorio
+$ cmake -DCMAKE_TOOLCHAIN_FILE=../dynamorio/make/toolchain-android.cmake -DANDROID_TOOLCHAIN=/mytooldir/android-ndk-21 -DDR_COPY_TO_DEVICE=ON ../dynamorio
 $ make -j
 ```
 
