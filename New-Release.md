@@ -115,13 +115,15 @@ make
 ../DynamoRIO-Linux-6.0.0-6/bin64/drrun -c bin/libstrace.so -- ls
 ```
 
-For Android:
+For Android, remember to untar on the device, as adb push does not support the symlink in the Dr. Memory subpackage:
 
 ```
-tar xzf DynamoRIO-ARM-Android-EABI-6.0.0-3
-adb push DynamoRIO-ARM-Android-EABI-6.0.0-3 /data/local/tmp/DynamoRIO-ARM-Android-EABI-6.0.0-3
+adb push DynamoRIO-ARM-Android-EABI-6.1.0-2.tar.gz /data/local/tmp
 
 <in adb shell>
+cd /data/local/tmp
+busybox tar xzf DynamoRIO-ARM-Android-EABI-6.1.0-2.tar.gz
+cd DynamoRIO-ARM-Android-EABI-6.1.0-2
 for ops in "" -debug; do bin32/drrun $ops -c samples/bin32/libbbsize.so -- ../hello.android; done
 for i in samples/bin32/*.so; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- ../hello.android; bin32/drrun -debug -c $i -- ../hello.android; done 2>&1 | tee ../OUT32; ls -l samples/bin32/*.log
 grep -i error ../OUT32
