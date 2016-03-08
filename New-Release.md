@@ -121,7 +121,7 @@ For Android:
 tar xzf DynamoRIO-ARM-Android-EABI-6.0.0-3
 adb push DynamoRIO-ARM-Android-EABI-6.0.0-3 /data/local/tmp/DynamoRIO-ARM-Android-EABI-6.0.0-3
 
-<in abb shell>
+<in adb shell>
 for ops in "" -debug; do bin32/drrun $ops -c samples/bin32/libbbsize.so -- ../hello.android; done
 for i in samples/bin32/*.so; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- ../hello.android; bin32/drrun -debug -c $i -- ../hello.android; done 2>&1 | tee ../OUT32; ls -l samples/bin32/*.log
 grep -i error ../OUT32
