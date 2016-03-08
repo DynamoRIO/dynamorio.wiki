@@ -123,8 +123,7 @@ adb push DynamoRIO-ARM-Android-EABI-6.0.0-3 /data/local/tmp/DynamoRIO-ARM-Androi
 
 <in abb shell>
 for ops in "" -debug; do bin32/drrun $ops -c samples/bin32/libbbsize.so -- ../hello.android; done
-for i in samples/bin32/*.so; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- ../hello.android; bin32/drrun -debug -c $i -- ../hello.android; done > ../OUT32 2>&1 ; ls -l samples/bin32/*.log
-more ../OUT32
+for i in samples/bin32/*.so; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- ../hello.android; bin32/drrun -debug -c $i -- ../hello.android; done 2>&1 | tee ../OUT32; ls -l samples/bin32/*.log
 grep -i error ../OUT32
 grep -c Starting ../OUT32
 grep -c Stopping ../OUT32
