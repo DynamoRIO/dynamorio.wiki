@@ -158,7 +158,7 @@ grep -c Stopping /tmp/OUT32
 head samples/bin32/*.log
 for i in drmemory/drmf/samples/bin64/*.dll; do echo -e "\n===============\n$i"; bin64/drrun -c $i -- c:/derek/hello64.exe; bin64/drrun -debug -c $i -- c:/derek/hello64.exe; done 2>&1 | tee /tmp/OUT64B
 for i in drmemory/drmf/samples/bin32/*.dll; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- c:/derek/hello.exe; bin32/drrun -debug -c $i -- c:/derek/hello.exe; done 2>&1 | tee /tmp/OUT32B
-grep -i error /tmp/OUT32*
+grep -i error /tmp/OUT*B
 bin64/drconfig.exe -ops "-stderr_mask 15" -client samples/bin64/bbcount.dll "" 0 -reg calc.exe
 bin64/drinject.exe -- calc
 bin64/drconfig.exe -unreg calc.exe
