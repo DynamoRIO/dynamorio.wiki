@@ -186,6 +186,12 @@ For details on configure, build, or test failures, look in the Testing/Temporary
 Note that the build directories are quite large.  For a short suite on
 Linux they occupy about 600MB altogether.
 
+## Cross-Compilation and Android Testing
+
+The test suite includes cross-compilation tests to ensure that the ARM and Android builds are not broken.  If a cross-compiler is not found on the PATH, these builds will fail, but they are considered optional, so the whole suite will not be considered a failure.  However, we recommend installing the cross-compilers and placing them on your PATH for more thorough testing.
+
+If you have an Android device set up for access through the `adb shell` utility, the Android build is capable of automatically copying binaries to the device and running tests.  If both the Android cross-compiler and `adb` are on your PATH, and `adb status` indicates an attached device, the tests will be run.
+
 ## Pre-Commit Test Suite Over Ssh
 
 The runsuite_ssh.cmake script can be used to launch the pre-commit test
