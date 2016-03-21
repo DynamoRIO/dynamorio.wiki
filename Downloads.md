@@ -18,6 +18,10 @@ The [6.1 release](https://github.com/DynamoRIO/dynamorio/releases/tag/release_6_
 
 Tutorials and talks:
 
+  - [DynamoRIO tutorial at CGO Mar 2016 (PDF)](https://github.com/DynamoRIO/dynamorio/releases/download/release_6_1_0/DynamoRIO-tutorial-mar2016.pdf) 
+
+  - [DynamoRIO tutorial at CGO Mar 2016 (PPSX)](https://github.com/DynamoRIO/dynamorio/releases/download/release_6_1_0/DynamoRIO-tutorial-mar2016.ppsx)
+
   - [DynamoRIO tutorial at CGO Feb 2015 (PDF)](https://bintray.com/bruening/DynamoRIO/DynamoRIO-tutorial-pdf/view) ([DynamoRIO-tutorial-2015.pdf](https://bintray.com/artifact/download/bruening/DynamoRIO/DynamoRIO-tutorial-2015.pdf))
 
   - [DynamoRIO talk: "Building Customized Dynamic Program Inspectors" (PDF)](https://bintray.com/bruening/DynamoRIO/DynamoRIO-talk-pdf/view) ([DynamoRIO-program-inspectors-aug2014.pdf](http://dl.bintray.com/bruening/DynamoRIO/DynamoRIO-program-inspectors-aug2014.pdf))
