@@ -32,17 +32,7 @@ being committed to the repository:
 
 # Commit Messages
 
-When you are ready to commit, be sure to include the Issue number in the
-commit log message, and to resolve the Issue with a message indicating the
-commit revision number.  If you use the exact string "Fixes #NNNNN"
-(where NNNNN is replaced by an Issue number) with nothing else on that
-line, the git push will
-auto-update the Issue to say "Fixed".
-You can also auto-close a Dr. Memory issue with "Fixes DynamoRIO/drmemory#NNN".
-You can see other options in
-the [GitHub documentation](https://help.github.com/articles/closing-issues-via-commit-messages/).
-
-Use a summary with the issue number on the first line of the commit message to make it easy for those viewing commit messages to know what each commit is about.  For example:
+Commit messages should include an initial title line separated from the body of the message by a blank line.  The title line should be a concise summary and should start with the issue number followed by a colon.  The body of the message should elaborate on the contents of the commit.  For example:
 
 ```
 i#1434: fix crash in get_base_named_obj_dir_name() for earliest injection.
@@ -61,3 +51,12 @@ i#837 AVX2 ISA update, part 4: add VSIB support
 Adds support for the new addressing mode, the Vector SIB or VSIB.  This
 references multiple addresses based on indices in an xmm or ymm register.
 ```
+
+For a commit that fixes an Issue, be sure to resolve the Issue with a message indicating the
+commit revision number.  If you use the exact string "Fixes #NNNNN"
+(where NNNNN is replaced by an Issue number) with nothing else on that
+line in the commit message, the git push will
+auto-update the Issue to say "Fixed", avoiding any need to manually close the issue.
+You can also auto-close a Dr. Memory issue with "Fixes DynamoRIO/drmemory#NNN".
+You can see other options in
+the [GitHub documentation](https://help.github.com/articles/closing-issues-via-commit-messages/).
