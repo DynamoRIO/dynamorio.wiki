@@ -21,7 +21,7 @@ directory, and its documentation is included as a section in the DynamoRIO docum
 
 Please read our wiki pages, including [Workflow](Workflow), [Code
 Content](Code-Content), and [Code Style](Code-Style), before
-writing new DynamoRIO code.
+writing new DynamoRIO code.  We use a [rebase workflow](Workflow): no merge commits!
 
 # Project Ideas
 
