@@ -2,6 +2,10 @@
 
 <!-- No auto-Table of Contents support! -->
 
+# No Merge Commits
+
+Our [Workflow](Workflow) uses rebase, not merge.  We do not want any merge commits: we want a nice clean line of history.
+
 # Staging Large Commits
 
 We do not want enormous diffs that are impractical to review because an
