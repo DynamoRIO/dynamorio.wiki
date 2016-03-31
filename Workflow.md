@@ -30,7 +30,6 @@ git clone https://github.com/DynamoRIO/dynamorio.git
 ```
 
 Now run the development setup script:
-
 ```
 make/git/devsetup.sh
 ```
@@ -168,3 +167,7 @@ And looking at the full diff versus the remote master:
 ```
 git config alias.ddiff "diff origin/master.."
 ```
+
+## No merge commits!
+
+To re-iterate, we use a rebase workflow with a nice clean linear history.  No merge commits!
