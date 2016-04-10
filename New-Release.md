@@ -101,6 +101,7 @@ bin32/drrun -t drltrace -- /work/dr/test/hello
 bin64/drrun -t drltrace -- /work/dr/test/hello64
 bin32/drrun -t drmemory -- /work/dr/test/hello
 bin32/drrun -t drmemory_light -- /work/dr/test/hello
+bin64/drrun -t drmemory -- /work/dr/test/hello64
 
 mkdir ../build_samples
 cd ../build_samples
