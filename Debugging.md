@@ -13,7 +13,7 @@ api/docs/intro.dox).  Key points are summarized here:
  - Use debug builds (pass "-debug" to drrun) with notifications turned on to diagnose errors
  - Try running without any client to isolate where the error is
  - Asserts can be suppressed with the `-ignore_assert_list` option
- - Logging can be enabled with `-loglevel N`.  Logs are written to DR-install/logs/.  See (our logfile documentation)[Logfiles] for information on what is contained in the logs.
+ - Logging can be enabled with `-loglevel N`.  Logs are written to DR-install/logs/.  See [our logfile documentation](Logfiles) for information on what is contained in the logs.
  - Use the load_syms or load_syms64 script to locate libraries on Windows (`-no_hide` is no longer necessary (it never helped with the   client library anyway)).  Pre-install these are in tools/windbg-scripts/load_syms and tools/windbg-scripts/load_syms64. I simply change my windbg shortcuts to point at these via -c:
 
    ```
