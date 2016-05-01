@@ -24,7 +24,7 @@ api/docs/intro.dox).  Key points are summarized here:
 
    For debugging a 32-bit process with the 64-bit windbg, use the load_symsWOW64 variant.  However, this is less well-tested than using a 32-bit windbg on a 32-bit process.
 
- - Use read watchpoints instead of breakpoints in application code
+ - Use read watchpoints instead of breakpoints in application code, as the trap instruction inserted by the debugger into the application code can end up copied into DynamoRIO's code cache, resulting in an unhandled trap.
  - On Windows, if an application invokes OutputDebugString() while under a debugger, DynamoRIO can end up losing control of the application.
 
 
