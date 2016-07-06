@@ -1,6 +1,19 @@
-# Instructions on setting up and running the regression test suite
+# Automated Test Machines
 
-<!-- No auto-Table of Contents support! -->
+## Travis CI
+
+We have [Travis CI](https://travis-ci.org/DynamoRIO/dynamorio/builds) set up to run our short test suite (the same as the pre-commit suite) for every push to the repository, on (x86) Linux and Mac.  Unfortunately Travis does not support Windows.
+
+The dynamorio-devs mailing list is sent email whenever there is a (non-flaky-test) failure, or when a prior failure is fixed.
+
+## CDash Dashboard
+
+We also have several of our own machines running the test suite as a scheduled job either once per day or several times per week.  The results are sent to our [CDash dashboard](http://dynamorio.org/CDash/index.php?project=DynamoRIO).  The dynamorio-devs mailing list is sent email whenever there is a build or test failure.
+
+### Adding New CDash Machines
+
+To set up a new machine to run the test suite and report results to CDash, follow the instructions in
+the [suite/nightly.cmake](https://github.com/DynamoRIO/dynamorio/blob/master/suite/nightly.cmake) file.
 
 # Regression Test Suite
 
@@ -255,17 +268,3 @@ Include `tools.h` in your test.
 
 Once the basic test has been set up and tested, following the process for
 checking in code at CommitCriteria to add your test.
-
-# Automated Test Machines
-
-We have several machines running automated tests after each commit (and periodically) using the Chromium buildbot infrastructure: http://build.chromium.org/p/client.dynamorio/waterfall.
-
-# Nightly Suite
-
-The long test suite is run on several different platforms to serve as a
-nightly or weekly regression test suite.  The results are submitted to a
-CDash server.  Currently the CDash results are accessible only by DynamoRIO
-developers.
-
-To set up the nightly suite on a new machine, follow the instructions in
-the suite/nightly.cmake file.
