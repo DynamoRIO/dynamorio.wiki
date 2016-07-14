@@ -4,7 +4,9 @@
 
 We have [Travis CI](https://travis-ci.org/DynamoRIO/dynamorio/builds) set up to run our short test suite (the same as the pre-commit suite) for every push to the repository, on (x86) Linux and Mac.  Unfortunately Travis does not support Windows.
 
-The dynamorio-devs mailing list is sent email whenever there is a (non-flaky-test) failure, or when a prior failure is fixed.
+The dynamorio-devs mailing list is sent email whenever there is a (non-flaky-test) failure, or when a prior failure is fixed.  If your commit causes a failure, please reply to this email explaining the failure and whether you will be reverting your commit (which you should do unless you have a trivial fix ready immediately).  If any tests become flaky on Travis, please contribute to addressing them as Travis should be kept clean and green.
+
+The Travis configuration is specified in [.travis.yml](https://github.com/DynamoRIO/dynamorio/blob/master/.travis.yml).
 
 ## CDash Dashboard
 
