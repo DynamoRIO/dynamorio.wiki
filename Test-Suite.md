@@ -8,6 +8,10 @@ The dynamorio-devs mailing list is sent email whenever there is a (non-flaky-tes
 
 The Travis configuration is specified in [.travis.yml](https://github.com/DynamoRIO/dynamorio/blob/master/.travis.yml).
 
+## Trybots
+
+Travis CI provides "trybot" functionality for Linux gcc, Linux clang, and Mac OSX clang, via pull request testing.  To test a change on those platforms you can fork the repository into your private GitHub account and submit a pull request for the main repository.  Travis will then automatically run the test suite on your change.  (We do not merge pull requests directly so you would then close the pull request and use our regular code review and commit process.)
+
 ## CDash Dashboard
 
 We also have several of our own machines running the test suite as a scheduled job either once per day or several times per week.  The results are sent to our [CDash dashboard](http://dynamorio.org/CDash/index.php?project=DynamoRIO).  The dynamorio-devs mailing list is sent email whenever there is a build or test failure.
