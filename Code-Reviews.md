@@ -89,6 +89,11 @@ view the comments, address them in your code, and reply to each comment on
 the review site (typically by saying "Done" if you agree with the request
 and have made the change in your code).
 
+Reply to comments individually at the point in the code view where they appear.
+Do not simply reply at the top level, as such comments are not visible in
+the conversation thread tied to their patchset, making it difficult to review
+across multiple patchsets.
+
 After making and committing changes in response to review comments, you can
 upload a new patchset for the review by simply running `git review` again.
 The script will query you for a summary of the new patchset.  This can be
@@ -100,6 +105,8 @@ git review -s "Addressed reviewer concerns"
 
 This will add a new patchset to the same review page and again send email
 to the reviewer and mailing list.
+
+Try to avoid rebasing your branch in between patchsets.  This makes it confusing for the reviewer, as the difference between the patchsets now shows unrelated changes, complicating the review process.
 
 ### LGTM
 
