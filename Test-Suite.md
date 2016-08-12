@@ -8,6 +8,10 @@ The dynamorio-devs mailing list is sent email whenever there is a (non-flaky-tes
 
 The Travis configuration is specified in [.travis.yml](https://github.com/DynamoRIO/dynamorio/blob/master/.travis.yml).
 
+## Travis and Tree Closures
+
+If Travis turns red, the tree is "closed": meaning that there should be no commits to the repository unrelated to fixing Travis until Travis is green again.
+
 ## Trybots
 
 Travis CI provides "trybot" functionality for Linux gcc, Linux clang, and Mac OSX clang, via pull request testing.  To test a change on those platforms you can fork the repository into your private GitHub account and submit a pull request for the main repository.  Travis will then automatically run the test suite on your change.  (We do not merge pull requests directly so you would then close the pull request and use our regular code review and commit process.)
