@@ -48,14 +48,6 @@ gdb.  To attach early on, use a debug internal build and set the mask for
 informational messages. See the option descriptions in the API
 documentation.
 
-DynamoRIO also has two options for obtaining a call stack on an error, but both are off by default and have not been used recently:
-
- - backtrace_symbols_fd() in glibc, which is only useful when our symbols are visible (the default for an INTERNAL DEBUG build; can be overridden through the KEEP_SYMBOLS_FOR_LIBC_BACKTRACE CMake cache variable)
- - fork, core dump, and launch gdb on the core, which only works if the core limit in your shell is set to allow core dumps
-
-If you have the appropriate `-coredump_mask` set for the error type in
-question you will get both types of call stacks.
-
 ## Launching From GDB
 
 For fast iterative debugging of small applications, it's nice to be able to launch the app under DR under gdb with one command:
