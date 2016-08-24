@@ -14,7 +14,7 @@ api/docs/intro.dox).  Key points are summarized here:
  - Try running without any client to isolate where the error is
  - Asserts can be suppressed with the `-ignore_assert_list` option
  - Logging can be enabled with `-loglevel N`.  Logs are written to DR-install/logs/.  See [our logfile documentation](Logfiles) for information on what is contained in the logs.
- - Use the load_syms or load_syms64 script to locate libraries on Windows (`-no_hide` is no longer necessary (it never helped with the   client library anyway)).  Pre-install these are in tools/windbg-scripts/load_syms and tools/windbg-scripts/load_syms64. I simply change my windbg shortcuts to point at these via -c:
+ - Use the load_syms or load_syms64 script to locate client and private libraries on Windows (`-no_hide` is no longer necessary (it never helped with the client library anyway)).  Pre-install these are in tools/windbg-scripts/load_syms and tools/windbg-scripts/load_syms64. I simply change my windbg shortcuts to point at these via -c:
 
    ```
    "C:\Program Files (x86)\Debugging Tools for Windows\windbg.exe" -pt 1 -c "$><E:\derek\dr\git\src\tools\windbg-scripts\load_syms"
@@ -23,6 +23,8 @@ api/docs/intro.dox).  Key points are summarized here:
    ```
 
    For debugging a 32-bit process with the 64-bit windbg, use the load_symsWOW64 variant.  However, this is less well-tested than using a 32-bit windbg on a 32-bit process.
+
+ - To locate client and private libraries on Linux, use the add-symbol-file commands printed out at start time (see below for more information).
 
  - Use read watchpoints instead of breakpoints in application code, as the trap instruction inserted by the debugger into the application code can end up copied into DynamoRIO's code cache, resulting in an unhandled trap.
  - On Windows, if an application invokes OutputDebugString() while under a debugger, DynamoRIO can end up losing control of the application.
