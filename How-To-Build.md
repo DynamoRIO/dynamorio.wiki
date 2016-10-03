@@ -194,6 +194,7 @@ Switch from the gold linker to bfd:
 
 ```
 ln -sf arm-linux-androideabi-ld.bfd /mytooldir/android-ndk-21/bin/arm-linux-androideabi-ld
+ln -sf ld.bfd /mytooldir/android-ndk-21/arm-linux-androideabi/bin/ld
 ```
 
 You'll need a cmake version greater than 3.0.2 -- otherwise you'll see this error:
@@ -215,6 +216,14 @@ $ make -j
 ```
 
 If your Android system does not have a writable `/data/local/tmp` directory, you will need to either set `DYNAMORIO_CONFIGDIR` to a writable location or always run from a writable current directory.
+
+After building, check that libdynamorio.so does not contain an INTERP segment:
+
+```
+readelf -l lib32/debug/libdynamorio.so | grep INTERP
+```
+
+If it does, then you have probably used the gold linker instead of the bfd linker; see above.
 
 If you have an Android device set up for access through the `adb shell` utility, the Android build is capable of automatically copying binaries to the device and running tests.  First, ensure that `adb` is on your PATH, and that `adb status` indicates an attached device.  Next, set the cmake variable `DR_COPY_TO_DEVICE`.  This sets up post-build steps for each target needed by the tests to copy binaries over to the device.  Now `ctest` should work when run from the host machine.
 
