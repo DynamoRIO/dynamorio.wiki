@@ -13,7 +13,7 @@ To build DynamoRIO on Linux, use the following commands as a guide.  This builds
 ```
 # Install dependencies for Ubuntu Lucid.  Adjust this command as appropriate for
 # other distributions.
-$ sudo apt-get install cmake ia32-libs g++ g++-multilib doxygen transfig imagemagick ghostscript subversion
+$ sudo apt-get install cmake g++ g++-multilib doxygen transfig imagemagick ghostscript git
 # Get sources.
 $ git clone https://github.com/DynamoRIO/dynamorio.git
 # Make a separate build directory.  Building in the source directory is not
@@ -37,9 +37,9 @@ To build DynamoRIO on Windows, first install the following software.
   - Visual Studio.  VS 2010, 2012, and 2013 are all supported.  If you use [Visual Studio Express](http://www.microsoft.com/visualstudio/en-us/products/2010-editions/visual-cpp-express), which is free, you will need to take extra steps in order to build as 64-bit, as by default Express only supports 32-bit.  You'll need to [configure it to use the 64-bit compiler from the SDK](http://stackoverflow.com/questions/1865069/how-to-compile-a-64-bit-application-using-visual-c-2010-express).
   - [Windows SDK](http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=8279).  This link is for v7.1, there may be a more recent SDK.  (If you have the Professional version of Visual Studio instead of Express you should not need the SDK.)
   - [CMake](http://cmake.org/cmake/resources/software.html). 2.8.10+ is recommended (and required for VS 2010+). When prompted, we recommend adding it to your PATH.
-  - Subversion.  We recommend either [TortoiseSVN](http://tortoisesvn.tigris.org/) or Cygwin svn.
+  - Git.  Any flavor should do, including [Git on Windows](https://git-scm.com/download/win) or Cygwin git.
   - Perl.  We recommend either [Strawberry Perl](http://strawberryperl.com/) or Cygwin perl.
-  - (optional) [Cygwin](http://cygwin.com).  Only needed for building documentation.  Select the imagemagick, transfig, and doxygen packages if you do install it.  (You can also select Cygwin's perl and subversion as alternatives to the links above.)
+  - (optional) [Cygwin](http://cygwin.com).  Only needed for building documentation.  Select the imagemagick, transfig, and doxygen packages if you do install it.  (You can also select Cygwin's perl and git as alternatives to the links above.)
 
 Once these programs are installed, you need to generate your project and solution files for Visual Studio using CMake.  The easiest way to do this is to launch a cmd prompt with the right environment from the Visual Studio folder in the Start menu.  You should find it under a path similar to "Start > All Programs > Microsoft Visual Studio 2010 > Visual Studio Tools > Visual Studio Command Prompt (2010)".  If you need a 64-bit build, choose "Visual Studio x64 Win64 Command Prompt (2010)" and pass -G"Visual Studio 10 Win64" to cmake.  An alternative to the command prompt is to execute the appropriate vcvars.bat command for your compiler in your shell of choice.  Use the following commands as a guide to build 32-bit DynamoRIO in release mode.
 
@@ -131,8 +131,10 @@ installation, select 8.10 or later in order to get cmake version 2.6.
 Then install these packages:
 
 ```
-sudo apt-get install cmake ia32-libs g++ g++-multilib doxygen transfig imagemagick
+sudo apt-get install cmake g++ g++-multilib doxygen transfig imagemagick
 ```
+
+For older distributions, the `ia32-libs` package is needed.
 
 For 64-bit Fedora, you'll need this package to build the samples:
 
