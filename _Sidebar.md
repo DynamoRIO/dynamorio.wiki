@@ -4,7 +4,7 @@
 
 - [Home](Home)
 - [Downloads](Downloads)
-- [Bug-Reporting](Bug-Reporting)
+- [Bug Reporting](Bug-Reporting)
 
 ### Building
 
@@ -28,6 +28,7 @@
 - [Logfiles](Logfiles)
 - [Test Suite](Test-Suite)
 - [How To Profile](How-To-Profile)
+- [Bug Reporting](Bug-Reporting)
 
 ### Design Documents
 
