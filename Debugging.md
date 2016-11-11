@@ -14,7 +14,7 @@ api/docs/intro.dox).  Key points are summarized here:
  - Try running without any client to isolate where the error is
  - Asserts can be suppressed with the `-ignore_assert_list` option
  - Logging can be enabled with `-loglevel N`.  Logs are written to DR-install/logs/.  See [our logfile documentation](Logfiles) for information on what is contained in the logs.
- - Use the load_syms or load_syms64 script to locate client and private libraries on Windows (`-no_hide` is no longer necessary (it never helped with the client library anyway)).  Pre-install these are in tools/windbg-scripts/load_syms and tools/windbg-scripts/load_syms64. I simply change my windbg shortcuts to point at these via -c:
+ - Use the load_syms or load_syms64 script to locate client and private libraries on Windows (`-no_hide` is no longer necessary (it never helped with the client library anyway)).  Pre-install these are in tools/windbg-scripts/load_syms and tools/windbg-scripts/load_syms64. I simply change my windbg shortcuts to point at these via -c (please note: these are meant for *attaching* to a running process that is under DynamoRIO control):
 
    ```
    "C:\Program Files (x86)\Debugging Tools for Windows\windbg.exe" -pt 1 -c "$><E:\derek\dr\git\src\tools\windbg-scripts\load_syms"
@@ -256,6 +256,8 @@ For a 32-bit application but a 64-bit windbg:
 ```
 $><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_symsWOW64
 ```
+
+These scripts will fail if the process is not running under DynamoRIO or if it has not finished DynamoRIO initialization.
 
 ## Private Libraries
 
