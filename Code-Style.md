@@ -107,9 +107,8 @@ strcmp() and memcmp(), the use of ! is counter-intuitive.
   *GOOD*: `if (strncmp(...) == 0) ...`
 
   <font color=gray>*BAD*:  `if (!strncmp(...))`</font>
-# 
 
-## 
+1. Use constants of the appropriate type.  Assign or compare a character to `'\0'`, not to `0`.
 
 1. It's much easier to read `if (i == 0)` than `if (0 == i)`.
 The compiler, with all warnings turned on (which we have), will
@@ -493,6 +492,12 @@ Avoid embedding assignments inside expressions.  We consider a separate assignme
   if ((x = foo()) == 0) { ...
  ```
  </font>
+
+1. Use named constants rather than "magic values" embedded in the code.  Recognizing and naming constants up front and centralizing them makes assumptions clearer, code more readable, and modifying and maintaining the code easier.
+
+  *GOOD*: `char buf[MAXIMUM_LINE_LENGTH];`
+
+  <font color=gray>*BAD*:  `char buf[128];`</font>
 
 
 
