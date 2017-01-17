@@ -36,7 +36,7 @@ being committed to the repository:
 
 # Commit Messages
 
-Commit messages should include an initial title line separated from the body of the message by a blank line.  The title line should be a concise summary and should start with the issue number followed by a colon.  The body of the message should elaborate on the contents of the commit.  For example:
+Commit messages should include an initial title line separated from the body of the message by a blank line.  The title line should be a concise summary and should start with the issue number followed by a colon which is followed by the description of the issue fix.  If the issue is fixed by more than one commit, the title should instead start with the issue number followed by a space and a short issue description, then a colon, and then a description of this particular fix.  In either case, the body of the message should elaborate on the contents of the commit.  For example:
 
 ```
 i#1434: fix crash in get_base_named_obj_dir_name() for earliest injection.
@@ -47,7 +47,14 @@ string using what we've observed on different Windows versions.
 Fixes #1434
 ```
 
-For multi-commit solutions to an Issue, using a "part N" type of label can make it easier to see that each one is incremental:
+```
+i#1729 offline traces: fix thread entry order issue
+    
+Fixes a raw2trace problem where the first bb for a thread switch can be
+incorrectly attributed to the prior thread.
+```
+
+For multi-commit solutions to an Issue, adding a "part N" type of label can make it easier to see that each one is incremental:
 
 ```
 i#837 AVX2 ISA update, part 4: add VSIB support
