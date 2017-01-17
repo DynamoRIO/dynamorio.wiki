@@ -36,12 +36,12 @@ being committed to the repository:
 
 # Commit Messages
 
-Commit messages should include an initial title line separated from the body of the message by a blank line.  The title line should be a concise summary and should start with the issue number followed by a colon which is followed by the description of the issue fix.  If the issue is fixed by more than one commit, the title should instead start with the issue number followed by a space and a short issue description, then a colon, and then a description of this particular fix.  In either case, the body of the message should elaborate on the contents of the commit.
+Commit messages should include an initial title line separated from the body of the message by a blank line.  The title line should be a concise summary and should start with the issue number followed by a colon which is followed by the description of the issue fix.  If the issue is fixed by more than one commit, the title should instead start with the issue number followed by a space and a short issue description, then a colon, and then a description of this particular fix.  In either case, the body of the message should elaborate on the contents of the commit using complete sentences.
 
 An example of a single commit fixing an issue:
 
 ```
-i#1434: fix crash in get_base_named_obj_dir_name() for earliest injection.
+i#1434: fix crash in get_base_named_obj_dir_name() for earliest injection
 
 The PEB fields used there are not yet initialized, so we construct the
 string using what we've observed on different Windows versions.
