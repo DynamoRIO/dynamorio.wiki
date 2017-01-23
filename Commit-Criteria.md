@@ -28,6 +28,8 @@ being committed to the repository:
 
   - The pre-commit test suite must pass on at least one flavor of 64-bit Windows *and* one flavor of 64-bit Linux that supports running 32-bit applications.  The suite must be run with the **final** version of your code: i.e., **after** addressing review comments, updating, and merging.  If you make any further changes you must re-run the suite.
 
+    Our [continuous integration system](Test-Suite) can be used to run one or more of these test suites: so if you do not have local access to a Windows development environment, use pull requests to run the test suite on AppVeyor for each commit.
+
     The test suite is **NOT THE SAME AS RUNNING "make test"**.  The pre-commit test suite builds multiple builds and enables more tests than "make test".  Running tests in just one build is not sufficient.
 
     See TestSuite for information on setting up and running the test suite via the `suite/runsuite.cmake` script.
