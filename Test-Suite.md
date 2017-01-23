@@ -1,20 +1,22 @@
 # Automated Test Machines
 
-## Travis CI
+## Continuous Integration (CI) via Travis and AppVeyor
 
-We have [Travis CI](https://travis-ci.org/DynamoRIO/dynamorio/builds) set up to run our short test suite (the same as the pre-commit suite) for every push to the repository, on (x86) Linux and Mac.  Unfortunately Travis does not support Windows.
+We have [Travis CI](https://travis-ci.org/DynamoRIO/dynamorio/builds) and [AppVeyor CI](https://ci.appveyor.com/project/DynamoRIO/dynamorio) set up to run our short test suite (the same as the pre-commit suite) for every push to the repository, on (x86) Linux, Mac, and Windows.
 
-The dynamorio-devs mailing list is sent email whenever there is a (non-flaky-test) failure, or when a prior failure is fixed.  If your commit causes a failure, please reply to this email explaining the failure and whether you will be reverting your commit (which you should do unless you have a trivial fix ready immediately).  If any tests become flaky on Travis, please contribute to addressing them as Travis should be kept clean and green.
+The dynamorio-devs mailing list is sent email whenever there is a (non-flaky-test) failure, or when a prior failure is fixed.  If your commit causes a failure, please reply to this email explaining the failure and whether you will be reverting your commit (which you should do unless you have a trivial fix ready immediately).  If any tests become flaky on Travis or AppVeyor, please contribute to addressing them as to keep our continuous integration testing clean and green.
 
 The Travis configuration is specified in [.travis.yml](https://github.com/DynamoRIO/dynamorio/blob/master/.travis.yml).
 
-## Travis and Tree Closures
+The AppVeyor configuration is specified in [.appveyor.yml](https://github.com/DynamoRIO/dynamorio/blob/master/.appveyor.yml).
 
-If Travis turns red, the tree is "closed": meaning that there should be no commits to the repository unrelated to fixing Travis until Travis is green again.
+## CI Tree Closures
+
+If Travis or AppVeyor turns red, the tree is "closed": meaning that there should be no commits to the repository unrelated to fixing the problem until both Travis and AppVeyor are green again.
 
 ## Trybots
 
-Travis CI provides "trybot" functionality for Linux gcc, Linux clang, and Mac OSX clang, via pull request testing.  To test a change on those platforms you can fork the repository into your private GitHub account and submit a pull request for the main repository.  Travis will then automatically run the test suite on your change.  (We do not merge pull requests directly so you would then close the pull request and use our regular code review and commit process.)
+Our CI setups provide "trybot" functionality for Linux gcc, Linux clang, Mac OSX clang, and Windows Visual Studio via pull request testing.  To test a change on platforms you don't have locally, or test whether your change will pass the CI, you can fork the repository into your private GitHub account and submit a pull request for the main repository.  Travis and AppVeyor will then automatically run the test suite on your change.
 
 ## CDash Dashboard
 
