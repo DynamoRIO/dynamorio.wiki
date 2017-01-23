@@ -4,6 +4,8 @@ A code review is required for any change to the central repository.  This
 is regardless of how seemingly trivial the change is!  ***All changes must
 be reviewed!***
 
+Our primary review workflow uses Rietveld and is described first.  However, we are currently experimenting with GitHub pull requests, which now support rebase workflows.  This is described further below.
+
 ## The Review Process for Rietveld
 
 We use web-based reviews using the [Rietveld code review
