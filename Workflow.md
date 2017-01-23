@@ -93,9 +93,10 @@ git review -s "Addressed reviewer concerns"
 ```
 
 See the [Code Review page](Code-Reviews) for more information on the review
-process, including authentication issues with oauth2.  An alternative review process
-is to use GitHub pull requests, which now directly support rebase 
-workflows and are integrated into our [continuous integration system](Test-Suite).
+process, including authentication issues with oauth2.
+
+An alternative review process is to use GitHub pull requests, which now directly support rebase 
+workflows and are integrated into our [continuous integration system](Test-Suite).  We have not yet created command-line tools for pull requests: they must be initiated from the GitHub web interfaces.
 
 ## Pushing local changes upstream
 
