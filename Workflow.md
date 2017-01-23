@@ -10,8 +10,7 @@ should occur on a topical branch.  For simplicity, pulls and pushes are
 done directly on the topical branch, so normally the local "master" branch is
 rarely used.
 
-Code reviews use the online Rietveld system (please note that we
-are not using GitHub pull requests as they do not directly support rebase workflows).
+Code reviews use either the online Rietveld system or GitHub pull requests.
 Details are given below.
 
 ## Checking out the code
@@ -71,7 +70,7 @@ argument, and you can also use the `git pullall` alias.
 ## Requesting a code review
 
 If you've run the development setup script,
-you can request a code review for the changes on the current branch by executing:
+you can request a code review via Rietveld for the changes on the current branch by executing:
 
 ```
 git review
@@ -94,9 +93,9 @@ git review -s "Addressed reviewer concerns"
 ```
 
 See the [Code Review page](Code-Reviews) for more information on the review
-process, including authentication issues with oauth2.  Please note that we 
-are not using GitHub pull requests as they do not directly support rebase 
-workflows.  
+process, including authentication issues with oauth2.  An alternative review process
+is to use GitHub pull requests, which now directly support rebase 
+workflows and are integrated into our [continuous integration system](TestSuite).
 
 ## Pushing local changes upstream
 
