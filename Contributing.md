@@ -4,8 +4,8 @@
 
 # Contributing to DynamoRIO
 
-If you would like to contribute code to DynamoRIO, you will need to first sign a
-[Contributor License Agreement](https://developers.google.com/open-source/cla/individual).
+If you would like to contribute code to DynamoRIO, we do not require a formal contributor license agreement or transfer of copyright.  Contributions are implicitly assumed to be offered under terms of [DynamoRIO's license](https://github.com/DynamoRIO/dynamorio/blob/master/License.txt).
+
 
 If you would like to contribute an individual source code change to
 DynamoRIO by having an existing developer commit it, submit a patch
