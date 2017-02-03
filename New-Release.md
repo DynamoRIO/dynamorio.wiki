@@ -107,17 +107,17 @@ bin64/drrun -t drcachesim -- /work/dr/test/hello64
 bin32/drrun -t drcpusim -cpu PentiumPro -- /work/dr/test/hello
 bin64/drrun -t drcpusim -cpu Banias -- /work/dr/test/hello64
 
-mkdir ../build_samples
-cd ../build_samples
-cmake -DDynamoRIO_DIR=$PWD/../DynamoRIO-Linux-6.0.0-6/cmake/ ../DynamoRIO-Linux-6.0.0-6/samples
+mkdir build_samples
+cd build_samples
+cmake -DDynamoRIO_DIR=$PWD/../cmake/ ../samples
 make -j8
-../DynamoRIO-Linux-6.0.0-6/bin64/drrun -c bin/libbbcount.so -- ls
+../bin64/drrun -c bin/libbbcount.so -- ls
 
 mkdir ../build_drmf
 cd ../build_drmf
-cmake -DDynamoRIO_DIR=$PWD/../DynamoRIO-Linux-6.0.0-6/cmake/ -DDrMemoryFramework_DIR=$PWD/../DynamoRIO-Linux-6.0.0-6/drmemory/drmf/ ../DynamoRIO-Linux-6.0.0-6/drmemory/drmf/samples
+cmake -DDynamoRIO_DIR=$PWD/../cmake/ -DDrMemoryFramework_DIR=$PWD/../drmemory/drmf/ ../drmemory/drmf/samples
 make
-../DynamoRIO-Linux-6.0.0-6/bin64/drrun -c bin/libstrace.so -- ls
+../bin64/drrun -c bin/libstrace.so -- ls
 ```
 
 For Android, remember to untar on the device, as adb push does not support the symlink in the Dr. Memory subpackage:
