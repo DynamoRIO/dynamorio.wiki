@@ -145,7 +145,7 @@ rm drcov*.log
 
 For testing 32-bit on a 64-bit kernel I usually have a 32-bit hello, world app sitting around.
 
-For Windows (substitute notepad for calc on win10):
+For Windows (substitute notepad for calc on win10, and adjust for non-cygwin):
 ```
 for ops in "" -debug; do for arch in 32 64; do bin${arch}/drrun.exe $ops -c samples/bin${arch}/bbsize.dll -- calc; done; done
 <on pre-vista, open calc help for each and test all features: popup, link, etc.>
@@ -188,17 +188,17 @@ bin32/drrun.exe -t handle_leaks -- c:/derek/hello.exe
 bin32/drrun.exe -t drcpusim -cpu Pentium -- c:/derek/hello.exe
 bin64/drrun.exe -t drcpusim -cpu Banias -- c:/derek/hello64.exe
 
-mkdir ../build_samples
-cd ../build_samples
-cmake -GNinja -DDynamoRIO_DIR=c:/derek/DynamoRIO-Windows-6.0.0-6/cmake/ ../DynamoRIO-Windows-6.0.0-6/samples
+mkdir build_samples
+cd build_samples
+cmake -GNinja -DDynamoRIO_DIR=`cygpath -wa ../cmake/` ../samples
 ninja
-../DynamoRIO-Windows-6.0.0-6/bin32/drrun -c bin/bbcount.dll -- notepad
+../bin32/drrun -c bin/bbcount.dll -- notepad
 
 mkdir ../build_drmf
 cd ../build_drmf
-cmake -GNinja -DDynamoRIO_DIR=c:/derek/DynamoRIO-Windows-6.0.0-6/cmake/ -DDrMemoryFramework_DIR=c:/derek/DynamoRIO-Windows-6.0.0-6/drmemory/drmf/ ../DynamoRIO-Windows-6.0.0-6/drmemory/drmf/samples
+cmake -GNinja -DDynamoRIO_DIR=`cygpath -wa ../cmake/` -DDrMemoryFramework_DIR=`cygpath -wa ../drmemory/drmf/` ../drmemory/drmf/samples
 ninja
-../DynamoRIO-Windows-6.0.0-6/bin32/drrun -c bin/strace.dll -- notepad
+../bin32/drrun -c bin/strace.dll -- notepad
 ```
 
 On Windows, test the statistics GUI with a moderately large app, like calc,
