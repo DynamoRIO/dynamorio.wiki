@@ -6,7 +6,7 @@ Official DynamoRIO packages are hosted as [GitHub releases](https://github.com/D
 
 ## Direct Download Links
 
-[Release Candidate 1](https://github.com/DynamoRIO/dynamorio/releases/tag/release_7_0_0_rc1) for the 7.0 release:
+[Release Candidate 1](https://github.com/DynamoRIO/dynamorio/releases/tag/release_7_0_0_rc1) for the 7.0 release, which now includes AArch64 support!
 
   - [DynamoRIO-Windows-7.0.0-RC1.zip](https://github.com/DynamoRIO/dynamorio/releases/download/release_7_0_0_rc1/DynamoRIO-Windows-7.0.0-RC1.zip)
 
