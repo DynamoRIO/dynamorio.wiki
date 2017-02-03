@@ -80,7 +80,13 @@ grep -c Starting /tmp/OUT32
 grep -c Stopping /tmp/OUT32
 for i in drmemory/drmf/samples/bin64/*.so; do echo -e "\n===============\n$i"; bin64/drrun -c $i -- ls; bin64/drrun -debug -c $i -- ls; done 2>&1 | tee /tmp/OUT64B
 for i in drmemory/drmf/samples/bin32/*.so; do echo -e "\n===============\n$i"; bin32/drrun -c $i -- /work/dr/test/hello; bin32/drrun -debug -c $i -- /work/dr/test/hello; done 2>&1 | tee /tmp/OUT32B
-grep -i error /tmp/OUT32*
+grep -i error /tmp/OUT*B
+bin64/drconfig -reg ls -c samples/bin64/libbbcount.so
+bin64/drinject -- ls
+bin64/drconfig -unreg ls
+bin32/drconfig -reg hello -c samples/bin32/libbbcount.so
+bin32/drinject -- /work/dr/test/hello
+bin32/drconfig -unreg hello
 bin32/drrun -t drcov -- /work/dr/test/hello
 head drcov*.log
 tools/bin32/drcov2lcov --dir . --output drcov.out
