@@ -29,6 +29,11 @@ The prior [6.2 release](https://github.com/DynamoRIO/dynamorio/releases/tag/rele
   - [DynamoRIO-ARM-Android-EABI-6.2.0-2.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_6_2_0/DynamoRIO-ARM-Android-EABI-6.2.0-2.tar.gz)
 
 Selected tutorials and talks:
+  - [DynamoRIO tutorial at CGO Feb 2017 (PDF)](https://github.com/DynamoRIO/dynamorio/releases/download/release_7_0_0_rc1/DynamoRIO-tutorial-feb2017.pdf) 
+
+  - [DynamoRIO tutorial at CGO Feb 2017 (PPSX)](https://github.com/DynamoRIO/dynamorio/releases/download/release_7_0_0_rc1/DynamoRIO-tutorial-feb2017.ppsx)
+
+  - [DynamoRIO tutorial at CGO Feb 2017 (PDF with embedded fonts)](https://github.com/DynamoRIO/dynamorio/releases/download/release_7_0_0_rc1/DynamoRIO-tutorial-feb2017-embedded-fonts.pdf) 
 
   - [Dr. Fuzz/Dr. Memory/DynamoRIO tutorial at SecDec Nov 2016]
 (http://dynamorio.org/tutorial-secdev16.html) ([Online slides](https://docs.google.com/presentation/d/1cpOvQ16AZZ674E5EPz0H_PHFeFII1z22xof2yCKZhjI/edit?usp=sharing))
