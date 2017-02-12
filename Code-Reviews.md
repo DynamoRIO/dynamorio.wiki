@@ -132,9 +132,11 @@ will be created.
 An alternative review process is to use GitHub pull requests, which now directly support rebase 
 workflows and are integrated into our [continuous integration system](Test-Suite).  We have not yet created command-line tools for pull requests: they must be initiated from the GitHub web interfaces.
 
-We are still experimenting with the best workflow for pull requests.  Treating each set of modifications (each patchset, in Rietveld terms) as a separate commit in the pull request for easier side-by-side viewing by the reviewer seems the best way to go, with a final force-push at the end to squash the commits back together.
+We are still experimenting with the best workflow for pull requests.  Treating each set of modifications (each patchset, in Rietveld terms) as a separate commit in the pull request for easier side-by-side viewing by the reviewer seems the best way to go, with a squash-and-fast-forward-merge to end up with a single commit to master.
 
 To create a pull request, fork the repository into your private GitHub account, create a branch in your private repository, push your changes to that branch, and submit a pull request using the web interface from your branch back onto the upstream repository.
+
+When performing the squash-and-merge, be sure to edit the final commit message (after pressing the squash-and-merge button, Github presents the final message in an edit box) to create a clean description of the commit without the messy incremental steps from the multiple commits fixing small issues during the review process.  It can be a good idea to have each additional commit include the proposed final message so that the reviewer can review that as well: but again, be sure to edit the final squash-and-merge message to remove all but the final version of the message.
 
 To update your forked private repository with the latest from the upstream main repository from the command line, first add the upstream as a remote:
 
