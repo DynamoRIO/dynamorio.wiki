@@ -17,14 +17,10 @@ be reviewed and has been cleaned up and squashed into one commit (see below
 for multi-commit larger features), push your local branch to Github via:
 
 ```
-git push origin $(git symbolic-ref -q HEAD)
-```
-
-If you've run the devsetup script (which you should have done!) there is a convenient alias for this:
-
-```
 git review
 ```
+
+That command will only work if you've run the devsetup script (which you should have done!).
 
 Now use Github's web interface to create a pull request.  We do not
 currently have command line support set up for this.  Immediately after
