@@ -2,7 +2,12 @@
 
 ## Continuous Integration (CI) via Travis and AppVeyor
 
-We have [Travis CI](https://travis-ci.org/DynamoRIO/dynamorio/builds) and [AppVeyor CI](https://ci.appveyor.com/project/DynamoRIO/dynamorio) set up to run our short test suite (the same as the pre-commit suite) for every push to the repository, on (x86) Linux, Mac, and Windows.
+We have [Travis CI](https://travis-ci.org/DynamoRIO/dynamorio/builds) and
+[AppVeyor CI](https://ci.appveyor.com/project/DynamoRIO/dynamorio) set up
+to run our short test suite (the same as the pre-commit suite) for every
+push to the master branch and for every pull request, for 32-bit and 64-bit
+x86 on Linux, Mac, and Windows.  ARM, AArch64, and Android builds are
+performed but no tests are run.
 
 The dynamorio-devs mailing list is sent email whenever there is a (non-flaky-test) failure, or when a prior failure is fixed.  If your commit causes a failure, please reply to this email explaining the failure and whether you will be reverting your commit (which you should do unless you have a trivial fix ready immediately).  If any tests become flaky on Travis or AppVeyor, please contribute to addressing them as to keep our continuous integration testing clean and green.
 
@@ -145,8 +150,8 @@ The suite/runsuite.cmake script is used to execute a series of builds and
 test runs.  Running `make test` in a single build directory is not
 sufficient to test all of the configurations that we support.
 The test suite requires a development environment that is capable of
-compiling for both 64-bit and 32-bit (see HowToBuild for instructions on
-setting up Ubuntu appropriately).
+compiling for both 64-bit and 32-bit (see [How To Build](How-To-Build) for
+instructions on setting up Ubuntu appropriately).
 
 We have two different suites: the short suite, which is required to be run
 prior to committing code changes (see CommitCriteria), and the long suite,

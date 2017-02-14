@@ -14,7 +14,6 @@
 ### Contributing
 
 - [Contributing](Contributing)
-- [Commit Criteria](Commit-Criteria)
 - [Code Reviews](Code-Reviews)
 - [Workflow](Workflow)
 - [Code Content](Code-Content)

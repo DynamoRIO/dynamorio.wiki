@@ -1,186 +1,204 @@
 # Code Reviews
 
-A code review is required for any change to the central repository.  This
-is regardless of how seemingly trivial the change is!  ***All changes must
-be reviewed!***
+First, please read the [Workflow](Workflow), [Code Content](Code-Content),
+[Code Style](Code-Style), and [Commit Criteria](Commit-Criteria) wiki
+pages.
 
-Our primary review workflow uses Rietveld and is described first.  However, we are currently experimenting with GitHub pull requests, which now support rebase workflows.  This is described further below.
+A code review is required for any merge to the master branch.  We use
+shared feature branches stored in Github, and use pull requests from a
+feature branch to master using squash-and-fast-forward-merge as our review
+mechanism.
 
-## The Review Process for Rietveld
+## Requesting a Review
 
-We use web-based reviews using the [Rietveld code review
-site](http://codereview.appspot.com).  We upload review requests using the python
-script `make/upload.py`, which was obtained from
-http://codereview.appspot.com/static/upload.py.  We use a front-end script
-`make/git/git_review.sh`, accessed via the alias `git review`.  Be sure
-that you have run the development setup script `make/git/devsetup.sh` and
-that python is on your path.
-
-We are currently experimenting with an alternative review workflow using GitHub pull requests, which now support rebase workflows.  See below for more information.
-
-We support one commit per branch, so use a separate branch to review each
-piece of a large feature that is intended to be a separate push to the
-central repository.
-
-### Authentication
-
-We use oauth2 to authenticate to the code review site.  By default, each review upload and finalization will auto-launch a web browser where you will need to authenticate.  To automate the process, visit https://codereview.appspot.com/get-access-token and store the text token displayed there into a file located at `$HOME/.codereview_dr_token`.  The `git review` script looks for that file and will pass the token to `upload.py`.  If you receive a 401 error, the token has expired and must be updated.
-
-For repositories that reside on headless linux servers, the text-mode browser [elinks](http://www.elinks.cz) can obtain the token from within the terminal. The first token request using elinks will require a manual login, and after that the following command can be used to print the token to stdout:
-
-    elinks -dump 1 https://codereview.appspot.com/get-access-token | tail -1 | awk '{print $1}'
-
-### Requesting a Review
-
-Make sure you have built and tested your changes using the [pre-commit test
-suite](Test-Suite) before requesting a review.  Re-run
-the test suite after merging or making any changes during the review
-process, prior to the final push.
-
-Request a review by running:
+For a typical single-commit review, first develop and test your feature or
+bug fix locally.  Be sure to give your branch a name following the
+conventions described in [Workflow](Workflow).  When the code is ready to
+be reviewed and has been cleaned up and squashed into one commit (see below
+for multi-commit larger features), push your local branch to Github via:
 
 ```
-git review
+git push origin $(git symbolic-ref -q HEAD)
 ```
 
-The review script will ask you for the email address of the reviewer.  You
-can pass it directly via `-r`:
+Now use Github's web interface to create a pull request.  We do not
+currently have command line support set up for this.  Immediately after
+pushing your branch, there is a convenience "Compare & pull request" under
+"Your recently pushed branches" on the Code main page.  In general, you can
+click on "New pull request" and select your branch on the right side
+"compare: <branchname>".  Finalize by clicking "Create pull request".  You
+can select a particular reviewer if desired.
+
+## Commit Messages
+
+Commit messages should include an initial title line separated from the body of the message by a blank line.  The title line should be a concise summary and should start with the issue number followed by a colon which is followed by the description of the issue fix.  If the issue is fixed by more than one commit, the title should instead start with the issue number followed by a space and a short issue description, then a colon, and then a description of this particular fix.  In either case, the body of the message should elaborate on the contents of the commit using complete sentences.
+
+An example of a single commit fixing an issue:
 
 ```
-git review -r john.doe@emails.r.us
+i#1434: fix crash in get_base_named_obj_dir_name() for earliest injection
+
+The PEB fields used there are not yet initialized, so we construct the
+string using what we've observed on different Windows versions.
+
+Fixes #1434
 ```
 
-The `git review` command creates a new page on the Rietveld site.  It
-should print some output similar to this:
+And an example of a commit contributing to a larger issue:
 
 ```
-% git review -r john.doe@emails.r.us
-Using oauth2 token from /home/john.doe/.codereview_dr_token
-Creating a new code review request.
-Uploading the review...
-Upload server: codereview.appspot.com (change with -s/--server)
-Issue created. URL: http://codereview.appspot.com/187770044
-Uploading base file for make/git/git_review.sh
-Uploading base file for make/git/devsetup.sh
-[review 39db994] Add new code review front end: "git review"
- 2 files changed, 160 insertions(+), 1 deletion(-)
- create mode 100755 make/git/git_review.sh
+i#1729 offline traces: fix thread entry order issue
+    
+Fixes a raw2trace problem where the first bb for a thread switch can be
+incorrectly attributed to the prior thread.
 ```
 
-The line that says `Issue created.  URL:` gives the URL of the review page
-(in this case, http://codereview.appspot.com/187770044).  The `git review`
-command automatically sends email to the reviewer and to the dynamorio-devs
-googlegroups mailing list.
-
-The initial `git review` command edits your commit message to include a
-comment that points at the review page:
+For multi-commit solutions to an Issue, adding a "part N" type of label can make it easier to see that each one is incremental:
 
 ```
-Review-URL: https://codereview.appspot.com/187770044
+i#837 AVX2 ISA update, part 4: add VSIB support
+
+Adds support for the new addressing mode, the Vector SIB or VSIB.  This
+references multiple addresses based on indices in an xmm or ymm register.
 ```
 
-That provides a record of the review and associates it permanently with
-this set of code changes.
+For a commit that fixes an Issue, be sure to resolve the Issue with a
+message indicating the commit revision number.  If you use the exact string
+"Fixes #NNNNN" (where NNNNN is replaced by an Issue number) with nothing
+else on that line in the commit message, the git push will auto-update the
+Issue to say "Fixed", avoiding any need to manually close the issue.  You
+can also auto-close a Dr. Memory issue with "Fixes DynamoRIO/drmemory#NNN".
+You can see other options in the [GitHub
+documentation](https://help.github.com/articles/closing-issues-via-commit-messages/).
 
-### Additional Patchsets
-
-Upon receiving the email requesting a review, the reviewer will visit the
-page and add comments, including comments on individual lines.  Once the
-reviewer "publishes" the comments, you will receive an email.  You should
-view the comments, address them in your code, and reply to each comment on
-the review site (typically by saying "Done" if you agree with the request
-and have made the change in your code).
-
-Reply to comments individually at the point in the code view where they appear.
-Do not simply reply at the top level, as such comments are not visible in
-the conversation thread tied to their patchset, making it difficult to review
-across multiple patchsets.
-
-After making and committing changes in response to review comments, you can
-upload a new patchset for the review by simply running `git review` again.
-The script will query you for a summary of the new patchset.  This can be
-passed directly via the `-s` flag:
-
-```
-git review -s "Addressed reviewer concerns"
-```
-
-This will add a new patchset to the same review page and again send email
-to the reviewer and mailing list.
-
-Try to avoid rebasing your branch in between patchsets.  This makes it confusing for the reviewer, as the difference between the patchsets now shows unrelated changes, complicating the review process.
-
-### LGTM
-
-The process continues until you receive a "LGTM" ("Looks Good To Me")
-comment from the reviewer.  At this point, merge your code with any
-upstream changes, make any additional requested changes, re-run the test
-suite one last time, and then commit the changes with:
-
-```
-git dcommit
-```
-
-The `git dcommit` command will edit the review page with your final
-patchset and a link to the commit in the central repository, as well as
-remove the bookkeeping about which review the current branch is associated
-with.  Thus, the next time you run `git review`, a brand-new review page
-will be created.
-
-## Alternative: Github Pull Requests
-
-An alternative review process is to use GitHub pull requests, which now directly support rebase 
-workflows and are integrated into our [continuous integration system](Test-Suite).  We have not yet created command-line tools for pull requests: they must be initiated from the GitHub web interfaces.
-
-We are still experimenting with the best workflow for pull requests.  Treating each set of modifications (each patchset, in Rietveld terms) as a separate commit in the pull request for easier side-by-side viewing by the reviewer seems the best way to go, with a squash-and-fast-forward-merge to end up with a single commit to master.
-
-To create a pull request, fork the repository into your private GitHub account, create a branch in your private repository, push your changes to that branch, and submit a pull request using the web interface from your branch back onto the upstream repository.
-
-When performing the squash-and-merge, be sure to edit the final commit message (after pressing the squash-and-merge button, Github presents the final message in an edit box) to create a clean description of the commit without the messy incremental steps from the multiple commits fixing small issues during the review process. It can be a good idea to have each additional commit include the proposed final message so that the reviewer can review that as well: but again, be sure to edit the final squash-and-merge message to remove all but the final version of the message.  Especially be sure to remove *all* incremental commit message titles as well from the final squash-and-merge message, as the original commit title is automatically preserved by the GitHub UI.
-
-Leave in place the pointer to the pull request, which Github automatically adds to the end of the commit message title, in parentheses, for its suggested final squash-and-merge title.
-
-To update your forked private repository with the latest from the upstream main repository from the command line, first add the upstream as a remote:
-
-```
-% git remote add upstream https://github.com/DynamoRIO/dynamorio.git
-```
-
-And now to update:
-
-```
-% git fetch upstream
-% git checkout master
-% git rebase upstream/master
-% git push
-```
-
-Be sure to only commit to separate branches, and not to master, in the clone of your private repository.
+Note that there is no "i" before the "#" for issue references when
+communicating with Github, but that our convention is to prefix the "i" for
+our own references to make it clearer that it's an issue and not a pull
+request or some other hashtag.
 
 ## Review Sizes
 
-See [Commit Criteria](Commit-Criteria) for discussion of breaking large diffs into incremental pieces, and for size guidelines for new committers.  See also [additional discussion below](Code-Reviews#review-etiquette).
+Reviews should be kept to a moderate size for more focused responses and
+more isolated commits.  Large projects should be split into separate
+logical pieces for review.  Review diffs larger than about 1500 lines
+should be avoided.
 
-## Review Etiquette
+### Staging Large Commits
+
+We do not want enormous diffs that are impractical to review because an
+entire polished feature was developed in isolation.  Larger features should
+be split into pieces and either committed incrementally onto a project
+branch or merge into master in incremental steps.  For sharing work and
+providing visibility into ongoing projects, we prefer using project
+branches.  For incremental experimental work, the typical approach is to
+introduce the new code in a disabled state, either via runtime option or
+ifdef or both, until stable.  Unfinished parts that are committed should be
+clearly labeled as such.
+
+### New Committers
+
+For new committers, code review and commit sizes should be small: less than
+100 lines for the first few commits.  We may reject reviews that are
+larger.
+
+## Continuous Integration Checks
+
+Pull requests are integrated into our [continuous integration
+system](Test-Suite), providing pre-commit testing of all commits.  Both
+Travis and AppVeyor are immediately run when a pull request is created.
+The request can't be merged until the tests complete and pass.
+
+Please note that our test suite is **NOT THE SAME AS RUNNING "make test"**.
+The pre-commit test suite builds multiple builds and enables more tests
+than "make test".  Running tests in just one build is not sufficient.  See
+TestSuite for information on setting up and running the test suite locally
+via the `suite/runsuite.cmake` script.
+
+In addition to Travis and Appveyor, we have several machines running test
+suites at scheduled times and reporting results to our CDash dashboard.  Be
+sure to look at any emails about build or test breakages in the day or so
+after your commit and either help to fix it or consider reverting if
+something is broken that the continuous integration tests did not catch
+(e.g., currently they only build for ARM and AArch64 and are not able to
+actually run tests there).
+
+## Responding to Review Comments
+
+Upon receiving the email requesting a review, the reviewer will visit the
+pull request page and add comments to the code as part of a Github review,
+including comments on individual lines.  An email will be sent with these
+comments.  You should view the comments, address them in your code, and
+reply to each comment on the review site (typically by saying "Done" if you
+agree with the request and have made the change in your code).
+
+Reply to comments individually at the point in the code view where they
+appear.  Do not simply reply at the top level, as such comments are more
+difficult to follow as a conversation thread with context.
+
+After making changes in response to review comments, commit those changes
+locally as a new commit on top of your original commit.  If the reviewer
+requested changes to the commit message, use a new proposed final commit
+message as the message for this change commit so that the reviewer can
+review the new message.
+
+Then push the new commit:
+
+```
+git push origin $(git symbolic-ref -q HEAD)
+```
+
+## Updating from Master
+
+During local development before requesting review, i.e., before your
+feature branch is on the server, rebasing to pull in new changes from
+master is the preferred workflow.  But once you've pushed your branch and
+it's shared, avoid rebasing as it will destroy history in the pull
+request.  Instead, merge changes from master if an update is needed.  These
+merge commits will disappear when the feature branch is fast-forward-merged
+to master.
+
+Generally, it's better to not update at all once a review has started, and
+let Github do the update at the final step before merging into master.
+
+## Merging into Master
+
+Only once the reviewer marks the proposed code changes as accepted and all
+of the continuous integration tests pass can the change be merged into
+master.  If you have merge priviliges, when performing the
+squash-and-merge, be sure to edit the final commit message (after pressing
+the squash-and-merge button, Github presents the final message in an edit
+box) to create a clean description of the commit without the messy
+incremental steps from the multiple commits fixing small issues during the
+review process.  Especially be sure to remove *all* commit message titles
+from the body of the final squash-and-merge message, as the commit title is
+in a separate edit box (and defaults to the title of the first commit, so
+update it as well if the title changed during review).
+
+Leave in place the pointer to the pull request, which Github automatically
+adds to the end of the commit message title, in parentheses, for its
+suggested final squash-and-merge title.
+
+## Delete the Branch
+
+After merging, the feature branch is deleted from the repository.
+
+## Review Delays
 
 With an open-source project like this where each contributor has a day job
-with other priorities, code reviews should be expected to take a day or two, and longer if the change is lengthy.  However, if the
-reviewer expects to not have time to complete the review within 2 days he
-or she should notify the author up front to give a chance to switch to a
-different reviewer.
+with other priorities, code reviews should be expected to take a day or
+two, and longer if the change is lengthy.  However, if the reviewer expects
+to not have time to complete the review within 2 days he or she should
+notify the author up front to give a chance to switch to a different
+reviewer.
 
-If too many bugs or major issues were identified by a reviewer, a second
-review by that same reviewer is required before committing.  We do not
-require iterating to a fixed point (i.e., zero review comments) due to
-diminishing returns in each iteration, but we do require iterating until the reviewer marks the diff as "LGTM" (or "Looks Good To Me") with perhaps a few minor comments or suggestions left.
+## Project Branches
 
-Reviews should be kept to a moderate size for more focused responses and more isolated commits.  Large projects should be split into separate logical pieces for review.  Review diffs larger than about 1500 lines should be avoided.
+For larger, more experimental features that do not easily fit into the
+one-commit-per-merge model, project branches are used.  The review process
+is identical to above but substituting the project branch for master: i.e.,
+single-commit feature branches are still used and reviewed, but they are
+squash-and-fast-forward-merged into the project branch.
 
-For larger or complex changes, multiple code reviews should be obtained from
-separate reviewers.  Suggestions from the previous review should be
-addressed before requesting the next review.  Work-in-progress reviews are
-recommended, both to keep other developers apprised of ongoing development
-and to catch contentious issues or design errors early in development.
-When reviewing a work-in-progress change, it is acceptable to have pieces
-missing or not fully implemented: the goal is to evaluate the design and
-the initial work.
+Clean, reviewed commits then accumulate in the project branch until they
+are all ready to be merged into master.  Here, a rebase is used rather than
+a squash-and-merge.
