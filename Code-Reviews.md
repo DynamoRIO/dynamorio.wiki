@@ -20,6 +20,12 @@ for multi-commit larger features), push your local branch to Github via:
 git push origin $(git symbolic-ref -q HEAD)
 ```
 
+If you've run the devsetup script (which you should have done!) there is a convenient alias for this:
+
+```
+git review
+```
+
 Now use Github's web interface to create a pull request.  We do not
 currently have command line support set up for this.  Immediately after
 pushing your branch, there is a convenience "Compare & pull request" under
@@ -143,7 +149,7 @@ review the new message.
 Then push the new commit:
 
 ```
-git push origin $(git symbolic-ref -q HEAD)
+git review
 ```
 
 ## Updating from Master
