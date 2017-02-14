@@ -18,7 +18,7 @@ shared or static library that is packaged with DynamoRIO for easy use by
 clients.  Its sources live in the DynamoRIO repository in the ext/
 directory, and its documentation is included as a section in the DynamoRIO documentation.
 
-Please read our wiki pages, including [Workflow](Workflow), [Code
+Please read our wiki pages, including [Workflow](Workflow), [Code Reviews](Code-Reviews), [Code
 Content](Code-Content), and [Code Style](Code-Style), before
 writing new DynamoRIO code.
 
