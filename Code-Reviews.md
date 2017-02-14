@@ -1,8 +1,7 @@
 # Code Reviews
 
 First, please read the [Workflow](Workflow), [Code Content](Code-Content),
-[Code Style](Code-Style), and [Commit Criteria](Commit-Criteria) wiki
-pages.
+and [Code Style](Code-Style) wiki pages.
 
 A code review is required for any merge to the master branch.  We use
 shared feature branches stored in Github, and use pull requests from a
