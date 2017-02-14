@@ -6,7 +6,6 @@
 
 If you would like to contribute code to DynamoRIO, we do not require a formal contributor license agreement or transfer of copyright.  Contributions are implicitly assumed to be offered under terms of [DynamoRIO's license](https://github.com/DynamoRIO/dynamorio/blob/master/License.txt).
 
-
 If you would like to contribute an individual source code change to
 DynamoRIO by having an existing developer commit it, submit a patch
 following our [Code Review process](Code-Reviews).
@@ -21,7 +20,7 @@ directory, and its documentation is included as a section in the DynamoRIO docum
 
 Please read our wiki pages, including [Workflow](Workflow), [Code
 Content](Code-Content), and [Code Style](Code-Style), before
-writing new DynamoRIO code.  We use a [rebase workflow](Workflow): no merge commits!
+writing new DynamoRIO code.
 
 # Project Ideas
 
