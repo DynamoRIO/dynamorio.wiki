@@ -46,7 +46,7 @@ git fetch origin
 ```
 
 Then create a new branch for the feature or bug fix, called a "feature"
-branch.  Replace "feature" here with a name of your choice following the naming conventions below:
+branch.  Replace "NNNN" with the issue number and "myfeature" with a name of your choice following the naming conventions below:
 
 ```
 git checkout --track -b iNNNN-myfeature origin/master
