@@ -46,19 +46,25 @@ git fetch origin
 ```
 
 Then create a new branch for the feature or bug fix, called a "feature"
-branch.  Replace "feature" here with a name of your choice:
+branch.  Replace "feature" here with a name of your choice following the naming conventions below:
 
 ```
-git checkout --track -b feature origin/master
+git checkout --track -b iNNNN-myfeature origin/master
 ```
 
 If you've run the development setup script, you can shorten this to:
 
 ```
-git newbranch feature
+git newbranch iNNNN-myfeature
 ```
 
 Now perform your work in the feature branch, committing locally.
+
+## Branch Naming Conventions
+
+For a small feature or bug fix, the name should start with the issue number prefixed by "i", followed by a dash, followed by a short description.  For example, `i2172-maps-parsing` or `i2157-reattach`.
+
+For a major project branch (see below), the name should start with "project-".  For example, `project-mac64` or `project-powerpc`.
 
 ## Merging upstream changes
 
