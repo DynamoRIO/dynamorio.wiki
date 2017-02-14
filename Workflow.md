@@ -62,7 +62,7 @@ Now perform your work in the feature branch, committing locally.
 
 ## Branch Naming Conventions
 
-For a small feature or bug fix, the name should start with the issue number prefixed by `i`, followed by a dash, followed by a short description.  For example, `i2172-maps-parsing` or `i2157-reattach`.  If there is no filed issue, use the `iX-` prefix.  For example, 'iX-fix-readme-typo`.
+For a small feature or bug fix, the name should start with the issue number prefixed by `i`, followed by a dash, followed by a short description.  For example, `i2172-maps-parsing` or `i2157-reattach`.  If there is no filed issue, use the `iX-` prefix.  For example, `iX-fix-readme-typo`.
 
 For a major project branch (see below), the name should start with `project-`.  For example, `project-mac64` or `project-powerpc`.
 
