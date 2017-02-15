@@ -79,7 +79,7 @@ If you've run the development setup script, you don't need the `--rebase`
 argument, and you can also use the `git pullall` alias.
 
 After you've shared the branch for review, it's best to use a merge rather
-than a rebase to avoid losing history in the pull request.
+than a rebase to avoid losing history in the pull request.  Don't worry about merge commits in feature branches: they'll be removed in the final squash-and-fast-forward-merge step onto master.
 
 ## Requesting a Code Review and Merging to Master
 
@@ -128,6 +128,8 @@ branches are used.  The workflow for adding small features to the project
 branch mirror the workflow described above, substituting the project branch
 for master.  Once the project is ready to be merged into master, the
 project branch is rebased onto the master branch via a pull request.
+
+When updating project branches with the latest changes from master, be sure to merge rather than rebase, to avoid rewriting history in a shared branch.  Once the project branch is ready to be merged into master, the merge commits need to be removed before creating the final pull request.  This can be done by creating a new branch and cherry-picking the commits to be rebased onto master.
 
 It is also possible to stage large features as multiple incremental commits
 that are each merged into master.  For work shared among multiple
