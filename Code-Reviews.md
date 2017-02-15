@@ -123,7 +123,7 @@ something is broken that the continuous integration tests did not catch
 (e.g., currently they only build for ARM and AArch64 and are not able to
 actually run tests there).
 
-## Responding to Review Comments
+## Responding to Review Comments and Submitting Code Updates
 
 Upon receiving the email requesting a review, the reviewer will visit the
 pull request page and add comments to the code as part of a Github review,
@@ -142,11 +142,13 @@ requested changes to the commit message, use a new proposed final commit
 message as the message for this change commit so that the reviewer can
 review the new message.
 
-Then push the new commit:
+Then push the new commit to the pull request:
 
 ```
 git review
 ```
+
+The final squash-and-merge step will squash these additional commits with the original to make a single commit that will be fast-forward-merged into master (see below for more details).
 
 ## Updating from Master
 
