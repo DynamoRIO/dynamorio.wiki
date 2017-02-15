@@ -49,12 +49,6 @@ Then create a new branch for the feature or bug fix, called a "feature"
 branch.  Replace "NNNN" with the issue number and "myfeature" with a name of your choice following the naming conventions below:
 
 ```
-git checkout --track -b iNNNN-myfeature origin/master
-```
-
-If you've run the development setup script, you can shorten this to:
-
-```
 git newbranch iNNNN-myfeature
 ```
 
@@ -74,14 +68,15 @@ To bring upstream changes into your local feature branch prior to pushing
 the branch for review, use a rebase:
 
 ```
-git pull --rebase
+git pullall
 ```
 
-If you've run the development setup script, you don't need the `--rebase`
-argument, and you can also use the `git pullall` alias.
+After you've shared the branch for review, it is fine to not bother to update to master prior to the final merge, relying on Github's Update Branch button at the time of the merge.  If you do need to update for some local testing, it's best to use a merge rather
+than a rebase to avoid losing history in the pull request.  Don't worry about merge commits in feature branches: they'll be removed in the final squash-and-fast-forward-merge step onto master.  We would like `git pullall` to automatically detect a shared branch and do a merge in that case, but that's not in place today (see [issue 2192](https://github.com/DynamoRIO/dynamorio/issues/2192)), so you'll need to run:
 
-After you've shared the branch for review, it's best to use a merge rather
-than a rebase to avoid losing history in the pull request.  Don't worry about merge commits in feature branches: they'll be removed in the final squash-and-fast-forward-merge step onto master.
+```
+git pull --no-rebase
+```
 
 ## Requesting a Code Review and Merging to Master
 
