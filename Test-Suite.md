@@ -9,7 +9,7 @@ push to the master branch and for every pull request, for 32-bit and 64-bit
 x86 on Linux, Mac, and Windows.  ARM, AArch64, and Android builds are
 performed but no tests are run.
 
-The dynamorio-devs mailing list is sent email whenever there is a (non-flaky-test) failure, or when a prior failure is fixed.  If your commit causes a failure, please reply to this email explaining the failure and whether you will be reverting your commit (which you should do unless you have a trivial fix ready immediately).  If any tests become flaky on Travis or AppVeyor, please contribute to addressing them as to keep our continuous integration testing clean and green.
+The dynamorio-devs mailing list is sent email whenever there is a (non-flaky-test) failure, or when a prior failure is fixed.  If your commit causes a failure, please reply to this email explaining the failure and whether you will be reverting your commit (which you should do unless you have a trivial fix ready immediately).  If any tests become flaky on Travis or AppVeyor, please contribute to addressing them to keep our continuous integration testing clean and green.
 
 The Travis configuration is specified in [.travis.yml](https://github.com/DynamoRIO/dynamorio/blob/master/.travis.yml).
 
@@ -21,7 +21,7 @@ If Travis or AppVeyor turns red, the tree is "closed": meaning that there should
 
 ## Trybots
 
-Our CI setups provide "trybot" functionality for Linux gcc, Linux clang, Mac OSX clang, and Windows Visual Studio via pull request testing.  To test a change on platforms you don't have locally, or test whether your change will pass the CI, you can fork the repository into your private GitHub account and submit a pull request for the main repository.  Travis and AppVeyor will then automatically run the test suite on your change.
+Our CI setups provide "trybot" functionality for Linux gcc, Linux clang, Mac OSX clang, and Windows Visual Studio via pull request testing.  To test a change on platforms you don't have locally, or test whether your change will pass the CI, you can create a pull request.  Travis and AppVeyor will then automatically run the test suite on your change.
 
 ## CDash Dashboard
 
