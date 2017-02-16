@@ -100,6 +100,22 @@ git pull --rebase
 git branch -d feature
 ```
 
+## Checking Out an Existing Feature Branch
+
+You can check out an existing feature branch `iNNNN-name` via:
+
+```
+git fetch origin
+git checkout iNNNN-name
+```
+
+This is equivalent to:
+
+```
+git fetch origin
+git checkout -b iNNNN-name remotes/origin/iNNNN-name
+```
+
 ## Splitting Up a Feature Branch
 
 If you want to split off the first commit or two from a feature branch and
