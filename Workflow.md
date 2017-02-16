@@ -29,10 +29,15 @@ Or via https:
 git clone https://github.com/DynamoRIO/dynamorio.git
 ```
 
-Now run the development setup script:
+## Configuring Author Information and Aliases
+
+Before doing anything on a fresh clone, run the development setup script:
+
 ```
 make/git/devsetup.sh
 ```
+
+Additionally, make sure that your full name is listed in the `Name` field at https://github.com/settings/profile and that a legitimate email address that represents you is set as your primary Github address at https://github.com/settings/emails.  Those two fields will be used for the author line for pull requests when they are squash-and-merged into master.
 
 ## Working on a Small Feature or Bug Fix
 
