@@ -181,9 +181,9 @@ Leave in place the pointer to the pull request, which Github automatically
 adds to the end of the commit message title, in parentheses, for its
 suggested final squash-and-merge title.
 
-## Delete the Branch
+## Deleting the Branch
 
-After merging, the feature branch is deleted from the repository.
+Generally, the feature branch should be deleted from the repository using the button that Github provides immediately after merging.
 
 ## Review Delays
 
