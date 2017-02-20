@@ -83,6 +83,12 @@ than a rebase to avoid losing history in the pull request.  Don't worry about me
 git pull --no-rebase
 ```
 
+If you've pressed the Github button to update the feature branch with changes from master, and you now want to add a commit to your local branch (or have already added one), you want to pull from the feature branch rather than master and you want to rebase, so:
+
+```
+git pull origin iXXXX-myfeature
+```
+
 ## Requesting a Code Review and Merging to Master
 
 Code reviews are requested by pushing the feature branch to Github and then
