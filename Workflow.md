@@ -102,7 +102,7 @@ branch with these commands (substituting your branch's name for "feature"):
 
 ```
 git checkout master
-git pull --rebase
+git pullall
 git branch -d feature
 ```
 
