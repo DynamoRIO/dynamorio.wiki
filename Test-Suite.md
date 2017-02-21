@@ -6,8 +6,8 @@ We have [Travis CI](https://travis-ci.org/DynamoRIO/dynamorio/builds) and
 [AppVeyor CI](https://ci.appveyor.com/project/DynamoRIO/dynamorio) set up
 to run our short test suite (the same as the pre-commit suite) for every
 push to the master branch and for every pull request, for 32-bit and 64-bit
-x86 on Linux, Mac, and Windows.  ARM, AArch64, and Android builds are
-performed but no tests are run.
+x86 on Linux, Mac, and Windows.  ARM and AArch64 builds are
+performed but no tests are run.  We do not yet have an Android build in our CI setup.
 
 The dynamorio-devs mailing list is sent email whenever there is a (non-flaky-test) failure, or when a prior failure is fixed.  If your commit causes a failure, please reply to this email explaining the failure and whether you will be reverting your commit (which you should do unless you have a trivial fix ready immediately).  If any tests become flaky on Travis or AppVeyor, please contribute to addressing them to keep our continuous integration testing clean and green.
 
