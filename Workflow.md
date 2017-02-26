@@ -31,7 +31,7 @@ git clone https://github.com/DynamoRIO/dynamorio.git
 
 ## Configuring Author Information and Aliases
 
-Before doing anything on a fresh clone, run the development setup script:
+Before doing anything on a fresh clone, run the development setup script (commands for updating and for code reviews depend on it):
 
 ```
 make/git/devsetup.sh
@@ -69,25 +69,18 @@ For a major project branch (see below), the name should start with `project-`.  
 
 ## Merging upstream changes
 
-To bring upstream changes into your local feature branch prior to pushing
-the branch for review, use a rebase:
+The `git pullall` alias runs a script that does the right type of update depending on whether you're in a feature branch that has not yet been pushed to the Github repository (where we want a rebase) or in a branch that has already been pushed (where we want to rebase from the remote feature branch and merge from the upstream master).
+
+Thus, to update your current feature branch with the latest content in both the upstream master and in the remote feature branch, if it exists, simply execute:
 
 ```
 git pullall
 ```
 
-After you've shared the branch for review, it is fine to not bother to update to master prior to the final merge, relying on Github's Update Branch button at the time of the merge.  If you do need to update for some local testing, it's best to use a merge rather
-than a rebase to avoid losing history in the pull request.  Don't worry about merge commits in feature branches: they'll be removed in the final squash-and-fast-forward-merge step onto master.  We would like `git pullall` to automatically detect a shared branch and do a merge in that case, but that's not in place today (see [issue 2192](https://github.com/DynamoRIO/dynamorio/issues/2192)), so you'll need to run:
+After you've shared the branch for review, it is fine to not bother to update to master prior to the final merge, relying on Github's Update Branch button at the time of the merge.  If you do need to update from master for some local testing, it's best to use a merge rather
+than a rebase to avoid losing history in the pull request, and `git pullall` will make sure that a merge is used.  Don't worry about merge commits in feature branches: they'll be removed in the final squash-and-fast-forward-merge step onto master.
 
-```
-git pull --no-rebase
-```
-
-If you've pressed the Github button to update the feature branch with changes from master, and you now want to add a commit to your local branch (or have already added one), you want to pull from the feature branch rather than master and you want to rebase, so:
-
-```
-git pull origin iXXXX-myfeature
-```
+If you've pressed the Github button to update the feature branch with changes from master, and you now want to add a commit to your local branch (or have already added one), you want to pull the Github-added commit from the feature branch rather than master as a rebase.  As mentioned, `git pullall` does that for you (along with updating from master).
 
 ## Requesting a Code Review and Merging to Master
 
