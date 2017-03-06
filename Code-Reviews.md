@@ -141,14 +141,15 @@ After making changes in response to review comments, commit those changes
 locally as a new commit on top of your original commit.  If the reviewer
 requested changes to the commit message, use a new proposed final commit
 message as the message for this change commit so that the reviewer can
-review the new message.  Do not use a force push to change the history
-of the shared branch!  Use a new, separate commit.
+review the new message.
 
 Then push the new commit to the pull request:
 
 ```
 git review
 ```
+
+Do not use a force push to change the history of the shared branch!  Use a new, separate commit.
 
 The final squash-and-merge step will squash these additional commits with the original to make a single commit that will be fast-forward-merged into master (see below for more details).
 
