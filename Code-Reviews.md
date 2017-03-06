@@ -130,7 +130,8 @@ pull request page and add comments to the code as part of a Github review,
 including comments on individual lines.  An email will be sent with these
 comments.  You should view the comments, address them in your code, and
 reply to each comment on the review site (typically by saying "Done" if you
-agree with the request and have made the change in your code).
+agree with the request and have made the change in your code).  Please read
+and reply to every comment.
 
 Reply to comments individually at the point in the code view where they
 appear.  Do not simply reply at the top level, as such comments are more
@@ -140,7 +141,8 @@ After making changes in response to review comments, commit those changes
 locally as a new commit on top of your original commit.  If the reviewer
 requested changes to the commit message, use a new proposed final commit
 message as the message for this change commit so that the reviewer can
-review the new message.
+review the new message.  Do not use a force push to change the history
+of the shared branch!  Use a new, separate commit.
 
 Then push the new commit to the pull request:
 
