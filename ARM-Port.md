@@ -705,9 +705,11 @@ Ways to think about:
 5. WINNER: Convert instr inside OP_it into predicated instr, remove the OP_it instr, and have encoder re-add OP_it (ok to add separate OP_it for each, or maybe we also have instrlist encoder put out >1-instr blocks).
 
   But for tools that want to see opcode mix, etc., can't auto-convert.  This is a bigger deal than rep string: now half the tools have to request some non-default transformation or else they trip over un-encodable OP_it block splits.
-  We can’t satisfy all tools even leveraging drmgr b/c we’d have to remove OP_it in app2app automatically and opcode-mix tools assume that won’t happen.  So we require tools to call sthg like drx_transform_it_block().   We also isolate OP_it blocks to their own basic blocks, so the tool writer doesn't have to figure out #
+  We can’t satisfy all tools even leveraging drmgr b/c we’d have to remove OP_it in app2app automatically and opcode-mix tools assume that won’t happen.  So we require tools to call sthg like drx_transform_it_block()?   We also isolate OP_it blocks to their own basic blocks, so the tool writer doesn't have to figure out #
   instrs in an OP_it block and to make it simpler for both tool and internal-DR (
   decode_fragment() via FRAG_ flag kind of stuff).
+
+  Update: we did come up with a way to satisfy all tools, leveraging drmgr.  We have drmgr calling dr_remove_it_instrs() and then dr_insert_it_instrs() automatically as a special, final pass (even after instru2instru).  This means that the original OP_it is there in the analysis phase, yet all instructions can be instrumented.  Those not using drmgr will have to call dr_remove_it_instrs() and then dr_insert_it_instrs() on their own.
 
   More details on decoding, which we need for #5 too:
 
