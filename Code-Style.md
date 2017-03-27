@@ -8,7 +8,6 @@ maintainable.
 
 ## Naming Conventions
 
-
 1. Variable and function names use only lowercase letters.  Multi-word
 function and variable names are all lowercase with underscores delimiting
 words.  Do not use CamelCase for names, unless mirroring Windows-defined
@@ -18,7 +17,7 @@ data structures.
 
   <font color=gray>*BAD*:  `instrGetTarget()`</font>
 
-1. Type names are all lowercase, with underscores dividing words, and
+2. Type names are all lowercase, with underscores dividing words, and
 ending in `_t`:
  ```
   instr_t
@@ -26,7 +25,7 @@ ending in `_t`:
  ```
 This is true for C++ class names as well.
 
-1. The name of a struct in a typedef should be the type name with an
+3. The name of a struct in a typedef should be the type name with an
 underscore prefixed:
  ```
   typedef struct _build_bb_t {
@@ -34,7 +33,7 @@ underscore prefixed:
   } build_bb_t;
  ```
 
-1. Constants should be in all capital letters, with underscores dividing
+4. Constants should be in all capital letters, with underscores dividing
 words.  Enum members should use a common descriptive prefix.
  ```
   static const int MAX_SIZE = 256;
@@ -44,28 +43,28 @@ words.  Enum members should use a common descriptive prefix.
   };
  ```
 
-1. Preprocessor defines and macros should be in all capital letters, with
+5. Preprocessor defines and macros should be in all capital letters, with
 underscores dividing words.
  ```
   #ifdef WINDOWS
-  1. define IF_WINDOWS(x) x
+  # define IF_WINDOWS(x) x
   #else
-  1. define IF_WINDOWS(x)
+  # define IF_WINDOWS(x)
   #endif
  ```
 
-1. Preprocessor defines that include a leading or trailing comma should
+6. Preprocessor defines that include a leading or trailing comma should
 have a corresponding leading or trailing underscore:
  ```
   #define _IF_WINDOWS(x) , x
   #define IF_WINDOWS_(x) x, 
  ```
 
-1. Functions that operate on a data structure should contain that
+7. Functions that operate on a data structure should contain that
 structure as a prefix.  For example, all of the routines that operate on
 the `instr_t` struct begin with `instr_`.
 
-1. Use `static` when possible for every function or variable
+8. Use `static` when possible for every function or variable
 that is not needed outside of its own file.
 
 
@@ -75,7 +74,7 @@ that is not needed outside of its own file.
 
 1. See above for naming conventions for types.
 
-1. When declaring a function with no arguments, always explicitly use
+2. When declaring a function with no arguments, always explicitly use
 the `void` keyword.  Otherwise the compiler will not be able to
 check whether you are incorrectly passing arguments to that function.
 
@@ -83,7 +82,7 @@ check whether you are incorrectly passing arguments to that function.
 
   <font color=gray>*BAD*:  `int foo();`</font>
 
-1. Use the `IN`, `OUT`, and `INOUT` labels to
+3. Use the `IN`, `OUT`, and `INOUT` labels to
 describe function parameters.  This is a recent addition to DynamoRIO so
 you will see many older functions without these labels, but use them on all
 new functions.
@@ -92,7 +91,7 @@ new functions.
 
   <font color=gray>*BAD*:  `int foo(int length, char **buf);`</font>
 
-1. Only use boolean types as conditionals.  This means using explicit NULL
+4. Only use boolean types as conditionals.  This means using explicit NULL
 comparisons and result comparisons.  In particular with functions like
 strcmp() and memcmp(), the use of ! is counter-intuitive.
 
@@ -108,9 +107,9 @@ strcmp() and memcmp(), the use of ! is counter-intuitive.
 
   <font color=gray>*BAD*:  `if (!strncmp(...))`</font>
 
-1. Use constants of the appropriate type.  Assign or compare a character to `'\0'`, not to `0`.
+5. Use constants of the appropriate type.  Assign or compare a character to `'\0'`, not to `0`.
 
-1. It's much easier to read `if (i == 0)` than `if (0 == i)`.
+6. It's much easier to read `if (i == 0)` than `if (0 == i)`.
 The compiler, with all warnings turned on (which we have), will
 warn you if you use assignment rather than equality.
 
@@ -118,13 +117,13 @@ warn you if you use assignment rather than equality.
 
   <font color=gray>*BAD*:  `if (0 == i)`</font>
 
-1. Use the `TEST` and related macros for testing bits.
+7. Use the `TEST` and related macros for testing bits.
 
   *GOOD*: `if (TEST(BITMASK, x))`
 
   <font color=gray>*BAD*:  `if ((x & BITMASK) != 0)`</font>
 
-1. Write code that is 32-bit and 64-bit aware:
+8. Write code that is 32-bit and 64-bit aware:
 
   - Use int and uint for 32-bit integers.  Do not use long as its size is 64-bit for Linux but 32-bit for Windows.  We assume that int is a 32-bit type.
   - Use int64 and uint64 for 64-bit integers.  Use `INT64_FORMAT` and related macros for printing 64-bit integers.
@@ -136,22 +135,22 @@ warn you if you use assignment rather than equality.
   - When generating code or writing assembler code, be aware of stack alignment restrictions.
 
 
-1. Invalid addresses, either pointers to our data structures or
+9. Invalid addresses, either pointers to our data structures or
 application addresses that we're manipulating, have the value NULL, not 0.
 0 is only for arithmetic types.  
 
-1. `const` makes code easier to read and lets the compiler complain
+10. `const` makes code easier to read and lets the compiler complain
 about errors and generate better code.  It is also required for the most
 efficient self-protection.  Use whenever possible.
 
-1. Place `*` prefixing variable names (C style), not suffixing type names
+11. Place `*` prefixing variable names (C style), not suffixing type names
 (Java style):
 
   *GOOD*: `char *foo;`
 
   <font color=gray>*BAD*:  `char* foo;`</font>
 
-1. In a struct, union, or class, list each field on its own line with its own type declaration, even when sharing the type of the prior field.  Similarly, declare global variables separately.  Local variables of the same type can optionally be combined on a line.
+12. In a struct, union, or class, list each field on its own line with its own type declaration, even when sharing the type of the prior field.  Similarly, declare global variables separately.  Local variables of the same type can optionally be combined on a line.
 
   *GOOD*:
   ```
@@ -187,11 +186,11 @@ optionally be on the end of the precending line if the comment is not a full-lin
 
  For C++ code, `//` comments are allowed.
 
-1. Make liberal use of comments.  However, too many comments can impair
+2. Make liberal use of comments.  However, too many comments can impair
 readability.  Choose self-descriptive function and variable names to reduce
 the number of comments needed.
 
-1. Do not use large, clunky function headers that simply duplicate
+3. Do not use large, clunky function headers that simply duplicate
 information in the code itself.  Such headers tend to contain stale,
 incorrect information, for two reasons: the code is often updated without
 maintaining the header, and since the headers are a pain to type they are
@@ -237,7 +236,7 @@ Ignore the leading dots -- only there to work around GitHub markdown problems wi
  ```
  </font>
 
-1. Use doxygen comments on all function and type declarations that are
+4. Use doxygen comments on all function and type declarations that are
 exported as part of the API.  For comments starting with `/**`,
 leave the rest of the first line empty, unless the entire comment is a
 single line.  Some examples (ignore leading dots -- only there to work around GitHub markdown problems with leading spaces in literal blocks in list entries):
@@ -264,24 +263,24 @@ single line.  Some examples (ignore leading dots -- only there to work around Gi
  .  } dr_siginfo_t;
  ```
 
-1. <strong>NEVER</strong> check in commented-out code.  This is
+5. <strong>NEVER</strong> check in commented-out code.  This is
 unacceptable.  If you feel strongly that you need to leave code in that is
 disabled, use conditional compilation (e.g., 
 `#if DISABLED_UNTIL_BUG_812_IS_FIXED`), and explain why the code is
 disabled.
 
-1. Sloppy comments full of misspelled words, etc. are an indication of
+6. Sloppy comments full of misspelled words, etc. are an indication of
 carelessness.  We do not want carelessly written code, and we do not
 want carelessly written comments.
 
-1. Comments that contain more than one sentence should be properly
+7. Comments that contain more than one sentence should be properly
 capitalized and punctuated and should use complete sentences.  Avoid too
 much formality and wordiness, including capitalization and periods, for
 inlined or end-of-line comments that consist of a sentence fragment or just
 a word or two as it impairs readability rather than improving it,
 especially with our all-lower-case variable and function naming scheme.
 
-1. Use `XXX` in comments to indicate code that
+8. Use `XXX` in comments to indicate code that
 could be optimized or something that may warrant re-examination later.
 Include the issue number using the syntax `i#<number>`.  For example (ignore leading dots -- only there to work around GitHub markdown problems with leading spaces in literal blocks in list entries):
  ```
@@ -289,21 +288,21 @@ Include the issue number using the syntax `i#<number>`.  For example (ignore lea
  .   */
  ```
 
-1. Use `FIXME` in comments to indicate missing features that are required and not just optimizations or optional improvements (use `XXX` for those).
+9. Use `FIXME` in comments to indicate missing features that are required and not just optimizations or optional improvements (use `XXX` for those).
 Include the issue number using the syntax `i#<number>`.  For example (ignore leading dots -- only there to work around GitHub markdown problems with leading spaces in literal blocks in list entries):
  ```
  .  /* FIXME i#999: we do not yet handle a corner case where ...
  .   */
  ```
 
-1. Mark any temporary or unfinished code unsuitable for committing with a
+10. Mark any temporary or unfinished code unsuitable for committing with a
 `NOCHECKIN` comment.  The `make/codereview.cmake` script will remind you to clean
 up the code.
  ```
   x = 4; /* NOCHECKIN: temporary debugging change */
  ```
 
-1. For banner comments that separate out groups of related functions, use the following style (ignore leading dots -- only there to work around GitHub markdown problems with leading spaces in literal blocks in list entries):
+11. For banner comments that separate out groups of related functions, use the following style (ignore leading dots -- only there to work around GitHub markdown problems with leading spaces in literal blocks in list entries):
  ```
  .  /****************************************************************************
  .   * Name for this group of functions
@@ -327,7 +326,7 @@ bug and set to 0 or `{0}`.
  better predicted (although optimizations should be able to transform simple
  loops).
 
-1.  For suggested use of static analysis tools: PreFAST or /analyze for
+2.  For suggested use of static analysis tools: PreFAST or /analyze for
 new code, refer to case 3966.
 
 
@@ -337,7 +336,7 @@ new code, refer to case 3966.
 
 1. Keep the line length to 90 characters or less.
 
-1. Use an indentation level of 4 spaces (no tabs, always expand them to
+2. Use an indentation level of 4 spaces (no tabs, always expand them to
 spaces when saving the file).  (Exception: in CMakeLists.txt and other CMake scripts, use an indentation level of 2 spaces.)
 
  <strong>WARNING</strong>: Emacs defaults are not always correct here.  Make
@@ -355,12 +354,12 @@ spaces when saving the file).  (Exception: in CMakeLists.txt and other CMake scr
 
  For CMake, use cmake-mode which does default to 2 spaces.
 
-1. K&R-style braces: opening braces at the end of the line preceding
+3. K&R-style braces: opening braces at the end of the line preceding
 the new code block, closing braces on their own line at the same
 indentation as the line preceding the code block.  Functions are an
 exception -- see below.
 
-1. Functions should have their type on a separate line from their name.
+4. Functions should have their type on a separate line from their name.
 Place the function's opening brace on a line by itself at zero
 indentation.
  ```
@@ -373,13 +372,13 @@ indentation.
 
  Function declarations should also have the type on a separate line, although this rule can be relaxed  for short (single-line) signatures with a one-line comment or no comment beforehand.
 
-1. Put spaces after commas in parameter and argument lists
+5. Put spaces after commas in parameter and argument lists
 
   *GOOD*: `foo(x, y, z);`
 
   <font color=gray>*BAD*:  `foo(x,y,z);`</font>
 
-1. Do not put spaces between a function name and the
+6. Do not put spaces between a function name and the
 following parenthesis.  Do put a space between a `for`, `if`, `while`,
 `do`, or `switch` and the following parenthesis.  Do not put spaces after
 an opening parenthesis or before a closing parenthesis, unless the interior
@@ -397,7 +396,7 @@ expression is complex and contains multiple layers of parentheses.
 
   <font color=gray>*BAD*:  `if( x==6 )`</font>
 
-1. Always put the body of an if or loop on a separate line from the
+7. Always put the body of an if or loop on a separate line from the
 line containing the keyword.
 
   *GOOD*:
@@ -411,14 +410,14 @@ line containing the keyword.
  ```
  </font>
 
-1. A multi-line (not just multi-statement) body (of an if, loop, etc.)
+8. A multi-line (not just multi-statement) body (of an if, loop, etc.)
 should always be surrounded with braces (to avoid errors in later
 statements arising from indentation mistakes).
 
-1. Statements should always begin on a new line (do not put multiple
+9. Statements should always begin on a new line (do not put multiple
 statements on the same line).
 
-1. The case statements of a switch statement should not be indented: they should line up with the switch itself.
+10. The case statements of a switch statement should not be indented: they should line up with the switch itself.
   *GOOD*:
  ```
   switch (opc) {
@@ -437,7 +436,7 @@ statements on the same line).
  ```
  </font>
 
-1. Indent nested preprocessor statements.  The `#` character must be in
+11. Indent nested preprocessor statements.  The `#` character must be in
 the first column, but the rest of the statement can be indented.  Use 1-space indentation here.
  ```
   #ifdef OUTERDEF
@@ -449,24 +448,24 @@ the first column, but the rest of the statement can be indented.  Use 1-space in
   #endif
  ```
 
-1. Macros and globals should be declared either at the top of the file or at the top of a related group of functions that are delineated by a banner comment.  Do not place global declarations or defines at random places in the middle of a file.
+12. Macros and globals should be declared either at the top of the file or at the top of a related group of functions that are delineated by a banner comment.  Do not place global declarations or defines at random places in the middle of a file.
 
-1. To make the code easier to read, use the `DODEBUG`,
+13. To make the code easier to read, use the `DODEBUG`,
 `DOSTATS`, or `DOLOG` macros, or the `IF_WINDOWS` and
 related macros, rather than ifdefs, for common defines.
 
-1.  Do not use `DO_ONCE(SYSLOG_INTERNAL`.  Instead use two new macros:
+14.  Do not use `DO_ONCE(SYSLOG_INTERNAL`.  Instead use two new macros:
 `DODEBUG_ONCE` and `SYSLOG_INTERNAL_*_ONCE`.
 
-1. Use `make/codereview.cmake`'s style checks to examine the code for
+15. Use `make/codereview.cmake`'s style checks to examine the code for
 known poor coding patterns.  In the future we may add checks using `astyle`
 ([issue 83](https://github.com/DynamoRIO/dynamorio/issues#issue/83)).
 
-1. In .asm files, place opcodes on column 8 and start operands on column 17.
+16. In .asm files, place opcodes on column 8 and start operands on column 17.
 
-1. Multi-statement macros should always be inside "do { ... } while (0)" to avoid mistaken sequences with use as the body of an if() or other construct.
+17. Multi-statement macros should always be inside "do { ... } while (0)" to avoid mistaken sequences with use as the body of an if() or other construct.
 
-1. When using DEBUG_DECLARE or other conditional macros at the start of a line, move any code not within the macro to the subsequent line, to aid readability and avoid the reader skipping over it under the assumption that it's debug-only.  E.g.:
+18. When using DEBUG_DECLARE or other conditional macros at the start of a line, move any code not within the macro to the subsequent line, to aid readability and avoid the reader skipping over it under the assumption that it's debug-only.  E.g.:
 
   *GOOD*:
  ```
@@ -479,8 +478,7 @@ known poor coding patterns.  In the future we may add checks using `astyle`
  ```
  </font>
 
-1. 
-Avoid embedding assignments inside expressions.  We consider a separate assignment statement to be more readable.  E.g.:
+19. Avoid embedding assignments inside expressions.  We consider a separate assignment statement to be more readable.  E.g.:
 
   *GOOD*:
  ```
@@ -493,7 +491,7 @@ Avoid embedding assignments inside expressions.  We consider a separate assignme
  ```
  </font>
 
-1. Use named constants rather than "magic values" embedded in the code.  Recognizing and naming constants up front and centralizing them makes assumptions clearer, code more readable, and modifying and maintaining the code easier.
+20. Use named constants rather than "magic values" embedded in the code.  Recognizing and naming constants up front and centralizing them makes assumptions clearer, code more readable, and modifying and maintaining the code easier.
 
   *GOOD*: `char buf[MAXIMUM_LINE_LENGTH];`
 
