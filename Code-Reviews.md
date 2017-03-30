@@ -166,18 +166,18 @@ to master.
 Generally, it's better to not update at all once a review has started, and
 let Github do the update at the final step before merging into master.
 
-## Merging into Master
+## Merging into Master and **Cleaning Up the Final Commit Message**
 
 Only once the reviewer marks the proposed code changes as accepted and all
 of the continuous integration tests pass can the change be merged into
 master.  If you have merge privileges, when performing the
-squash-and-merge, be sure to edit the final commit message (after pressing
+squash-and-merge, **be sure to edit the final commit message** (after pressing
 the squash-and-merge button, Github presents the final message in an edit
 box) to create a clean description of the commit without the messy
 incremental steps from the multiple commits fixing small issues during the
 review process.  (You can resize the edit box by dragging the control in the
-bottom right.)  Especially be sure to remove *all* commit message titles
-from the body of the final squash-and-merge message, as the commit title is
+bottom right.)  **Especially be sure to remove *all* commit message titles**
+**from the body of the final squash-and-merge message**, as the commit title is
 in a separate edit box (and defaults to the title of the first commit, so
 update it as well if the title changed during review).  Also be sure to avoid
 truncation of the commit title, as Github likes to replace the end with "...".
@@ -185,6 +185,9 @@ truncation of the commit title, as Github likes to replace the end with "...".
 Leave in place the pointer to the pull request, which Github automatically
 adds to the end of the commit message title, in parentheses, for its
 suggested final squash-and-merge title.
+
+Re-iterating as there is a tendency to just click through the squash-and-merge: _**please edit and**_
+_**clean up the final commit message**_!
 
 ## Deleting the Branch
 
