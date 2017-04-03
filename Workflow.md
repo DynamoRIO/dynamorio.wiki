@@ -65,7 +65,7 @@ For a small feature or bug fix, the name should start with the issue number pref
 
 Although often a feature branch is short-lived, sometimes experimental work is not able to be finished immediately and there is value in sharing the code so that others can pick up on it.  This is the logic behind using descriptive names for feature branches.
 
-For a major project branch (see below), the name should start with `project-`.  For example, `project-mac64` or `project-powerpc`.
+For a major project branch (see below), the name should start with `project-`.  For example, `project-mac64` or `project-powerpc`.  For an experimental branch (see below), the name should start with `experimental-`.  For example, `experimental-jitopt`.
 
 ## Merging upstream changes
 
@@ -145,15 +145,22 @@ branches are used.  The workflow for adding small features to the project
 branch mirror the workflow described above, substituting the project branch
 for master.  Once the project is ready to be merged into master, the
 project branch is rebased onto the master branch via a pull request.
+As described above, project branch names being with `project-`.
 
 When updating project branches with the latest changes from master, be sure to merge rather than rebase, to avoid rewriting history in a shared branch.  Once the project branch is ready to be merged into master, the merge commits need to be removed before creating the final pull request.  This can be done by creating a new branch and cherry-picking the commits to be rebased onto master.
 
 It is also possible to stage large features as multiple incremental commits
 that are each merged into master.  For work shared among multiple
-developers, or work spanning long periods of time, or highly experimental
-work, we prefer using project branches, to provide visibility into ongoing
+developers, or work spanning long periods of time, we prefer using project branches,
+to provide visibility into ongoing
 projects and to enable other developers to try out new code or contribute
 to new projects.
+
+## Experimental Branches
+
+Project branches, as described above, are composed of incrementally reviewed commits and are expected to be of high quality suitable for merging to master.  For experimental, quick-and-dirty work, especially where the work was already finished privately or where for time constraints and other reasons the regular development process is not suitable, we support experimental branches.  The idea is to promote sharing of academic prototypes and other projects, with the goal of sharing the ideas immediately and making it more likely that the ideas will be eventually integrated into master, by separating the initial sharing from the later clean up and incremental code review.  As described above, experimental branch names start with `experimental-`.
+
+Please note that like other contributions, code contributed to an experimental branch is [offered under the terms of our license](Contributing).
 
 ## Useful Aliases
 
