@@ -25,9 +25,13 @@ the code cache to easily lookup overlapping fragments at any specific address.
 That aspect of it is very convenient, but it does not perform any better than
 a standard red/black tree, which is much easier to implement and maintain. So
 the instrumentation for JIT writers should be refactored to read the red/black
-tree instead of the bucket/hashtable. One consideration is that the read is
-racy (from the code cache), so the race conditions need to fail nicely with a
-spurious "not found" instead of crashing with a segfault. 
+tree instead of the bucket/hashtable. 
+
+One consideration for refactoring the instrumentation is that the read is racy 
+(from the code cache), so the race conditions need to (continue to) fail nicely 
+with a spurious "not found" instead of crashing with a segfault. This was 
+accomplished in the prototype using a garbage collector that only flushed the 
+removed hashtable entries after the last incoming pointer had been redirected
 
 The red/black tree has already been committed to master in
 [core/jit_opt.c](https://github.com/DynamoRIO/dynamorio/blob/master/core/jit_opt.c).
