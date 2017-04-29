@@ -22,19 +22,25 @@ In core/jitopt.c, the bucket/hashtable was an experimental approach that we
 found too difficult to maintain, particularly because the remove operation is
 too complicated. The goal of this structure was to allow instrumentation in
 the code cache to easily lookup overlapping fragments at any specific address.
-We found this unnecessary, because it is sufficient to detect page-level 
-overlap from the cache, and then check for exact fragment overlap after exiting 
-to DR. So our plan is to keep the page hashtable, but replace the fragment 
-hashtable with a red/black tree (which has already been committed to master in
-[core/jit_opt.c](https://github.com/DynamoRIO/dynamorio/blob/master/core/jit_opt.c)).
-References to the files `asmtable.[ch]` can be ignored, since all of that 
-functionality is already replaced by the red/black tree on master. 
+That aspect of it is very convenient, but it does not perform any better than
+a standard red/black tree, which is much easier to implement and maintain. So
+the instrumentation for JIT writers should be refactored to read the red/black
+tree instead of the bucket/hashtable. One consideration is that the read is
+racy (from the code cache), so the race conditions need to fail nicely with a
+spurious "not found" instead of crashing with a segfault. 
 
-If the user configures the OS to use huge pages (or any size larger than 4k), 
-the page-overlap approach will not perform well. In this case it will hopefully 
-be possible to maintain the 4k units in the JIT optimization's accounting 
-structures, even though physical pages are larger. This may become tricky where 
-vmareas interface with the OS, and also in the double-mappings.
+The red/black tree has already been committed to master in
+[core/jit_opt.c](https://github.com/DynamoRIO/dynamorio/blob/master/core/jit_opt.c).
+Part of the bucket/hashtable was implemented in the files `asmtable.[ch]`, which 
+have not been included in this experimental branch--those references can be 
+ignored, since all of that functionality is already replaced by the red/black 
+tree on master. 
+
+The optimization may not perform well when the OS is configured to use huge pages 
+(or any size larger than 4k). If that becomes a problem, hopefully it will be 
+possible to maintain the 4k units in the JIT optimization's accounting structures, 
+even though physical pages are larger. This may become tricky where vmareas 
+interface with the OS, and also in the double-mappings.
 
 ### Commit Workflow
 
