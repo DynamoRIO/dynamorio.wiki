@@ -123,6 +123,12 @@ something is broken that the continuous integration tests did not catch
 (e.g., currently they only build for ARM and AArch64 and are not able to
 actually run tests there).
 
+Unfortunately we do have some flaky tests that are not yet fixed.
+If a flaky test fails on a pull request, on CDash, or on a merge to master, the
+committer is expected to look up the failure and send an email (or add a pull
+request comment) explaining which tests failed and which issues in the tracker
+cover those flaky failures.
+
 ## Responding to Review Comments and Submitting Code Updates
 
 Upon receiving the email requesting a review, the reviewer will visit the
