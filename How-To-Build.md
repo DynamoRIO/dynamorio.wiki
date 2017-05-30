@@ -34,14 +34,14 @@ hello world
 
 To build DynamoRIO on Windows, first install the following software.
 
-  - Visual Studio.  VS 2010, 2012, and 2013 are all supported.  If you use [Visual Studio Express](http://www.microsoft.com/visualstudio/en-us/products/2010-editions/visual-cpp-express), which is free, you will need to take extra steps in order to build as 64-bit, as by default Express only supports 32-bit.  You'll need to [configure it to use the 64-bit compiler from the SDK](http://stackoverflow.com/questions/1865069/how-to-compile-a-64-bit-application-using-visual-c-2010-express).
+  - Visual Studio.  VS 2012 and 2013 are supported.  If you use [Visual Studio Express](http://www.microsoft.com/visualstudio/en-us/products/2010-editions/visual-cpp-express), which is free, you will need to take extra steps in order to build as 64-bit, as by default Express only supports 32-bit.  You'll need to [configure it to use the 64-bit compiler from the SDK](http://stackoverflow.com/questions/1865069/how-to-compile-a-64-bit-application-using-visual-c-2010-express).
   - [Windows SDK](http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=8279).  This link is for v7.1, there may be a more recent SDK.  (If you have the Professional version of Visual Studio instead of Express you should not need the SDK.)
   - [CMake](http://cmake.org/cmake/resources/software.html). 2.8.10+ is recommended (and required for VS 2010+). When prompted, we recommend adding it to your PATH.
   - Git.  Any flavor should do, including [Git on Windows](https://git-scm.com/download/win) or Cygwin git.
   - Perl.  We recommend either [Strawberry Perl](http://strawberryperl.com/) or Cygwin perl.
   - (optional) [Cygwin](http://cygwin.com).  Only needed for building documentation.  Select the imagemagick, transfig, and doxygen packages if you do install it.  (You can also select Cygwin's perl and git as alternatives to the links above.)
 
-Once these programs are installed, you need to generate your project and solution files for Visual Studio using CMake.  The easiest way to do this is to launch a cmd prompt with the right environment from the Visual Studio folder in the Start menu.  You should find it under a path similar to "Start > All Programs > Microsoft Visual Studio 2010 > Visual Studio Tools > Visual Studio Command Prompt (2010)".  If you need a 64-bit build, choose "Visual Studio x64 Win64 Command Prompt (2010)" and pass -G"Visual Studio 10 Win64" to cmake.  An alternative to the command prompt is to execute the appropriate vcvars.bat command for your compiler in your shell of choice.  Use the following commands as a guide to build 32-bit DynamoRIO in release mode.
+Once these programs are installed, you need to generate your project and solution files for Visual Studio using CMake.  The easiest way to do this is to launch a cmd prompt with the right environment from the Visual Studio folder in the Start menu.  You should find it under a path similar to "Start > All Programs > Microsoft Visual Studio 2013 > Visual Studio Tools > Visual Studio Command Prompt (2013)".  If you need a 64-bit build, choose "Visual Studio x64 Win64 Command Prompt (2013)" and pass -G"Visual Studio 12 Win64" to cmake.  An alternative to the command prompt is to execute the appropriate vcvars.bat command for your compiler in your shell of choice.  Use the following commands as a guide to build 32-bit DynamoRIO in release mode.
 
 ```
 # Get sources.
@@ -236,7 +236,7 @@ If you have an Android device set up for access through the `adb shell` utility,
 ## Compiler
 
 First, you need the compiler, linker, and associated tools.
-You must install either Visual Studio 2013, Visual Studio 2012, Visual Studio 2010,
+You must install either Visual Studio 2013, Visual Studio 2012,
 or the Vista SDK (6.1.6000) (with x64 libraries and compilers
 if you want to build for 64-bit, of course: including those is NOT the default
 for a Visual Studio install!).  The Vista SDK is missing MFC libraries and cannot be used to build DRstats
@@ -266,7 +266,7 @@ command prompt from the Visual Studio Start menu folder, or run the
 You need CMake (2.8.4 is recommended) for Windows (*not* for Cygwin, as we need to pass paths
 with drive letters to our compiler), at least version 2.6.  You will
 need at least version 2.8.2 in order to use the Visual Studio
-generators, and if using Visual Studio 2010 or 2012, you will need at least version
+generators, and if using Visual Studio 2012, you will need at least version
 2.8.8.  If you are using Visual Studio 2013, you will want at least version 2.8.12.  You can download a binary installation here:
 
   http://www.cmake.org/cmake/resources/software.html
@@ -497,7 +497,7 @@ cd build
 cmake-gui ..
 ```
 
-Press Configure.  On Windows, select **Visual Studio 12 2013**, **Visual Studio 11 2012** or **Visual Studio 10 2010**.  On Linux, select **Unix Makefiles**.
+Press Configure.  On Windows, select **Visual Studio 12 2013** or **Visual Studio 11 2012**.  On Linux, select **Unix Makefiles**.
 
 If you are using CMake 2.6 on Windows, the application is named
 `CMakeSetup` instead of `cmake-gui`.  If you are on Linux, `ccmake`, a
