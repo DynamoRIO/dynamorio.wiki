@@ -143,7 +143,7 @@ application addresses that we're manipulating, have the value NULL, not 0.
 about errors and generate better code.  It is also required for the most
 efficient self-protection.  Use whenever possible.
 
-11. Place `*` prefixing variable names (C style), not suffixing type names
+11. Place `*` (or `&` for C++ references) prefixing variable names (C style), not suffixing type names
 (Java style):
 
   *GOOD*: `char *foo;`
