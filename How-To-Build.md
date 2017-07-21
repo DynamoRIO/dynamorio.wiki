@@ -186,10 +186,12 @@ $ make -j
 
 ## Cross-Compiling for ARM Android
 
-Install the Android NDK and configure it for the androideabi standalone toolchain.  Something like this:
+Install the Android NDK (Note: currently only version r10e can be used to build DynamoRIO, later versions do not work, see #1927, #2556)and configure it for the androideabi standalone toolchain. Something like this:
 
 ```
-/myndkpath/android-ndk-r10e/build/tools/make-standalone-toolchain.sh --arch=arm --platform=android-21 --install-dir=/mytooldir/android-ndk-21 --toolchain=arm-linux-androideabi-4.9
+wget https://dl.google.com/android/repository/android-ndk-r10e-linux-x86_64.zip
+unzip android-ndk-r10e-linux-x86_64.zip
+android-ndk-r10e/build/tools/make-standalone-toolchain.sh --arch=arm --platform=android-21 --install-dir=/mytooldir/android-ndk-21 --toolchain=arm-linux-androideabi-4.9
 ```
 
 Switch from the gold linker to bfd:
