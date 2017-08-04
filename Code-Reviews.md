@@ -32,7 +32,7 @@ can select a particular reviewer if desired.
 
 ## Commit Messages
 
-Commit messages should include an initial title line separated from the body of the message by a blank line.  The title line should be a concise summary and should start with the issue number followed by a colon which is followed by the description of the issue fix.  If the issue is fixed by more than one commit, the title should instead start with the issue number followed by a space and a short issue description, then a colon, and then a description of this particular fix.  In either case, the body of the message should elaborate on the contents of the commit using complete sentences.
+Commit messages should include an initial title line separated from the body of the message by a blank line.  The title line should be a concise summary and should start with the issue number followed by a colon which is followed by the description of the issue fix.  If the issue is fixed by more than one commit, the title should instead start with the issue number followed by a space and a short issue description, then a colon, and then a description of this particular fix, with a reference to the issue at the bottom for automatic linking in Github.  In either case, the body of the message should elaborate on the contents of the commit using complete sentences.
 
 An example of a single commit fixing an issue:
 
@@ -52,6 +52,8 @@ i#1729 offline traces: fix thread entry order issue
     
 Fixes a raw2trace problem where the first bb for a thread switch can be
 incorrectly attributed to the prior thread.
+
+Issue: #1729
 ```
 
 For multi-commit solutions to an Issue, adding a "part N" type of label can make it easier to see that each one is incremental:
@@ -61,6 +63,8 @@ i#837 AVX2 ISA update, part 4: add VSIB support
 
 Adds support for the new addressing mode, the Vector SIB or VSIB.  This
 references multiple addresses based on indices in an xmm or ymm register.
+
+Issue: #837
 ```
 
 For a commit that fixes an Issue, be sure to resolve the Issue with a
