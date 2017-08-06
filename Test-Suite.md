@@ -25,6 +25,8 @@ If Travis or AppVeyor turns red, the tree is "closed": meaning that there should
 
 Our CI setups provide "trybot" functionality for Linux gcc, Linux clang, Mac OSX clang, and Windows Visual Studio via pull request testing.  To test a change on platforms you don't have locally, or test whether your change will pass the CI, you can create a pull request.  Travis and AppVeyor will then automatically run the test suite on your change.
 
+For AArch64, there is a [Jenkins instance](http://64.28.99.135:8080/) that can be used run the precommit test suite for pull requests on AArch64 Linux with GCC. The builds have to be triggered manually by a member of the DynamoRIO Github organization, by adding a comment containing `(re)?run aarch64 tests`.
+
 ## CDash Dashboard
 
 We also have several of our own machines running the test suite as a scheduled job either once per day or several times per week.  The results are sent to our [CDash dashboard](http://dynamorio.org/CDash/index.php?project=DynamoRIO).  The dynamorio-devs mailing list is sent email whenever there is a build or test failure.
