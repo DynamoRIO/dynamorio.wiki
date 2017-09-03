@@ -34,9 +34,8 @@ hello world
 
 To build DynamoRIO on Windows, first install the following software.
 
-  - Visual Studio.  VS 2012 and 2013 are supported.  If you use [Visual Studio Express](http://www.microsoft.com/visualstudio/en-us/products/2010-editions/visual-cpp-express), which is free, you will need to take extra steps in order to build as 64-bit, as by default Express only supports 32-bit.  You'll need to [configure it to use the 64-bit compiler from the SDK](http://stackoverflow.com/questions/1865069/how-to-compile-a-64-bit-application-using-visual-c-2010-express).
-  - [Windows SDK](http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=8279).  This link is for v7.1, there may be a more recent SDK.  (If you have the Professional version of Visual Studio instead of Express you should not need the SDK.)
-  - [CMake](http://cmake.org/cmake/resources/software.html). 2.8.10+ is recommended (and required for VS 2010+). When prompted, we recommend adding it to your PATH.
+  - Visual Studio 2013.  Other versions are not officially supported as our automated tests use VS 2013.
+  - [CMake](http://cmake.org/cmake/resources/software.html). 2.8.12+ is required. When prompted, we recommend adding it to your PATH.
   - Git.  Any flavor should do, including [Git on Windows](https://git-scm.com/download/win) or Cygwin git.
   - Perl.  We recommend either [Strawberry Perl](http://strawberryperl.com/) or Cygwin perl.
   - (optional) [Cygwin](http://cygwin.com).  Only needed for building documentation.  Select the imagemagick, transfig, and doxygen packages if you do install it.  (You can also select Cygwin's perl and git as alternatives to the links above.)
@@ -238,16 +237,7 @@ If you have an Android device set up for access through the `adb shell` utility,
 ## Compiler
 
 First, you need the compiler, linker, and associated tools.
-You must install either Visual Studio 2013, Visual Studio 2012,
-or the Vista SDK (6.1.6000) (with x64 libraries and compilers
-if you want to build for 64-bit, of course: including those is NOT the default
-for a Visual Studio install!).  The Vista SDK is missing MFC libraries and cannot be used to build DRstats
-(unless you have a Visual Studio 98 installation, in which case point the
-VSROOT environment variable at it).   For that reason, Visual Studio is
-preferred.  However, the Vista SDK can be used to build everything else, so
-if you do not need the statistics viewer it will work just fine; however,
-currently you must manually set the path to ml64 (see [issue 73](https://github.com/DynamoRIO/dynamorio/issues#issue/73)) and
-manually disable BUILD_DRSTATS (see below).
+Install Visual Studio 2013 which is the version used by our automated tests.
 
 You need to use a shell with command line support for using your
 compiler.  For example, this could be the `cmd` shell or a Cygwin shell.
@@ -265,11 +255,8 @@ command prompt from the Visual Studio Start menu folder, or run the
 
 ## CMake
 
-You need CMake (2.8.4 is recommended) for Windows (*not* for Cygwin, as we need to pass paths
-with drive letters to our compiler), at least version 2.6.  You will
-need at least version 2.8.2 in order to use the Visual Studio
-generators, and if using Visual Studio 2012, you will need at least version
-2.8.8.  If you are using Visual Studio 2013, you will want at least version 2.8.12.  You can download a binary installation here:
+You need CMake (version 2.8.12+) for Windows (*not* for Cygwin, as we need to pass paths
+with drive letters to our compiler).  You can download a binary installation here:
 
   http://www.cmake.org/cmake/resources/software.html
 
@@ -499,7 +486,7 @@ cd build
 cmake-gui ..
 ```
 
-Press Configure.  On Windows, select **Visual Studio 12 2013** or **Visual Studio 11 2012**.  On Linux, select **Unix Makefiles**.
+Press Configure.  On Windows, select **Visual Studio 12 2013**.  On Linux, select **Unix Makefiles**.
 
 If you are using CMake 2.6 on Windows, the application is named
 `CMakeSetup` instead of `cmake-gui`.  If you are on Linux, `ccmake`, a
@@ -697,7 +684,7 @@ http://public.kitware.com/Bug/view.php?id=12358
 Then you can generate the Visual Studio project files with something like this:
 
 ```
-cmake -G"Visual Studio 10" -DDEBUG=ON -DCMAKE_RULE_MESSAGES:BOOL=OFF ../src
+cmake -G"Visual Studio 12" -DDEBUG=ON -DCMAKE_RULE_MESSAGES:BOOL=OFF ../src
 ```
 
 You can build from the command line (actually for any generator) with this:
@@ -735,7 +722,7 @@ https://github.com/martine/ninja
 Ninja has much more readable build output, resulting in better error
 messages.  It builds faster, and it automatically re-runs CMake when
 necessary, resulting in proper incremental builds.  It's all-around a
-superior build experiece from the command line.
+superior build experience from the command line.
 
 There is a Windows build of Ninja checked in to make/ninja.exe.  Simply put
 this on your PATH.  Ninja has no dependencies and the executable can be
