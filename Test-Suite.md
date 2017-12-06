@@ -1,6 +1,6 @@
 # Automated Test Machines
 
-## Continuous Integration (CI) via Travis and AppVeyor
+## Continuous Integration (CI) via Travis and AppVeyor and Jenkins.
 
 We have [Travis CI](https://travis-ci.org/DynamoRIO/dynamorio/builds) and
 [AppVeyor CI](https://ci.appveyor.com/project/DynamoRIO/dynamorio) set up
@@ -8,6 +8,8 @@ to run our short test suite (the same as the pre-commit suite) for every
 push to the master branch and for every pull request, for 32-bit and 64-bit
 x86 on Linux, Mac, and Windows.  ARM, AArch64 and Android builds are
 performed but no tests are run.
+
+For AArch64, a [Jenkins instance](http://64.28.99.135:8080/job/DynamoRIO-AArch64-Postcommit/) runs our short test suite for each push to the master branch.
 
 The dynamorio-devs mailing list is sent email whenever there is a (non-flaky-test) failure, or when a prior failure is fixed.  If your commit causes a failure, please reply to this email explaining the failure and whether you will be reverting your commit (which you should do unless you have a trivial fix ready immediately).  If any tests become flaky on Travis or AppVeyor, please contribute to addressing them to keep our continuous integration testing clean and green.
 
@@ -24,8 +26,6 @@ If Travis or AppVeyor turns red, the tree is "closed": meaning that there should
 ## Trybots
 
 Our CI setups provide "trybot" functionality for Linux gcc, Linux clang, Mac OSX clang, and Windows Visual Studio via pull request testing.  To test a change on platforms you don't have locally, or test whether your change will pass the CI, you can create a pull request.  Travis and AppVeyor will then automatically run the test suite on your change.
-
-For AArch64, there is a [Jenkins instance](http://64.28.99.135:8080/) that can be used run the precommit test suite for pull requests on AArch64 Linux with GCC. The builds have to be triggered manually by a member of the DynamoRIO Github organization, by adding a comment containing `(re)?run aarch64 tests`.
 
 ## CDash Dashboard
 
