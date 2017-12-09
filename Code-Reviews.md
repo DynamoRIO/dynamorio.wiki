@@ -8,7 +8,13 @@ shared feature branches stored in Github, and use pull requests from a
 feature branch to master using squash-and-fast-forward-merge as our review
 mechanism.
 
-## Requesting a Review
+## Submitting a Change as a Non-Project Member
+
+If you are not (yet) a member of the Committers group for DynamoRIO and thus do not have write access to the repository, you can contribute an individual source code change by having an existing developer commit it.  Rather than using a feature branch on a clone of [DynamoRIO/dynamorio](https://github.com/DynamoRIO/dynamorio) and using `git review` as described below, you'd clone [DynamoRIO/dynamorio](https://github.com/DynamoRIO/dynamorio) into your personal github account and submit a pull request from there to the master branch of [DynamoRIO/dynamorio](https://github.com/DynamoRIO/dynamorio).
+
+We recommend submitting a few small patches in this manner to demonstrate your work before asking to be added as a project member.
+
+## Requesting a Review as a Project Member
 
 For a typical single-commit review, first develop and test your feature or
 bug fix locally.  Be sure to give your branch a name following the
@@ -153,7 +159,7 @@ requested changes to the commit message, use a new proposed final commit
 message as the message for this change commit so that the reviewer can
 review the new message.
 
-Then push the new commit to the pull request:
+Project members should then push the new commit to the pull request via:
 
 ```
 git review
