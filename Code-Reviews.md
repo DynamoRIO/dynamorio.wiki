@@ -16,6 +16,8 @@ We recommend submitting a few small patches in this manner to demonstrate your w
 
 ## Requesting a Review as a Project Member
 
+You should have already cloned the repository and run the `devsetup.sh` script as described on our [Workflow](Workflow) page.
+
 For a typical single-commit review, first develop and test your feature or
 bug fix locally.  Be sure to give your branch a name following the
 conventions described in [Workflow](Workflow).  When the code is ready to
