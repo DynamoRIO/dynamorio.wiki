@@ -8,9 +8,9 @@ If you would like to contribute code to DynamoRIO, we do not require a formal co
 
 If you would like to contribute an individual source code change to
 DynamoRIO by having an existing developer commit it, submit a patch
-following our [Code Review process](Code-Reviews).
+following our [Code Review process for non-project members](https://github.com/DynamoRIO/dynamorio/wiki/Code-Reviews#submitting-a-change-as-a-non-project-member).
 
-If you would like to become a project member and contribute directly, please contact us.  By accepting write access to the repository you will also be implicitly agreeing to abide by all policies and conventions of the DynamoRIO project.  This includes agreeing to submit all changes to at least one other project member for code review and to abide by reasonable requests for modifications to your proposed changes.
+If you would like to become a project member and contribute directly, please contact us.  Normally you would first submit a few small patches as a non-member to demonstrate your work.  When you become a member, by accepting write access to the repository you will also be implicitly agreeing to abide by all policies and conventions of the DynamoRIO project.  This includes agreeing to submit all changes to at least one other project member for code review and to abide by reasonable requests for modifications to your proposed changes.
 
 To contribute a new client framework or set of client utility routines,
 consider adding a new DynamoRIO Extension.  A DynamoRIO Extension is a
