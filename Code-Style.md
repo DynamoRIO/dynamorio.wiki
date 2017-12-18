@@ -67,6 +67,8 @@ the `instr_t` struct begin with `instr_`.
 8. Use `static` when possible for every function or variable
 that is not needed outside of its own file.
 
+9. Do not shadow global variables (or variables in containing scopes) by using
+local variables of the same name: choose a distinct name for the local variable.
 
 
 ## Types
