@@ -20,7 +20,7 @@ directory, and its documentation is included as a section in the DynamoRIO docum
 
 Please read our wiki pages, including [Workflow](Workflow), [Code Reviews](Code-Reviews), [Code
 Content](Code-Content), and [Code Style](Code-Style), before
-writing new DynamoRIO code.
+writing new DynamoRIO code.  (In particular: *do not force push* to a branch shared in a pull request!)
 
 # Project Ideas
 
