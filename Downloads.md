@@ -2,7 +2,7 @@
 
 # Packages Available for Download
 
-Official DynamoRIO packages are hosted as [GitHub releases](https://github.com/DynamoRIO/dynamorio/releases).  For more recent bug fixes and features prior to the next official release, [per-commit builds are available](Latest-Build) for recent commits.
+Official DynamoRIO packages are hosted as [GitHub releases](https://github.com/DynamoRIO/dynamorio/releases).  For more recent bug fixes and features prior to the next official release, [weekly builds are available](Latest-Build) for recent commits.
 
 ## Direct Download Links
 
