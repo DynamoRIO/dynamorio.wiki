@@ -4,7 +4,7 @@
 
 # Quick Start
 
-If you don't need to modify DR and just need a recent build, you can download [packages built after every commit](Latest-Build).
+If you don't need to modify DR and just need a recent build, you can download [weekly package builds](Latest-Build).
 
 ## Linux
 
