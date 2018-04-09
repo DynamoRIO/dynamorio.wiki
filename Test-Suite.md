@@ -1,15 +1,13 @@
 # Automated Test Machines
 
-## Continuous Integration (CI) via Travis and AppVeyor and Jenkins.
+## Continuous Integration (CI) via Travis and AppVeyor.
 
 We have [Travis CI](https://travis-ci.org/DynamoRIO/dynamorio/builds) and
 [AppVeyor CI](https://ci.appveyor.com/project/DynamoRIO/dynamorio) set up
 to run our short test suite (the same as the pre-commit suite) for every
 push to the master branch and for every pull request, for 32-bit and 64-bit
-x86 on Linux, Mac, and Windows.  ARM, AArch64 and Android builds are
+x86 on Linux, Mac, and Windows. ARM, AArch64 and Android builds are
 performed but no tests are run.
-
-For AArch64, a [Jenkins instance](http://64.28.99.135:8080/job/DynamoRIO-AArch64-Postcommit/) runs our short test suite for each push to the master branch.
 
 The dynamorio-devs mailing list is sent email whenever there is a (non-flaky-test) failure, or when a prior failure is fixed.  If your commit causes a failure, please reply to this email explaining the failure and whether you will be reverting your commit (which you should do unless you have a trivial fix ready immediately).  If any tests become flaky on Travis or AppVeyor, please contribute to addressing them to keep our continuous integration testing clean and green.
 
@@ -18,6 +16,17 @@ The Travis configuration is specified in [.travis.yml](https://github.com/Dynamo
 The AppVeyor configuration is specified in [.appveyor.yml](https://github.com/DynamoRIO/dynamorio/blob/master/.appveyor.yml).
 
 When examining AppVeyor failures, it is best to download the log using the link in the upper right, as the web view of the `CONSOLE` output behaves in surprising ways, moving the `?` characters in the regular expression into unusual places and hiding certain characters.  Examine the downloaded log instead.
+
+## CI for AArch64 & AArch32
+
+We use Jenkins for pre- and postcommit testing on both AArch64 and AArch32 (ARM). [Jenkins](http://64.28.99.135:8080/) is set up to run our short test suite (the same as the pre-commit suite) for every
+push to the master branch and for every pull request.
+
+Currently we have access to the following machines for automated testing and for contributors to do testing on AArch64 and AArch32 (please contact @fhahn if you want access):
+
+* one AArch64 machine hosted on the Linaro Developer Cloud
+* one AArch64 ThunderX1, hosted on packet.net
+* one AArch32 Raspberry Pi, hosted by Mythic Beasts.
 
 ## CI Tree Closures
 
