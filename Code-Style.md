@@ -442,11 +442,11 @@ statements on the same line).
 the first column, but the rest of the statement can be indented.  Use 1-space indentation here.
  ```
   #ifdef OUTERDEF
-  1. ifdef INNERDEF
-  1. define INSIDE
-  1. endif
+  # ifdef INNERDEF
+  #  define INSIDE
+  # endif
   #else
-  1. define OUTSIDE
+  # define OUTSIDE
   #endif
  ```
 
