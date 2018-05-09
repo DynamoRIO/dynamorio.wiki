@@ -35,7 +35,7 @@ hello world
 To build DynamoRIO on Windows, first install the following software.
 
   - Visual Studio 2013.  Other versions are not officially supported as our automated tests use VS 2013.
-  - [CMake](http://cmake.org/cmake/resources/software.html). 2.8.12+ is required. When prompted, we recommend adding it to your PATH.
+  - [CMake](http://cmake.org/cmake/resources/software.html). 3.2+ is required. When prompted, we recommend adding it to your PATH.
   - Git.  Any flavor should do, including [Git on Windows](https://git-scm.com/download/win) or Cygwin git.
   - Perl.  We recommend either [Strawberry Perl](http://strawberryperl.com/) or Cygwin perl.
   - (optional) [Cygwin](http://cygwin.com).  Only needed for building documentation.  Select the imagemagick, transfig, and doxygen packages if you do install it.  (You can also select Cygwin's perl and git as alternatives to the links above.)
@@ -101,7 +101,7 @@ In order to build you'll need the following packages:
 
   - gcc
   - binutils
-  - cmake (at least version 2.6)
+  - cmake (at least version 3.2)
   - perl
 
 In order to build the documentation, you will additionally need:
@@ -126,7 +126,7 @@ ghostscript assuming it is on the `PATH`.
 
 In order to build both 32-bit and 64-bit on the same platform you'll need
 compiler support for targeting both architectures.  For an Ubuntu 64-bit
-installation, select 8.10 or later in order to get cmake version 2.6.
+installation, select 8.10 or later in order to get cmake version 3.2.
 Then install these packages:
 
 ```
@@ -200,13 +200,6 @@ ln -sf arm-linux-androideabi-ld.bfd /mytooldir/android-ndk-21/bin/arm-linux-andr
 ln -sf ld.bfd /mytooldir/android-ndk-21/arm-linux-androideabi/bin/ld
 ```
 
-You'll need a cmake version greater than 3.0.2 -- otherwise you'll see this error:
-
-```
-System is unknown to cmake, create:
-Platform/Android to use this system, please send your config file to ...
-```
-
 Now check out the sources as normal, and point at our toolchain CMake file.  If you have an attached Android device and the `adb` utility on your PATH, set the `DR_COPY_TO_DEVICE` variable to get the binaries needed for running tests automatically copied over via `adb push`.
 
 
@@ -255,7 +248,7 @@ command prompt from the Visual Studio Start menu folder, or run the
 
 ## CMake
 
-You need CMake (version 2.8.12+) for Windows (*not* for Cygwin, as we need to pass paths
+You need CMake (version 3.2+) for Windows (*not* for Cygwin, as we need to pass paths
 with drive letters to our compiler).  You can download a binary installation here:
 
   http://www.cmake.org/cmake/resources/software.html
@@ -488,13 +481,11 @@ cmake-gui ..
 
 Press Configure.  On Windows, select **Visual Studio 12 2013**.  On Linux, select **Unix Makefiles**.
 
-If you are using CMake 2.6 on Windows, the application is named
-`CMakeSetup` instead of `cmake-gui`.  If you are on Linux, `ccmake`, a
-curses-based GUI, can be used instead of `cmake-gui`; it generates **Unix Makefiles** by default.  In `ccmake`, press `c` to configure.
+If you are on Linux, `ccmake`, a curses-based GUI, can be used instead of `cmake-gui`;
+it generates **Unix Makefiles** by default.  In `ccmake`, press `c` to configure.
 
-On Windows, if you are using CMake 2.6, or building an old version of
-DynamoRIO (prior to r577), you will need to use **NMake Makefiles** instead
-of a Visual Studio generator.  If you are in Cygwin, you can use **Unix Makefiles**, but the resulting build will be slower than using a Visual
+On Windows, if you are building an old version of DynamoRIO (prior to r577), you will need 
+to use **NMake Makefiles** instead of a Visual Studio generator.  If you are in Cygwin, you can use **Unix Makefiles**, but the resulting build will be slower than using a Visual
 Studio generator.
 
 Now you can select the parameters to configure your build.  The main
@@ -535,9 +526,8 @@ variables.  For example:
 CC=cl CXX=cl cmake ..
 ```
 
-To improve compilation speed on Windows, if you have CMake 2.8 or later and are
-using a makefile-based generator (i.e., not Visual Studio),
-you can turn off the progress and status messages with this CMake define:
+To improve compilation speed on Windows, if you are using a makefile-based generator 
+(i.e., not Visual Studio), you can turn off the progress and status messages with this CMake define:
 
 ```
 -DCMAKE_RULE_MESSAGES:BOOL=OFF
@@ -582,7 +572,7 @@ cd build
 ```
  - step 4: configure using cmake
 ```
-E:\dynamorio\build\>"c:\Program Files (x86)\CMake 2.8\bin\cmake-gui.exe" ..\
+E:\dynamorio\build\>"c:\Program Files (x86)\CMake 3.2\bin\cmake-gui.exe" ..\
 ```
    - step 4.1: click "Configure" button
    - step 4.2: select "Visual Studio 10"
@@ -662,24 +652,8 @@ flag is set by default for not only parallel project builds but parallel file
 builds.  The fastest DynamoRIO build is a Visual Studio build from
 the command line.
 
-First, DynamoRIO requires CMake version 2.8.2 or higher to build from
-Visual Studio.  If you have less than CMake 2.8.4, you'll need to patch
-this file:
-
-```
-C:/Program Files (x86)/CMake 2.8/share/cmake-2.8/Modules/CMakeDetermineASMCompiler.cmake
-```
-
-according to the instructions here:
-
-http://public.kitware.com/Bug/view.php?id=11464
-
-Be sure to edit the file as Administrator to avoid the confusing Program
-Files virtual store on Vista or higher.
-
-Also, it seems there is a bug in CMake version 2.8.5 involving assembler type identification.  Use 2.8.6, or the patch here:
-
-http://public.kitware.com/Bug/view.php?id=12358
+First, DynamoRIO requires CMake version 3.2 or higher to build from
+Visual Studio. 
 
 Then you can generate the Visual Studio project files with something like this:
 
@@ -727,8 +701,6 @@ superior build experience from the command line.
 There is a Windows build of Ninja checked in to make/ninja.exe.  Simply put
 this on your PATH.  Ninja has no dependencies and the executable can be
 placed anywhere.
-
-Ninja requires at least CMake 2.8.9; we recommend 2.8.10 or higher.
 
 In addition to having ninja.exe on your PATH, you need to set the
 environment variable ASM to "ml" for a 32-bit build and to "ml64" for a
@@ -813,8 +785,6 @@ We recommend Ninja (see above) over MSBuild, but we're leaving the
 information on MSBuild here as it is recommended over devenv.
 
 By default, CMake will use devenv when building for Visual Studio generators.
-An exception is CMake 2.8.4, which uses MSBuild by default, but does not build
-in parallel without passing the "/m" flag to MSBuild:
 
 ```
 cmake --build . --target Release -- /m
@@ -899,14 +869,7 @@ make -j6 install
 ```
 
 Build time on Windows can be further improved by disabling progress and
-status messages (see [issue 71](https://github.com/DynamoRIO/dynamorio/issues#issue/71)).  Currently there is no CMake option to do
-so (we have filed a bug with the CMake developers and it will be available
-in 2.6.4 as -DCMAKE_RULE_MESSAGES=OFF), but you can hack it by editing the
-CMake-generated files:
-
-```
-for i in `find . -name \**build.make`; do sed -i '/cmake_echo/d;/progress/d' $i; done
-```
+status messages (see [issue 71](https://github.com/DynamoRIO/dynamorio/issues#issue/71)). To do so, use `-DCMAKE_RULE_MESSAGES=OFF`.
 
 See [issue 71](https://github.com/DynamoRIO/dynamorio/issues#issue/71) for some representative performance numbers, and for
 instructions on building with Mingw and the MSYS shell, which is a little
