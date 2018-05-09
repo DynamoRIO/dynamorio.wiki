@@ -11,8 +11,8 @@ If you don't need to modify DR and just need a recent build, you can download [w
 To build DynamoRIO on Linux, use the following commands as a guide.  This builds 64-bit DynamoRIO in release mode:
 
 ```
-# Install dependencies for Ubuntu Lucid.  Adjust this command as appropriate for
-# other distributions.
+# Install dependencies for Ubuntu 15+.  Adjust this command as appropriate for
+# other distributions (in particular, use "cmake3" for Ubuntu Trusty).
 $ sudo apt-get install cmake g++ g++-multilib doxygen transfig imagemagick ghostscript git
 # Get sources.
 $ git clone https://github.com/DynamoRIO/dynamorio.git
