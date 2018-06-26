@@ -15,6 +15,8 @@ The Travis configuration is specified in [.travis.yml](https://github.com/Dynamo
 
 The AppVeyor configuration is specified in [.appveyor.yml](https://github.com/DynamoRIO/dynamorio/blob/master/.appveyor.yml).
 
+We decreased test suite verbosity to reduce log sizes, but this means that some errors can be difficult to diagnose if you do not have that platform available locally.  You can temporarily increase verbosity by adding another `-V` to `ctest --output-on-failure -V -S` in `suite/runsuite_wrapper.pl` (i.e., `ctest --output-on-failure -VV -S`).  Remove the extra `V` when fixing the issue, before merging.
+
 When examining AppVeyor failures, it is best to download the log using the link in the upper right, as the web view of the `CONSOLE` output behaves in surprising ways, moving the `?` characters in the regular expression into unusual places and hiding certain characters.  Examine the downloaded log instead.
 
 ## CI for AArch64 & AArch32
