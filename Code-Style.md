@@ -5,6 +5,9 @@ as self-documenting as possible</strong>.  Everyone following the same
 style guidelines is an important part of keeping the code consistent and
 maintainable.
 
+## Automated Formatting
+
+We employ automated code formatting via [`clang-format` version 6.0](https://releases.llvm.org/6.0.0/tools/clang/docs/ClangFormat.html). The [`.clang-format` top-level file](https://github.com/DynamoRIO/dynamorio/blob/master/.clang-format) specifies the style rules for all `.h`, `.c`, and `.cpp` source code files.  Developers are expected to set up their editors to use `clang-format` when saving each file (see [the `clang-format` documentation](https://releases.llvm.org/6.0.0/tools/clang/docs/ClangFormat.html) for pointers to vim, emacs, and Visual Studio setup instructions).  Our test suite includes a format check and will fail any code whose formatting does not match the `clang-format` output.
 
 ## Naming Conventions
 
@@ -47,9 +50,9 @@ words.  Enum members should use a common descriptive prefix.
 underscores dividing words.
  ```
   #ifdef WINDOWS
-  # define IF_WINDOWS(x) x
+  #    define IF_WINDOWS(x) x
   #else
-  # define IF_WINDOWS(x)
+  #    define IF_WINDOWS(x)
   #endif
  ```
 
@@ -183,8 +186,7 @@ Put stars on each line of a multi-line comment, like this (ignore leading dots -
  .    * with stars
  .    */
  ```
-Generally the trailing `**/` should be on its own line, but it can
-optionally be on the end of the precending line if the comment is not a full-line comment.
+The trailing `**/` can be either on its own line or the end of the preceding line.
 
  For C++ code, `//` comments are allowed.
 
@@ -439,14 +441,14 @@ statements on the same line).
  </font>
 
 11. Indent nested preprocessor statements.  The `#` character must be in
-the first column, but the rest of the statement can be indented.  Use 1-space indentation here.
+the first column, but the rest of the statement can be indented.
  ```
   #ifdef OUTERDEF
-  # ifdef INNERDEF
-  #  define INSIDE
-  # endif
+  #    ifdef INNERDEF
+  #        define INSIDE
+  #    endif
   #else
-  # define OUTSIDE
+  #    define OUTSIDE
   #endif
  ```
 
@@ -513,4 +515,4 @@ in `core/unix/` and `core/windows/`.
 ## C++
 
 
-1. While the core DynamoRIO library and API are C, we do support C++ clients and have some C++ tests and clients ourselves.  For broad compiler support we limit our code to C++98.
+1. While the core DynamoRIO library and API are C, we do support C++ clients and have some C++ tests and clients ourselves.  For broad compiler support we limit our code to C++11.
