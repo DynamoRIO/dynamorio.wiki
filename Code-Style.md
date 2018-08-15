@@ -495,7 +495,7 @@ known poor coding patterns.  In the future we may add checks using `astyle`
  ```
  </font>
 
-19. Avoid embedding non-const expressions inside macros.  We consider a separate expression statement to be more readable, as well as avoiding hidden errors when macros such as ASSERT are disabled in non-debug build.  Example:
+20. Avoid embedding non-const expressions inside macros.  We consider a separate expression statement to be more readable, as well as avoiding hidden errors when macros such as ASSERT are disabled in non-debug build.  Example:
 
   *GOOD*:
  ```
