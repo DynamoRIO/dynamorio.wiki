@@ -495,7 +495,20 @@ known poor coding patterns.  In the future we may add checks using `astyle`
  ```
  </font>
 
-20. Use named constants rather than "magic values" embedded in the code.  Recognizing and naming constants up front and centralizing them makes assumptions clearer, code more readable, and modifying and maintaining the code easier.
+19. Avoid embedding non-const expressions inside macros.  We consider a separate expression statement to be more readable, as well as avoiding hidden errors when macros such as ASSERT are disabled in non-debug build.  Example:
+
+  *GOOD*:
+ ```
+  bool success = set_some_value();
+  ASSERT(success);
+ ```
+  <font color=gray>*BAD*:
+ ```
+  ASSERT(set_some_value());
+ ```
+ </font>
+
+21. Use named constants rather than "magic values" embedded in the code.  Recognizing and naming constants up front and centralizing them makes assumptions clearer, code more readable, and modifying and maintaining the code easier.
 
   *GOOD*: `char buf[MAXIMUM_LINE_LENGTH];`
 
