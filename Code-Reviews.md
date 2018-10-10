@@ -45,12 +45,13 @@ Commit messages should include an initial title line separated from the body of 
 An example of a single commit fixing an issue:
 
 ```
-i#1434: fix crash in get_base_named_obj_dir_name() for earliest injection
-
-The PEB fields used there are not yet initialized, so we construct the
-string using what we've observed on different Windows versions.
-
-Fixes #1434
+i#3192: move delayed branches after markers (#3193)
+    
+Fixes the problem of delayed branches being inserted between the
+timestamp and cpuid marker in drcachesim's offline traces by delaying
+the delayed branch until after all markers.
+    
+Fixes #3192
 ```
 
 And an example of a commit contributing to a larger issue:
@@ -200,9 +201,39 @@ in a separate edit box (and defaults to the title of the first commit, so
 update it as well if the title changed during review).  Also be sure to avoid
 truncation of the commit title, as Github likes to replace the end with "...".
 
-Leave in place the pointer to the pull request, which Github automatically
-adds to the end of the commit message title, in parentheses, for its
-suggested final squash-and-merge title.
+To clarify further, here is an example of what Github will present in the
+squash-and-merge step for the message body:
+
+```
+* i#3192: move delayed branches after markers
+    
+Fixes the problem of delayed branches being inserted between the
+timestamp and cpuid marker in drcachesim's offline traces by delaying
+the delayed branch until after all markers.
+    
+Fixes #3192
+
+* Fix clang warning
+
+* Address reviewer comment suggestions
+```
+
+All the lines starting with a `*` are commit message titles from commits in the pull request branch.  They should **all** be removed, **including the first one**.  A separate single-line edit box contains the title line for the commit message, which will be added to the front of the description by Github.  Thus, the final description edit box should contain no title at all:
+
+```
+Fixes the problem of delayed branches being inserted between the
+timestamp and cpuid marker in drcachesim's offline traces by delaying
+the delayed branch until after all markers.
+    
+Fixes #3192
+```
+
+When editing the title edit box, leave in place the pointer to the pull request, which Github automatically
+adds to the end of the commit message title, in parentheses, for its suggested final squash-and-merge title:
+
+```
+i#3192: move delayed branches after markers (#3193)
+```
 
 Re-iterating as there is a tendency to just click through the squash-and-merge: _**please edit and**_
 _**clean up the final commit message**_!
