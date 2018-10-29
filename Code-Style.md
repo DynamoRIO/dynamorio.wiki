@@ -186,9 +186,9 @@ Put stars on each line of a multi-line comment, like this (ignore leading dots -
  .    * with stars
  .    */
  ```
-The trailing `**/` can be either on its own line or the end of the preceding line.
+The trailing `*/` can be either on its own line or the end of the preceding line, but on its own line is preferred.
 
- For C++ code, `//` comments are allowed.
+For C++ code, `//` comments are allowed.
 
 2. Make liberal use of comments.  However, too many comments can impair
 readability.  Choose self-descriptive function and variable names to reduce
