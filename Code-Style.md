@@ -278,11 +278,11 @@ carelessness.  We do not want carelessly written code, and we do not
 want carelessly written comments.
 
 7. Comments that contain more than one sentence should be properly
-capitalized and punctuated and should use complete sentences.  Avoid too
-much formality and wordiness, including capitalization and periods, for
-inlined or end-of-line comments that consist of a sentence fragment or just
-a word or two as it impairs readability rather than improving it,
-especially with our all-lower-case variable and function naming scheme.
+capitalized and punctuated and should use complete sentences.  Single-sentence
+comments should also prefer capitalization, punctuation, and to use a
+complete sentence when occupying an entire line.  For comments that are
+inside a line of code or at the end of a line of code, sentence fragments or
+phrases are fine.
 
 8. Use `XXX` in comments to indicate code that
 could be optimized or something that may warrant re-examination later.
