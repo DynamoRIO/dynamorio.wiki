@@ -157,7 +157,8 @@ runtime option parameters to produce an .expect file for literal diffing:
 e.g., suite/tests/common/decode.template.  The C preprocessor is used to
 convert the .template file to a literal string for matching.  Runtime
 options are converted to compiler definitions and added to those set for
-the build when running the preprocessor.
+the build when running the preprocessor.  This allows the test output to
+be conditional on the build defines and runtime parameters.
 
 ## Pre-Commit Test Suite
 
