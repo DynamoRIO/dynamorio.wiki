@@ -149,16 +149,21 @@ in the `Testing/Temporary/LastTest.log` file in the build directory.
 ## Test Output
 
 Each test produces output to stderr and/or stdout that
-is diffed against an expected output.  There are two ways we calculate the
+is diffed against an expected output.  There are three ways we calculate the
 expected output.  The first is from a literal file with an .expect
-extension: e.g., suite/tests/common/segfault.expect.  The second is from a
-.template file that is evaluated with respect to the current build and
+extension: e.g., suite/tests/common/segfault.expect.
+
+The second is from a .template file that is evaluated with respect to the current build and
 runtime option parameters to produce an .expect file for literal diffing:
 e.g., suite/tests/common/decode.template.  The C preprocessor is used to
 convert the .template file to a literal string for matching.  Runtime
 options are converted to compiler definitions and added to those set for
 the build when running the preprocessor.  This allows the test output to
 be conditional on the build defines and runtime parameters.
+
+The third is a .templatex file, which is like a .template file but is also
+evaluated as a regular expression instead of a literal string after passing
+through the pre-processor.
 
 ## Pre-Commit Test Suite
 
