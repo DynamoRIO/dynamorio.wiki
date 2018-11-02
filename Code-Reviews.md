@@ -85,6 +85,10 @@ can also auto-close a Dr. Memory issue with "Fixes DynamoRIO/drmemory#NNN".
 You can see other options in the [GitHub
 documentation](https://help.github.com/articles/closing-issues-via-commit-messages/).
 
+The string "Fixes #NNNNN" in a Pull Request description will also close that
+issue, even if the final commit message does not contain that string, so be sure to
+edit the PR description if it's decided that the issue should stay open.
+
 Note that there is no "i" before the "#" for issue references when
 communicating with Github, but that our convention is to prefix the "i" for
 our own references to make it clearer that it's an issue and not a pull
