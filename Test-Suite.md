@@ -24,7 +24,7 @@ When examining AppVeyor failures, it is best to download the log using the link 
 We use Jenkins for pre- and postcommit testing on both AArch64 and AArch32 (ARM). [Jenkins](http://jenkins.dynamorio.org:8080/) is set up to run our short test suite (the same as the pre-commit suite) for every
 push to the master branch and for every pull request.
 
-Currently we have access to the following machines for automated testing and for contributors to do testing on AArch64 and AArch32 (please contact @fhahn if you want access):
+Currently we have access to the following machines for automated testing and for contributors to do testing on AArch64 and AArch32 (please contact @AssadHashmi if you want access):
 
 * one AArch64 machine hosted on the Linaro Developer Cloud
 * one AArch64 ThunderX1, hosted on packet.net
