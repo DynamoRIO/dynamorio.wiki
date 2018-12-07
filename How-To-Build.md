@@ -13,7 +13,7 @@ To build DynamoRIO on Linux, use the following commands as a guide.  This builds
 ```
 # Install dependencies for Ubuntu 15+.  Adjust this command as appropriate for
 # other distributions (in particular, use "cmake3" for Ubuntu Trusty).
-$ sudo apt-get install cmake g++ g++-multilib doxygen transfig imagemagick ghostscript git
+$ sudo apt-get install cmake g++ g++-multilib doxygen transfig imagemagick ghostscript git zlib1g-dev
 # Get sources.
 $ git clone https://github.com/DynamoRIO/dynamorio.git
 # Make a separate build directory.  Building in the source directory is not
