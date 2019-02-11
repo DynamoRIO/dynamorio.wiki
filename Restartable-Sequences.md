@@ -63,13 +63,13 @@ There are two main challenges in handling Restartable Sequences in DynamoRIO: id
 
 ## Identifying Restartable Sequences
 
-To initialize the use of restartable sequences on a specific thread, that thread allocates thread-local memory to contain its `struct rseq` and calls a specialized `rseq` syscall to register the TLS memory; each thread does this initialization at most once. Upon entry to a restartable sequence a thread simply updates its `TLS->rseq::rseq_cs` to point to metadata about the sequence and upon exit it resets the field to NULL. These two updates to `rseq_cs` are effectively the bounds of the restartable sequence.
+For the upstream API, to initialize the use of restartable sequences on a specific thread, that thread allocates thread-local memory to contain its `struct rseq` and calls a specialized `rseq` syscall to register the TLS memory; each thread does this initialization at most once. Upon entry to a restartable sequence a thread simply updates its `TLS->rseq::rseq_cs` to point to metadata about the sequence and upon exit it resets the field to NULL. These two updates to `rseq_cs` are effectively the bounds of the restartable sequence.
 
 Unfortunately, this sort of passive API poses a problem for identifying restartable sequences in an arbitrary application: a sufficiently optimized application may store the address of that field in a register and use it indirectly in subsequent basic blocks. Tracking this correctly in general requires something along the lines of instrumenting memory stores, directly or via something like page protection.
 
 Further, the `rseq_cs` field points to some `struct rseq_cs` which is itself not necessarily constant. One toolchain may implement restartable sequence support by reusing a single `struct rseq_cs`, whereas another might generate a static list of all rseq regions at compile time and implement rseq entry as storing an immediate to a hard-coded offset a segment register. A JIT-compiling system may generate these sequences dynamically.
 
-The version of Restartable Sequences [that DynamoRIO currently supports](https://github.com/DynamoRIO/dynamorio/blob/5d8bfafcf29133b48d3f53d45e110b6a49761496/core/unix/os.c#L10604) relies on a slightly different RSEQ ABI, where a single region which contains all restartable sequences is registered once per process invocation. This allows us to proactively identify functions, even though this somewhat goes against DR’s philosophy of dynamic/incremental block detection.
+The version of Restartable Sequences [that DynamoRIO currently supports](https://github.com/DynamoRIO/dynamorio/blob/5d8bfafcf29133b48d3f53d45e110b6a49761496/core/unix/os.c#L10604) relies on a slightly different RSEQ API, wherein a single region which contains all restartable sequences is registered once per process invocation. This allows us to proactively identify functions, even though this somewhat goes against DR’s philosophy of dynamic/incremental block detection, and handle them specially.
 
 ## Running Restartable Sequences under DynamoRIO
 
