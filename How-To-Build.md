@@ -93,6 +93,12 @@ $ CFLAGS=-m32 CXXFLAGS=-m32 cmake -DDEBUG=ON ..
 $ make -j
 ```
 
+## Installing from a Local Build
+
+To mirror the layout and functionality of an official released package, build the `install` target.  The `CMAKE_INSTALL_PREFIX` cmake variable controls the destination of the installation.
+
+Once you've installed locally, you can now point at the installation just like you'd point at a release package for the purposes of building separate clients.
+
 ----------------
 
 # Details for Building on Linux
@@ -180,6 +186,8 @@ $ cd build_arm
 $ cmake -DCMAKE_TOOLCHAIN_FILE=../dynamorio/make/toolchain-arm32.cmake ../dynamorio
 $ make -j
 ```
+
+To build a client, again use the toolchain file, as well as pointing at a DynamoRIO installation using `-DDynamoRIO_DIR=<path>` as described in the package documentation.
 
 ----------------
 
