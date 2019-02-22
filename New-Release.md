@@ -8,7 +8,7 @@ After releasing an official release, we leave the major.minor unchanged.  Even i
 
 Users must perform dependence checks only versus either an official release or the very latest development version.  This allows us to release a bugfix version X.Y.1 and not have users who depend on that bugfix be confused by a development version X.Y.NNNN that does not have the fix yet has a higher version number.
 
-When incrementing the major and minor versions, changes may need to be made to the version checks in make/DynamoRIOConfigVersion.cmake.in, the OLDEST_COMPATIBLE_VERSION variable in the top-level CMakeLists.txt, and the soversion loop in core/CMakeLists.txt.
+When incrementing the major and minor versions, changes may need to be made to the version checks in make/DynamoRIOConfigVersion.cmake.in, the OLDEST_COMPATIBLE_VERSION variable in the top-level CMakeLists.txt, the cronbuild commands in .travis.yml, and the version checks when loading client libraries.
 
 # Building Candidate Packages
 
@@ -16,7 +16,7 @@ Be sure to use doxygen >= 1.8.1 for high-quality documentation.  On Windows, use
 
 We do not build Linux release packages with clang due to the lack of equivalent for `-mpreferred-stack-boundary=2`. More details can be found at [issue 1800](https://github.com/DynamoRIO/dynamorio/issues/1800).
 
-We now use bundle Dr. Memory into our DynamoRIO builds.
+We now bundle Dr. Memory into our DynamoRIO builds.
 
 Due to the exposed source paths in Dr. Memory malloc replacement, we use professional-looking source paths with top-level names set up like so:
 
