@@ -6,7 +6,19 @@ Official DynamoRIO packages are hosted as [GitHub releases](https://github.com/D
 
 ## Direct Download Links
 
-[Release Candidate 1](https://github.com/DynamoRIO/dynamorio/releases/tag/release_7_0_0_rc1) for the 7.0 release, which now includes AArch64 support!
+The [7.1.0 release](https://github.com/DynamoRIO/dynamorio/releases/tag/release_7.1.0):
+
+  - [DynamoRIO-Windows-7.1.0-1.zip](https://github.com/DynamoRIO/dynamorio/releases/download/release_7.1.0/DynamoRIO-Windows-7.1.0-1.zip)
+
+  - [DynamoRIO-Linux-7.1.0-1.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_7.1.0/DynamoRIO-Linux-7.1.0-1.tar.gz)
+
+  - [DynamoRIO-ARM-Linux-EABIHF-7.1.0-1.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_7.1.0/DynamoRIO-ARM-Linux-EABIHF-7.1.0-1.tar.gz)
+
+  - [DynamoRIO-ARM-Android-EABI-7.1.0-1.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_7.1.0/DynamoRIO-ARM-Android-EABI-7.1.0-1.tar.gz)
+
+  - [DynamoRIO-AArch64-Linux-7.1.0-1.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_7.1.0/DynamoRIO-AArch64-Linux-7.1.0-1.tar.gz)
+
+The prior [7.0.0 release](https://github.com/DynamoRIO/dynamorio/releases/tag/release_7_0_0_rc1):
 
   - [DynamoRIO-Windows-7.0.0-RC1.zip](https://github.com/DynamoRIO/dynamorio/releases/download/release_7_0_0_rc1/DynamoRIO-Windows-7.0.0-RC1.zip)
 
@@ -17,16 +29,6 @@ Official DynamoRIO packages are hosted as [GitHub releases](https://github.com/D
   - [DynamoRIO-ARM-Android-EABI-7.0.0-RC1.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_7_0_0_rc1/DynamoRIO-ARM-Android-EABI-7.0.0-RC1.tar.gz)
 
   - [DynamoRIO-AArch64-Linux-7.0.0-RC1.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_7_0_0_rc1/DynamoRIO-AArch64-Linux-7.0.0-RC1.tar.gz)
-
-The prior [6.2 release](https://github.com/DynamoRIO/dynamorio/releases/tag/release_6_2_0):
-
-  - [DynamoRIO-Windows-6.2.0-2.zip](https://github.com/DynamoRIO/dynamorio/releases/download/release_6_2_0/DynamoRIO-Windows-6.2.0-2.zip)
-
-  - [DynamoRIO-Linux-6.2.0-2.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_6_2_0/DynamoRIO-Linux-6.2.0-2.tar.gz)
-
-  - [DynamoRIO-ARM-Linux-EABIHF-6.2.0-3.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_6_2_0/DynamoRIO-ARM-Linux-EABIHF-6.2.0-3.tar.gz)
-
-  - [DynamoRIO-ARM-Android-EABI-6.2.0-2.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_6_2_0/DynamoRIO-ARM-Android-EABI-6.2.0-2.tar.gz)
 
 Selected tutorials and talks:
   - [DynamoRIO tutorial at CGO Feb 2017 (PDF)](https://github.com/DynamoRIO/dynamorio/releases/download/release_7_0_0_rc1/DynamoRIO-tutorial-feb2017.pdf) 
