@@ -42,6 +42,21 @@ can select a particular reviewer if desired.
 
 Commit messages should include an initial title line separated from the body of the message by a blank line.  The title line should be a concise summary and should start with the issue number followed by a colon which is followed by the description of the issue fix.  If the issue is fixed by more than one commit, the title should instead start with the issue number followed by a space and a short issue description, then a colon, and then a description of this particular fix, with a reference to the issue at the bottom for automatic linking in Github.  In either case, the body of the message should elaborate on the contents of the commit using complete sentences.
 
+For a commit that fixes an Issue, be sure to resolve the Issue with a
+message indicating the commit revision number.  If you use the exact string
+"Fixes #NNNNN" (where NNNNN is replaced by an Issue number) with nothing
+else on that line in the commit message, the git push will auto-update the
+Issue to say "Fixed", avoiding any need to manually close the issue.  You
+can also auto-close a Dr. Memory issue with "Fixes DynamoRIO/drmemory#NNN".
+You can see other options in the [GitHub
+documentation](https://help.github.com/articles/closing-issues-via-commit-messages/).
+
+The string "Fixes #NNNNN" in a Pull Request description will also close that
+issue, even if the final commit message does not contain that string, so be sure to
+edit the PR description if it's decided that the issue should stay open.
+
+If a commit does not fully fix an issue, include a reference to the issue with a line of the form `Issue: #NNNNN`.  Use this to add links to related issues as well, in a format that makes it easier for tools to locate within messages.
+
 An example of a single commit fixing an issue:
 
 ```
@@ -75,19 +90,6 @@ references multiple addresses based on indices in an xmm or ymm register.
 
 Issue: #837
 ```
-
-For a commit that fixes an Issue, be sure to resolve the Issue with a
-message indicating the commit revision number.  If you use the exact string
-"Fixes #NNNNN" (where NNNNN is replaced by an Issue number) with nothing
-else on that line in the commit message, the git push will auto-update the
-Issue to say "Fixed", avoiding any need to manually close the issue.  You
-can also auto-close a Dr. Memory issue with "Fixes DynamoRIO/drmemory#NNN".
-You can see other options in the [GitHub
-documentation](https://help.github.com/articles/closing-issues-via-commit-messages/).
-
-The string "Fixes #NNNNN" in a Pull Request description will also close that
-issue, even if the final commit message does not contain that string, so be sure to
-edit the PR description if it's decided that the issue should stay open.
 
 Note that there is no "i" before the "#" for issue references when
 communicating with Github, but that our convention is to prefix the "i" for
