@@ -1,0 +1,19 @@
+We have a rotating Triager who is responsible for monitoring our continuous testing infrastructure and for triaging incoming requests from users.  Specific duties include:
+
+* Ensure that Travis and Appveyor are operating smoothly.
+  * If flaky tests are failing too often, assign someone to fix them ASAP, or mark them to be ignored in `runsuite_wrapper.pl`.
+  * If the Appveyor serialized queue is stacking up, warn new developers to commit more carefully and to cancel stale PR pushes (i.e., for multiple pushes within a short time span, cancel all but the most recent in Appveyor) to avoid wasting resources and blocking other developers.
+* Watch merges to master for new Mac or other failures not caught by PR testing.
+  * File an issue and assign to the responsible developer.  If it cannot be fixed quickly, revert.
+* Watch CDash emails and look for new failures.  Unfortunately the current status includes known failing tests, especially on Android and some other platforms, which today requires some extra effort to check what failed before and look for new failures.
+  * On a regression, file an issue and assign to the responsible developer.  If it cannot be fixed quickly, revert.
+* Answer (or request that someone else who is more of an expert in that area answer) incoming dynamorio-users emails.
+* Triage issues filed by users in our issue tracker.
+  * Add appropriate labels.
+  * Ask for information on how to reproduce (and add `Status-NeedInfo` in that case).
+  * If high priority, mark as such with labels.  If we should not put out a new release without fixing, mark as `Hotlist-Release`.
+  * If high priority, assign to a developer.  If lower, consider adding a `help wanted` label.
+* If it's a slow week and you feel ambitious:
+  * Fix a flaky test (search the tracker for the `Hotlist-Travis` label or look at the list in `runsuite_wrapper.pl`).
+  * Try to close an open tracker issue.
+
