@@ -12,7 +12,8 @@ We have a rotating Triager who is responsible for monitoring our continuous test
   * Add appropriate labels.
   * Ask for information on how to reproduce (and add `Status-NeedInfo` in that case).
   * If high priority, mark as such with labels.  If we should not put out a new release without fixing, mark as `Hotlist-Release`.
-  * If high priority, assign to a developer.  If lower, consider adding a `help wanted` label.
+  * Ideally the filer will be interested in fixing it.  Encourage the filer along this path by giving debugging suggestions and helpful hints for how to diagnose, fix, and submit a PR.  We have a very small developer team which cannot scale to fixing everything.  Encouraging more users to contribute is the direction we want to move in.
+  * If the filer is unlikely to be able to fix it and it is high priority, assign to a developer.  If lower, consider adding a `help wanted` label.
 * If it's a slow week and you feel ambitious:
   * Fix a flaky test (search the tracker for the `Hotlist-Travis` label or look at the list in `runsuite_wrapper.pl`).
   * Try to close an open tracker issue.
