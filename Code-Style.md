@@ -266,6 +266,9 @@ single line.  Some examples (ignore leading dots -- only there to work around Gi
  .      siginfo_t siginfo;      /**< The signal information provided by the kernel. **/
  .  } dr_siginfo_t;
  ```
+Within doxygen comments, create links using parentheses for functions `foo()` and
+a leading `#` for other items such as types `#dr_siginfo_t` or defines `#DR_REG_START_GPR`.
+See the doxygen documentation for more information: http://www.doxygen.nl/manual/autolink.html
 
 5. <strong>NEVER</strong> check in commented-out code.  This is
 unacceptable.  If you feel strongly that you need to leave code in that is
