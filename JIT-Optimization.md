@@ -54,6 +54,8 @@ individual commits on the
 branch. Code in the experimental file core/jitopt.c will be selectively migrated 
 into its master-branch counterpart core/jit_opt.c, and the experimental file
 core/jitopt.c will eventually be deleted.
+[i#3502](https://github.com/DynamoRIO/dynamorio/issues/3502) tracks this work
+in the tracker.
 
 ### Code Quality
 
