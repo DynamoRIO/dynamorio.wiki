@@ -8,7 +8,10 @@ We have a rotating Triager who is responsible for monitoring our continuous test
 * Watch CDash emails and look for new failures.  Unfortunately the current status includes known failing tests, especially on Android and some other platforms, which today requires some extra effort to check what failed before and look for new failures.
   * On a regression, file an issue and assign to the responsible developer.  If it cannot be fixed quickly, revert.
 * Answer (or request that someone else who is more of an expert in that area answer) incoming dynamorio-users emails.
+* Triage reviewing pull requests filed by users
+  * Make sure you receive notifications on such requests: see the issues item below on how to set that up.  Alternatively, proactively monitor the pull request list through the web site.
 * Triage issues filed by users in our issue tracker.
+  * New issues or issue updates do not send email to the -devs list: you will need to set up such notification by "watching" the dynamorio repository and then, in your Github account, under `Personal settings | Notifications | Email notification preferences`, you will want to check `Comments on Issues and Pull Requests` and `Pull Request reviews`.  Alternatively, proactively monitor the issue list through the web site.
   * Add appropriate labels.
   * Ask for information on how to reproduce (and add `Status-NeedInfo` in that case).
   * If high priority, mark as such with labels.  If we should not put out a new release without fixing, mark as `Hotlist-Release`.
