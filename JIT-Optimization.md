@@ -1,4 +1,4 @@
-This branch was developed during a Google Summer of Code project in 2014 to
+The [experimental-optimize-jit](https://github.com/DynamoRIO/dynamorio/tree/experimental-optimize-jit)  branch was developed during a Google Summer of Code project in 2014 to
 address [i#1114](https://github.com/DynamoRIO/dynamorio/issues/1114). For a 
 detailed description of the implementation, see our paper in 
 [CGO 2015](http://dl.acm.org/citation.cfm?id=2738610). 
