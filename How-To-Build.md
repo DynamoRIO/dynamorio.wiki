@@ -34,7 +34,7 @@ hello world
 
 To build DynamoRIO on Windows, first install the following software.
 
-  - Visual Studio 2013.  Other versions are not officially supported as our automated tests use VS 2013.
+  - Visual Studio 2013 Update 5.  Other versions are not officially supported as our automated tests use VS 2013.
   - [CMake](http://cmake.org/cmake/resources/software.html). 3.2+ is required. When prompted, we recommend adding it to your PATH.
   - Git.  Any flavor should do, including [Git on Windows](https://git-scm.com/download/win) or Cygwin git.
   - Perl.  We recommend either [Strawberry Perl](http://strawberryperl.com/) or Cygwin perl.
