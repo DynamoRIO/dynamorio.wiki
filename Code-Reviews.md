@@ -183,13 +183,18 @@ The final squash-and-merge step will squash these additional commits with the or
 During local development before requesting review, i.e., before your
 feature branch is on the server, rebasing to pull in new changes from
 master is the preferred workflow.  But once you've pushed your branch and
-it's shared, avoid rebasing as it will destroy history in the pull
-request.  Instead, merge changes from master if an update is needed.  These
+it's shared, **do not rebase**, as it will destroy history in the pull
+request.  Instead, merge changes from master if an update is needed (but
+see below: normally you should only do this at the very end after LGTM).  These
 merge commits will disappear when the feature branch is fast-forward-merged
 to master.
 
-Generally, it's better to not update at all once a review has started, and
-let Github do the update at the final step before merging into master.
+Generally, it's better to not update at all once a review has started.  Do
+not click on the "Update Branch" until the review is approved and you are
+ready to merge into master.  Clicking on it earlier when you may still need
+to make changes to your code just wastes resources.  Furthermore, in some
+code review systems it corrupts the reviewer's view of the code, so it is a
+bad habit to get into.
 
 ## Merging into Master and **Cleaning Up the Final Commit Message**
 
