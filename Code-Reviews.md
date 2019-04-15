@@ -185,7 +185,7 @@ feature branch is on the server, rebasing to pull in new changes from
 master is the preferred workflow.  But once you've pushed your branch and
 it's shared, **do not rebase**, as it will destroy history in the pull
 request.  Instead, merge changes from master if an update is needed (but
-see below: normally you should only do this at the very end after LGTM).  These
+see below: normally you should only do this at the very end after approval).  These
 merge commits will disappear when the feature branch is fast-forward-merged
 to master.
 
