@@ -14,7 +14,7 @@ We have a rotating Triager who is responsible for monitoring our continuous test
   * New issues or issue updates do not send email to the -devs list: you will need to set up such notification by "watching" the dynamorio repository and then, in your Github account, under `Personal settings | Notifications | Email notification preferences`, you will want to check `Comments on Issues and Pull Requests` and `Pull Request reviews`.  Alternatively, proactively monitor the issue list through the web site.
   * If the issue is just asking a general question, remind the asker to "Please use the users list
 https://groups.google.com/forum/#!forum/DynamoRIO-Users for general questions, as it will reach a wider audience of people who might have an answer, and it will reach other users who may find the information beneficial.  The issue tracker is for specific detailed bugs.".  You could close the issue, saying you will answer once it is re-asked on the list.
-  * Add appropriate labels.
+  * Add appropriate labels: either a `Bug-XXXX` or `Type-Feature`, plus the platform in `OpSys-XXXX`, plus the component, as well as other key labels like `Performance`.
   * Ask for information on how to reproduce (and add `Status-NeedInfo` in that case).
   * If high priority, mark as such with labels.  If we should not put out a new release without fixing, mark as `Hotlist-Release`.
   * Ideally the filer will be interested in fixing it.  Encourage the filer along this path by giving debugging suggestions and helpful hints for how to diagnose, fix, and submit a PR.  We have a very small developer team which cannot scale to fixing everything.  Encouraging more users to contribute is the direction we want to move in.
