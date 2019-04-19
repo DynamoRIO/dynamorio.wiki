@@ -49,7 +49,7 @@ $ git clone https://github.com/DynamoRIO/dynamorio.git
 # supported.
 $ cd dynamorio && mkdir build && cd build
 # Configure using cmake.  Pass in the path to your source directory.
-$ cmake -G"Visual Studio 10" ..
+$ cmake -G"Visual Studio 12" ..
 # Build from the command line.  Alternatively, open ALL_BUILD.vcproj in Visual
 # Studio and build from there.  You must pass --config to work around a cmake
 # bug.  (http://www.cmake.org/Bug/view.php?id=11830)
@@ -74,7 +74,7 @@ $ make -j
 
 or on Windows:
 ```
-$ cmake -G"Visual Studio 10" .. -DDEBUG=ON
+$ cmake -G"Visual Studio 12" .. -DDEBUG=ON
 $ cmake --build . --config Debug
 ```
 
@@ -83,7 +83,7 @@ produce a debug build currently.
 
 For 64-bit build on Windows:
 ```
-$ cmake -G"Visual Studio 10 Win64" .. -DDEBUG=ON
+$ cmake -G"Visual Studio 12 Win64" .. -DDEBUG=ON
 $ cmake --build . --config Debug
 ```
 
@@ -583,7 +583,7 @@ cd build
 E:\dynamorio\build\>"c:\Program Files (x86)\CMake 3.2\bin\cmake-gui.exe" ..\
 ```
    - step 4.1: click "Configure" button
-   - step 4.2: select "Visual Studio 10"
+   - step 4.2: select "Visual Studio 12"
    - step 4.3: generate configuration file
  - step 5: build and install
 ```
@@ -599,7 +599,7 @@ On Windows:
 ```
 mkdir build
 cd build
-cmake -G"Visual Studio 10" -DBUILD_DOCS:BOOL=OFF .. 
+cmake -G"Visual Studio 12" -DBUILD_DOCS:BOOL=OFF .. 
 cmake --build . --config Release
 ```
 
@@ -808,7 +808,7 @@ CMAKE_MAKE_PROGRAM variable at configuration time.  In a Visual Studio Command
 Prompt, MSBuild is on the PATH, so the absolute path is not needed:
 
 ```
-cmake -G"Visual Studio 10" -DCMAKE_MAKE_PROGRAM:FILEPATH=MSBuild ../src
+cmake -G"Visual Studio 12" -DCMAKE_MAKE_PROGRAM:FILEPATH=MSBuild ../src
 ```
 
 Don't forget to pass the "/m" flag (after "--") as shown above when building.
