@@ -295,7 +295,7 @@ Include the issue number using the syntax `i#<number>`.  For example (ignore lea
  .   */
  ```
 
-9. Use `FIXME` in comments to indicate missing features that are required and not just optimizations or optional improvements (use `XXX` for those).
+9. Use `FIXME` or `TODO` in comments to indicate missing features that are required and not just optimizations or optional improvements (use `XXX` for those).
 Include the issue number using the syntax `i#<number>`.  For example (ignore leading dots -- only there to work around GitHub markdown problems with leading spaces in literal blocks in list entries):
  ```
  .  /* FIXME i#999: we do not yet handle a corner case where ...
