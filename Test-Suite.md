@@ -19,6 +19,10 @@ We decreased test suite verbosity to reduce log sizes, but this means that some 
 
 When examining AppVeyor failures, it is best to download the log using the link in the upper right, as the web view of the `CONSOLE` output behaves in surprising ways, moving the `?` characters in the regular expression into unusual places and hiding certain characters.  Examine the downloaded log instead.
 
+### CI Resources and Appveyor Global Serialization
+
+Appveyor is globally serial, each run takes 30 minutes, and unlike Travis it does not have auto-cancel for commits close to each other in time.  Thus, 7 commits each a few seconds apart will tie up Appveyor and block all other contributors for 3 1/2 hours.  It is recommended to go and cancel the Appveyor job for a commit when pushing a new one just a few minutes later, and to push small separate commits such as reviewer requested changes all at once rather than separately.  Ideally these CI tests would be faster and cheaper and we would not have to think about them, but that is not the case today.
+
 ## CI for AArch64 & AArch32
 
 We use Jenkins for pre- and postcommit testing on both AArch64 and AArch32 (ARM). [Jenkins](http://jenkins.dynamorio.org:8080/) is set up to run our short test suite (the same as the pre-commit suite) for every
