@@ -14,6 +14,8 @@ If you are not (yet) a member of the Committers group for DynamoRIO and thus do 
 
 We recommend submitting a few small patches in this manner to demonstrate your work before asking to be added as a project member.
 
+Once you become a DynamoRIO project member, please switching to our workflow of using branches within the DynamoRIO/dynamorio repository rather than using personal cloned repository branches.  This makes it easier for others to contribute toward or take over and finish off pull requests while still giving you credit upon merge.  (It is not uncommon for an open source PR author to be busy and unable to quickly finish off small requested changes, and we'd like to be able to step in and easily finalize it within the same PR.)
+
 ## Requesting a Review as a Project Member
 
 You should have already cloned the repository and run the `devsetup.sh` script as described on our [Workflow](Workflow) page.
