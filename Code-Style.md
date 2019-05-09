@@ -316,7 +316,11 @@ up the code.
  .   */
  .
  ```
-
+If a closing marker is needed use this style:
+ ```
+ .  /*
+ .   ****************************************************************************/
+ ```
 
 
 ## Warnings Are Errors
