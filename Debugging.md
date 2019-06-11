@@ -39,6 +39,12 @@ files that are separate from their corresponding shared libraries: e.g.,
 `libdynamorio.so` and `libdynamorio.so.debug`.  There is a section inside
 the shared library that identifies the debug file.
 
+## Expected Signals
+
+On Linux, DR sends itself a SIGILL signal during initialization, in order to measure the size of the signal frame used by the kernel.  If you are under gdb, simply continue past this signal.
+
+Additionally, DR uses various "safe read" strategies where it may raise a SIGSEGV or SIGBUS while examining application memory.  Load symbols and look for `safe_read` variants on the call stack to identify these.  Just like with the init-time SIGILL, simply continue past these.
+
 ## Attaching
 
 Use the DynamoRIO runtime option `-msgbox_mask` with a desired mask, optionally 
