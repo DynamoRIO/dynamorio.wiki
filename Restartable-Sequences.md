@@ -69,7 +69,7 @@ Unfortunately, this sort of passive API poses a problem for identifying restarta
 
 Further, the `rseq_cs` field points to some `struct rseq_cs` which is itself not necessarily constant. One toolchain may implement restartable sequence support by reusing a single `struct rseq_cs`, whereas another might generate a static list of all rseq regions at compile time and implement rseq entry as storing an immediate from some hard-coded offset from a segment register. A JIT-compiling system may generate these sequences dynamically.
 
-Officially there is a [user-space convention](https://github.com/compudj/librseq/issues/1) to include an `__rseq_table` section in the binary. Containing static information about the restartable sequences in that binary. It is intended to be useful for debuggers to correctly and efficiently run programs which support rseq. This will be helpful for utilizing DynamoRIO on conforming applications, but it is not useful for an "adversarial" program which are written to sidestep dynamic instrumentation, debugging, etc.
+Officially there is a [user-space convention](https://github.com/compudj/librseq/issues/1) to include an `__rseq_table` section in the binary. it contains static information about the restartable sequences in that binary. It is intended to be useful for debuggers to correctly and efficiently run programs which support rseq. This will be helpful for utilizing DynamoRIO on conforming applications, but it is not useful for an "adversarial" program which is written to sidestep dynamic instrumentation, debugging, etc.
 
 ### Current Status
 
