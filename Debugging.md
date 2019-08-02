@@ -43,7 +43,7 @@ the shared library that identifies the debug file.
 
 On Linux, DR sends itself a SIGILL signal during initialization, in order to measure the size of the signal frame used by the kernel.  If you are under gdb, simply continue past this signal.
 
-Additionally, DR uses various "safe read" strategies where it may raise a SIGSEGV or SIGBUS while examining application memory.  Load symbols and look for `safe_read` variants on the call stack to identify these.  Just like with the init-time SIGILL, simply continue past these.
+Additionally, DR uses various "safe read" strategies where it may raise a SIGSEGV or SIGBUS while examining application memory.  Load symbols and look for `safe_read` variants on the call stack (such as `safe_read_tls_magic`) to identify these.  Just like with the init-time SIGILL, simply continue past these.
 
 One final signal used by DR is SIGUSR2, which is sent to other threads to suspend or terminate them.
 
