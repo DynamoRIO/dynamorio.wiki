@@ -105,6 +105,70 @@ You can also use the -no_private_loader option to use the system loader to load 
 
 For gdb 7.3 or newer, DR has a Python script that will attempt to automatically load symbols for clients if gdb is present from the beginning, as is described in the "Launching From Shell" section.  If it works, symbols will be loaded automatically and you won't need to do anything.
 
+## Call Stacks
+
+gdb has trouble with generating call stacks at various points during DR execution, such as when at a system call in generated code.  Manually setting the stack and frame pointers can solve this:
+
+```
+define setbt
+  if $argc < 1
+    set var $max=5
+  else
+    set var $max=$arg0
+  end
+  if $argc < 2
+    set var $myfp=$ebp
+  else
+    set var $myfp=$arg1
+  end
+  set var $count=0
+  while $count < $max && $myfp != 0
+    if $count == 1
+      set var $esp = $myfp
+    end
+    if $count == 2
+      set var $ebp = $myfp
+    end
+    printf "\nframe %d\n", $count
+    x/4dx $myfp
+    info line * *((long*)($myfp+sizeof(long)))
+    x/2i *((long*)($myfp+sizeof(long)))
+    set var $myfp=*((long *)$myfp)
+    set var $count=$count+1
+  end
+  bt
+end
+
+define setbt64
+  if $argc < 1
+    set var $max=5
+  else
+    set var $max=$arg0
+  end
+  if $argc < 2
+    set var $myfp=$rbp
+  else
+    set var $myfp=$arg1
+  end
+  set var $count=0
+  while $count < $max && $myfp != 0
+    if $count == 1
+      set var $rsp = $myfp
+    end
+    if $count == 2
+      set var $rbp = $myfp
+    end
+    printf "\nframe %d\n", $count
+    x/4gx $myfp
+    info line * *((long*)($myfp+sizeof(long)))
+    x/2i *((long*)($myfp+sizeof(long)))
+    set var $myfp=*((long *)$myfp)
+    set var $count=$count+1
+  end
+  bt
+end
+```
+
 ## Switching Stacks
 
 The `frame` command has never worked for me: it always prints 
