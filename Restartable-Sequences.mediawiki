@@ -128,19 +128,73 @@ Eliding stores is complex for instructions with side effects, which we want to k
 
 Once the instrumented execution reaches the final block in the sequence, we want to execute the sequence again, for the second time.  We need to execute it all in one shot, as one contiguous region, since we need to set it up for restartable semantics with the kernel.  We thus make a local copy of the sequence, described further below.
 
+==== Application State Barrier ====
+
 We need clients to restore the application state back into the machine state prior to the second execution.  We accomplish this by ending the block after the committing store of the sequence, which is sufficient for today's drreg.  [https://github.com/DynamoRIO/dynamorio/issues/2350 i#3798] covers adding an interface for a more-guaranteed barrier.
 
-We considered targeting the abort handler for the second execution, since there may be state to restore for the restart.  However, while many abort handlers do restart the sequence, not all do: some simply abort.  Furthermore, the abort handler could be arbitrarily complex, making it difficult to make a copy of it.  Thus, we target the start of the sequence.
+==== Target the Start, Not the Abort Handler ====
 
-Targeting the start may mean that application state changed by the first execution is incorrect and would normally be reset by the abort handler.  We have elided all memory stores in the first execution, so this state is limited to register state.  TODO
+We considered targeting the abort handler for the second execution, since there may be state to restore for the restart.  However, while many abort handlers do restart the sequence, not all do: some simply abort.  Furthermore, the abort handler could be arbitrarily complex, making it difficult to make a copy of it (and we cannot easily run the app's copy and regain control afterward).  Thus, we target the start of the sequence.
 
+Targeting the start may mean that application state changed by the first execution is incorrect and would normally be reset by the abort handler.  We have elided all memory stores in the first execution, so this state is limited to register state.  We checkpoint all general-purpose registers which are written anywhere in the sequence, storing them into special slots on entry and restoring them right before the second execution.
 
+It is possible that the abort handler performs some other setup that is required for a restart.  We do not support such corner cases.
 
+==== Local Copy ====
+
+We make a local copy of the rseq sequence right inside the sequence-ending block fragment, reached via fall-through from the committing store at the end of the first execution.  The sequence is inserted as additional instructions and is then mangled normally (mangling changes are assumed to be restartable), but it is not passed to clients.  The mangling is necessary for unreachable rip-relative references, stolen registers on AArchXX, segment references, etc.
+
+The sequence copy can contain branches.  Any exits are regular block exits, resulting in a block fragment with potential many exits.  This is already well supported by DR.  Intra-sequence branches are marked as meta to avoid mangling.  We do not currently support indirect branches which target addresses inside the same sequence as that is non-trivial to handle.
+
+==== Marking Restartable ====
+
+To make the local copy an rseq region, we need to locate the application's rseq TLS.  Unfortunately, the system call was poorly designed and will neither let us query the location nor replace it.  Our solution is to assume that the loader's static TLS is used, so every thread has a consistent segment + offset address with the same offset.  The offset is identified by watching the rseq system calls.  For attach, it is identified by searching the possible static TLS offsets: there are not very many which have the required <code>struct rseq</code> alignment.  The assumption of a constant offset is documented and verified on subsequent system calls.
+
+    A new rseq_cs structure is allocated for each sequence-ending
+    fragment.  It is stored in a hashtable in the rseq module, to avoid
+    complexities and overhead of adding an additional fragment_t or
+    "subclass" field.  A new flag is set to trigger calling into the rseq
+    module on fragment deletion.
+    
+    The rseq_cs fields are filled in via a new post-emit control point,
+    using information stored in labels during mangling.  The pointer to
+    the rseq_cs is inserted with a dummy value and patched in this new
+    control point using a new utility routine patch_mov_immed_ptrsz().
+    
+    To avoid crashing due to invalid rseq bounds after freeing the rseq_cs
+    structure, the rseq pointer is cleared explicitly on completion, and
+    on midpoint exit by the fragment deletion hook along with a hook on
+    the shared fragment flushtime update, to ensure all threads are
+    covered.
+
+==== Abort Handler ====
+
+The rseq_cs's abort handler is a new exit added with the app's signature (obtained by decoding from a known abort handler) as data just before it, hidden in the operands of a nop instruction to avoid problems with decoding the fragment.  A local jump skips over the data and exit.
+
+==== Testing ====
+
+TODO
+    
+    The rseq test is augmented and expanded.  An invalid instruction is
+    added to properly test the abort handler, under a conditional to allow
+    testing each sequence both to completion and on abort.
+    
+    Future work is properly handling a midpoint exit during the
+    instrumentation execution: we need to invoke the native version as
+    well.
+    
+    Adding aarchxx support is also future work: the
+    patch_mov_immed_ptrsz(), the writes to the rseq struct in TLS, and the
+    rseq tests are currently x86-only.
 
 
 TODO
 
 Talk about call;ret?
+The prior call-return scheme is left under a temporary option
+    -rseq_assume_call, as a failsafe in case there are stability problems
+    discovered with this native execution implementation.  Once we are
+    happy with the new scheme we can remove the option.
 
 = Future Work =
 
