@@ -116,19 +116,31 @@ We considered alternative approaches to locate rseq sequences (see Rejected Alte
 
 Unfortunately, this section is typically not in a loaded segment.  That means that DR needs to go to disk in order to read the section, which is expensive.  We avoid this for non-rseq-using applications by lazily initializing rseq support: we wait until we see an rseq system call, also checking for rseq on attach.
 
-=== Instrumented Execution ===
+=== First (Instrumented) Execution ===
 
 The instrumented execution is treated as regular DR control over application code, but with memory stores removed during mangling (i.e., post-instrumentation).  Thus, a client will not have to take any special actions to handle rseq.
 
 To simplify and reduce overhead in identifying the rseq region, DR forces the start of a sequence to be the start of a new block.  We do not support the application entering the sequence from the middle, or executing the sequence as non-restartable code at any point: it must be a dedicated restartable sequence.
 
+Eliding stores is complex for instructions with side effects, which we want to keep.  Our initial implementation does not support stores with side effects and we simply remove the entire instruction.
+
+=== Second (Restartable) Execution ===
+
+Once the instrumented execution reaches the final block in the sequence, we want to execute the sequence again, for the second time.  We need to execute it all in one shot, as one contiguous region, since we need to set it up for restartable semantics with the kernel.  We thus make a local copy of the sequence, described further below.
+
+We need clients to restore the application state back into the machine state prior to the second execution.  We accomplish this by ending the block after the committing store of the sequence, which is sufficient for today's drreg.  [https://github.com/DynamoRIO/dynamorio/issues/2350 i#3798] covers adding an interface for a more-guaranteed barrier.
+
+We considered targeting the abort handler for the second execution, since there may be state to restore for the restart.  However, while many abort handlers do restart the sequence, not all do: some simply abort.  Furthermore, the abort handler could be arbitrarily complex, making it difficult to make a copy of it.  Thus, we target the start of the sequence.
+
+Targeting the start may mean that application state changed by the first execution is incorrect and would normally be reset by the abort handler.  We have elided all memory stores in the first execution, so this state is limited to register state.  TODO
+
+
+
+
+
 TODO
 
-=== Restartable Execution ===
-
-
-TODO
-
+Talk about call;ret?
 
 = Future Work =
 
