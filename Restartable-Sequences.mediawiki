@@ -87,6 +87,8 @@ Delegating to the kernel to execute the sequence correctly is complicated by the
 
 The best solution we have come up with is to ''run the restartable sequence twice''.  By separating instrumentation from restartable semantics we simplify the problem.  This solution is not perfect and has some assumptions, but it is better than any other solution we have found.
 
+== Running Twice ==
+
 The approach works as follows:
 
 # First, run the restartable sequence once with client instrumentation in place, but remove any app instructions which write to memory (''after'' they have been instrumented).
@@ -96,27 +98,45 @@ The approach works as follows:
 ## Arrange for all mid-point and end-point sequence exits to retain control under DR.
 ## Point at a new abort handler which executes the app's handler under DR's control.
 
-== Implementation Details ==
+== Rejected Alternatives ==
 
-This section discusses design decisions for each aspect of implementing the run twice solution.  There are many complexities in each area, and we had to limit support to subsets of possible behavior to make it work.  This goes against our general philosophy: we would prefer to handle all possible application behavior.  However, this is just not possible with rseq.  We will only successfully execute a conforming application; a non-conforming or "adversarial" program will likely on work by disabling rseq (see the next section).
+Before we came up with the run twice approach we considered other solutions:
+
+=== Emulate Restartable Sequences using CPU Affinity ===
+
+Not investigated much: probably much too slow to set/unset affinities all the time.
+
+=== Emulate Restartable Sequences using a Per-Sequence Mutex ===
+
+The idea is to serialize the sequence, which avoids races, and should work for sequences which do not read the cpu id twice.
+
+Long story short: we tried it, but ran into myriad edge cases which made our various implementations unstable in the face of a large number of threads and unix signals.
+
+=== Have DR Generate Restartable Sequence Fragment Groups ===
+
+Upon detection of a restartable sequence, DynamoRIO could conceivably write its generated fragments to a new location and arrange for all relevant basic blocks to be part of the same contiguous restartable sequence. If we change the model of basic block discovery to be a little more proactive this might be a viable solution, but it would require us to make the DR core and extension instrumentation arbitrarily abortable; then, all clients would need to emit abortable instrumentation in those cases (or explicitly do nothing). This would be a fairly large and difficult endeavor.  Separating the instrumentation from the restart and running twice is much easier.
+
+= "Run Twice" Implementation Details =
+
+The following sections discuss design decisions for each aspect of implementing the run twice solution.  There are many complexities in each area, and we had to limit support to subsets of possible behavior to make it work.  This goes against our general philosophy: we would prefer to handle all possible application behavior.  However, this is just not possible with rseq.  We will only successfully execute a conforming application; a non-conforming or "adversarial" program will likely only work by disabling rseq (see the next section).
 
 The implementation progress is tracked by [https://github.com/DynamoRIO/dynamorio/issues/2350 i#2350].
 
-=== Fallback: Disable Rseq ===
+== Fallback: Disable Rseq ==
 
 Given the limitations we are placing on the application, we added a fallback option <code>-disable_rseq</code> to try and support running applications that violate our requirements.  This option returns -ENOSYS to any rseq system call.  Applications should have alternate code paths, since not all kernels support rseq.  Running with the alternate code path is better than not running at all.
 
 This approach will not work when attaching to an already running application, of course.
 
-=== Identifying Rseq Sequences ===
+== Identifying Rseq Sequences ==
 
 We rely on the [https://github.com/compudj/librseq/issues/1 application convention] of including an <code>__rseq_cs</code> or <code>__rseq_table</code> section in the binary to allow us to locate each rseq sequence. It contains static information about the restartable sequences in that binary.  We require that all sequences are present in this section.
 
-We considered alternative approaches to locate rseq sequences (see Rejected Alternatives below), but all were considered too slow or too complex.
-
 Unfortunately, this section is typically not in a loaded segment.  That means that DR needs to go to disk in order to read the section, which is expensive.  We avoid this for non-rseq-using applications by lazily initializing rseq support: we wait until we see an rseq system call, also checking for rseq on attach.
 
-=== First (Instrumented) Execution ===
+Alternative methods of detecting rseq regions include write-protecting each thread’s <code>TLS->rseq</code> struct.  The obvious drawback here would be the overhead, but in fact this actually does not work at all, because the kernel updates the structure after a restart (it clears the pointer to an <code>rseq_cs</code> struct) and it sends a SIGSEGV if it cannot write to that field.  This write could happen at any time, including events not detectible from user mode such as thread preempts.
+
+== First (Instrumented) Execution ==
 
 The instrumented execution is treated as regular DR control over application code, but with memory stores removed during mangling (i.e., post-instrumentation).  Thus, a client will not have to take any special actions to handle rseq.
 
@@ -124,15 +144,17 @@ To simplify and reduce overhead in identifying the rseq region, DR forces the st
 
 Eliding stores is complex for instructions with side effects, which we want to keep.  Our initial implementation does not support stores with side effects and we simply remove the entire instruction.
 
-=== Second (Restartable) Execution ===
+== Second (Restartable) Execution ==
 
 Once the instrumented execution reaches the final block in the sequence, we want to execute the sequence again, for the second time.  We need to execute it all in one shot, as one contiguous region, since we need to set it up for restartable semantics with the kernel.  We thus make a local copy of the sequence, described further below.
 
-==== Application State Barrier ====
+An early version, operating on applications which only used rseq sequences as function bodies, had a simpler method of invoking the second execution: call the native sequence and assume it will simply return back.  This has a number of drawbacks and assumptions and has been abandoned as we have moved to support more general rseq code.  Support is still in the code base under a temporary option -rseq_assume_call, as a failsafe in case there are stability problems discovered with the new native execution implementation.  Once we are happy with the new scheme we will remove the option.
+
+=== Application State Barrier ===
 
 We need clients to restore the application state back into the machine state prior to the second execution.  We accomplish this by ending the block after the committing store of the sequence, which is sufficient for today's drreg.  [https://github.com/DynamoRIO/dynamorio/issues/2350 i#3798] covers adding an interface for a more-guaranteed barrier.
 
-==== Target the Start, Not the Abort Handler ====
+=== Target the Start, Not the Abort Handler ===
 
 We considered targeting the abort handler for the second execution, since there may be state to restore for the restart.  However, while many abort handlers do restart the sequence, not all do: some simply abort.  Furthermore, the abort handler could be arbitrarily complex, making it difficult to make a copy of it (and we cannot easily run the app's copy and regain control afterward).  Thus, we target the start of the sequence.
 
@@ -140,17 +162,17 @@ Targeting the start may mean that application state changed by the first executi
 
 It is possible that the abort handler performs some other setup that is required for a restart.  We do not support such corner cases.
 
-==== Local Copy ====
+=== Local Copy ===
 
 We make a local copy of the rseq sequence right inside the sequence-ending block fragment, reached via fall-through from the committing store at the end of the first execution.  The sequence is inserted as additional instructions and is then mangled normally (mangling changes are assumed to be restartable), but it is not passed to clients.  The mangling is necessary for unreachable rip-relative references, stolen registers on AArchXX, segment references, etc.
 
 The sequence copy can contain branches.  Any exits are regular block exits, resulting in a block fragment with potential many exits.  This is already well supported by DR.  Intra-sequence branches are marked as meta to avoid mangling.  We do not currently support indirect branches which target addresses inside the same sequence as that is non-trivial to handle.
 
-==== Marking Restartable ====
+=== Marking Restartable ===
 
 To make the local copy an rseq region, we need to locate the application's rseq TLS.  Unfortunately, the system call was poorly designed and will neither let us query the location nor replace it.  Our solution is to assume that the loader's static TLS is used, so every thread has a consistent segment + offset address with the same offset.  The offset is identified by watching the rseq system calls.  For attach, it is identified by searching the possible static TLS offsets: there are not very many which have the required <code>struct rseq</code> alignment.  We identify the correct offset by comparing error codes from the rseq system call.  The assumption of a constant offset is documented and verified on subsequent system calls.
 
-===== Where to Locate the <code>rseq_cs</code>? =====
+=== Where to Locate the <code>rseq_cs</code>? ===
 
 A new <code>rseq_cs</code> structure is allocated for each sequence-ending fragment.  It is stored in a hashtable in the rseq module, to avoid the complexities and overhead of adding an additional <code>fragment_t</code> or "subclass" field.  A new flag is set to trigger calling into the rseq module on fragment deletion.
 
@@ -162,73 +184,57 @@ Alternatives that we considered here include:
 * Storing our <code>rseq_cs</code> in thread-private heap pointed at with a field added to <code>fragment_t</code>.  This simplifies the lifetime issues, making it easy to free the <code>rseq_cs</code> when the fragment is freed.  It wastes space, though, with a pointer field for every fragment.  We could "subclass" <code>fragment_t</code> to make a special type, but that adds complexity with many accesses needing to check a flag.
 * Having a global set of <code>rseq_cs</code> structures handed out, stored in the <code>rseq_areas</code> list.  This requires hooks into fragment deletion.  We decided it was simpler to just have a global hashtable once we have those hooks.
 
-===== Obtaining Cache Addresses for <code>rseq_cs</code> =====
+=== Clearing the Rseq Bounds ===
 
-    The <code>rseq_cs</code> fields are filled in via a new post-emit control point,
-    using information stored in labels during mangling.  The pointer to
-    the <code>rseq_cs</code> is inserted with a dummy value and patched in this new
-    control point using a new utility routine patch_mov_immed_ptrsz().
-    
-    To avoid crashing due to invalid rseq bounds after freeing the <code>rseq_cs</code>
-    structure, the rseq pointer is cleared explicitly on completion, and
-    on midpoint exit by the fragment deletion hook along with a hook on
-    the shared fragment flushtime update, to ensure all threads are
-    covered.
+To avoid crashing due to invalid rseq bounds after freeing the <code>rseq_cs</code> structure, the rseq pointer is cleared explicitly on completion, and on midpoint exit by the fragment deletion hook along with a hook on the shared fragment flushtime update, to ensure all threads are covered.  A shared fragment will not be deleted until all threads have gone through the flushtime hook.
 
-==== Abort Handler ====
+=== Abort Handler ===
 
 The <code>rseq_cs</code>'s abort handler is a new exit added with the app's signature (obtained by decoding from a known abort handler) as data just before it, hidden in the operands of a nop instruction to avoid problems with decoding the fragment.  A local jump skips over the data and exit.
 
-==== Testing ====
+=== Obtaining Cache Addresses for <code>rseq_cs</code> ===
 
-TODO
-    
-    The rseq test is augmented and expanded.  An invalid instruction is
-    added to properly test the abort handler, under a conditional to allow
-    testing each sequence both to completion and on abort.
-    
-    Future work is properly handling a midpoint exit during the
-    instrumentation execution: we need to invoke the native version as
-    well.
-    
-    Adding aarchxx support is also future work: the
-    patch_mov_immed_ptrsz(), the writes to the rseq struct in TLS, and the
-    rseq tests are currently x86-only.
+We need three cache addresses to store in our <code>rseq_cs</code> fields: the start, offset of the committing store's endpoint, and the abort handler.  With the offset being used instead of the end address, extra arithmetic is needed.
 
+We considered several options for how to get cache addresses of the copied region:
 
-TODO
+* If using a single writable <code>rseq_cs</code> (see above) this problem goes away, but we rejected that solution.
+* Add some kind of interface to pass patching information to emit_fragment.
+** Add <code>patch_list_t</code> support to emit_fragment?  This would take some work, changing how we emit instructions for a fragment.  (Today these patch lists are only supported on separately generated code such as context switch code.)
+** Use label instruction notes requesting patching?  We do have a few reserved notes: see DR_NOTE_FIRST_RESERVED.  (As part of investigation this I noticed that dr_clobber_retaddr_after_read() could probably be changed to use a reserved note: I filed [https://github.com/DynamoRIO/dynamorio/issues/3836 i#3836].)
+* Decode the fragment after it was emitted.  Seems the most hacky and fragile, looking for code patterns.
+* Generate a pattern ahead of time and store offsets, like we do for selfmod: see set_selfmod_sandbox_offsets() and finalize_selfmod_sandbox().  Though here the offsets vary b/c they're not from the very top and the sequence length varies.
+* After we emit to the cache but before we throw out the instrlist, call a new control point for post-emit mangling, passing the list and the emitted start cache address (post-prefixes).  Then we can walk the instrlist, adding lengths, and know the address of any instr, and use instr_t flags or label-area-data to locate instrs of interest in our own code.  Unfortunately notes are clobbered (even for labels: because the note field is used for jump targets) so we would need to add an instr_t flag as well.  (I filed [https://github.com/DynamoRIO/dynamorio/issues/3835 i#3835] on improving the situation.)
 
-Talk about call;ret?
-The prior call-return scheme is left under a temporary option
-    -rseq_assume_call, as a failsafe in case there are stability problems
-    discovered with this native execution implementation.  Once we are
-    happy with the new scheme we can remove the option.
+We went with the final option: the <code>rseq_cs</code> fields are filled in via a new post-emit control point, using information stored in labels during mangling.  The pointer to the <code>rseq_cs</code> is inserted with a dummy value and patched in this new control point using a new utility routine patch_mov_immed_ptrsz().
+
+The patching has its own complexities.  It's easiest to use insert_mov_immed_ptrsz() to point at the<code>rseq_cs</code>.  But with it being heap-allocated, that means we have to allocate it during mangling.  That complicates uses of mangle that do not emit a real fragment (translation via recreation, e.g.) or block building aborts, leading to:
+* Leaked memory.  Could add a free_bb_ilist() which calls mangle_cleanup() and call it in all places that destroy bb->ilist, ensuring we free <code>rseq_cs</code> on all non-emit-fragment paths.
+* Potential non-determinism on translation if a new heap alloc is used which has different reachability (1 vs 2 instrs for insert_mov_immed_ptrsz()).  On translation could go look up the addr used for the fragment: but what about a deleted fragment?
+
+Would it be simpler to emit a placeholder immediate and do the allocate + patch in the emit fragment hook?  We'd have to insert a 2-instr immediate just in case we need it, and patch an n-byte nop over the 2nd instr?  There's no support today to patch a ptrsz immed: we would have to add it.  Xref the patch_list_t also mentioned above.  Here we have the emitted instrlist_t, so we have instr boundaries.
+
+The decision is to go with the patching strategy.  But we still have a problem: for translation the ilist will be mangled but not patched and so we'll have an ilist with a 2nd mov-immed vs code cache with nops.  Proposal: since we're putting the immed into a reg, for x86 it should always be a single instr, and for AArchXX instrs are the same size so nops shouldn't change anything (we use the right thumb or arm nops for 32-bit).  (Or, instead of nop-ing, just make it a mov-immed of zero to the upper bits.)
+
+=== Testing ===
+
+To test that our copied rseq sequence is properly registered, we need to execute a restart.  That means forcing either a preempt, a migration, or a signal during the sequence.  System calls are supposedly disallowed inside the sequence (there is an ifdef-ed check for them in the kernel), which makes it hard to force preemption or migration.  The simplest solution is a synchronous signal triggered by an instruction in the sequence, something like <code>ud2a</code> causing a SIGILL.
+
+We want to test both running to completion and a restart, so I have our tests use a parameter specifying whether to raise the SIGILL.  I run the rseq sequence twice, once with and once without the parameter set, to test both completion and restart.
 
 = Future Work =
 
-TODO update
+Adding AArchxx support is future work: the patch_mov_immed_ptrsz(), the writes to the rseq struct in TLS, and the rseq tests are currently x86-only.
 
-There are numerous assumptions about our current “run rseq twice” solution, the largest being that we can statically identify all restartable sequences through some means. In the version of RSEQ committed to upstream Linux, there is no guaranteed way to statically detect these regions. There is some intention to include a static list of  <code>rseq_cs</code> structures for debuggers and programs like DynamoRIO to use, but there is no such requirement that the table exist from the perspective of the kernel, so DynamoRIO may not be able to depend on its existence in general. In addition, there is no guarantee that the store to <code>rseq_cs</code> is done via some recognizable pattern, making it harder or more expensive to detect in an arbitrary nonstandard program. 
+We do not yet perfectly handle a midpoint exit during the instrumentation execution: we need to invoke the native version as well, for sequences where state changes prior to the exit are examined post-exit.
 
-= Rejected Alternatives =
+= Limitations =
 
-Without going into too much detail, here’s a list of ideas that have been discussed and not considered the best solution for one reason or another.
+There are numerous limitations in our current “run rseq twice” solution.  As mentioned above, this goes against our general philosophy: we would prefer to handle all possible application behavior.  However, this is just not possible with rseq.  We will only successfully execute a conforming application; a non-conforming or "adversarial" program will likely only work by disabling rseq.
 
-== Detect rseq regions by write-protecting each thread’s <code>TLS->rseq</code> struct ==
+The biggest limitation is that we only support applications using toolchain support to allow us to statically identify all restartable sequences, and using static thread-local storage with consistent slots across threads.
 
-Might work, but would probably be too slow given that the struct is also updated by the kernel on every context switch. Plus, restartable sequences are supposed to be cheap and quick and we don’t want to add even more overhead. We could probably do this in debug mode to catch bugs.
-
-== Emulate Restartable Sequences using CPU Affinity ==
-
-Not investigated much: probably much too slow to set/unset affinities all the time.
-
-== Emulate Restartable Sequences using a Per-Sequence Mutex ==
-
-Long story short: we tried it, but ran into myriad edge cases which made our various implementations unstable in the face of a large number of threads and unix signals.
-
-== Have DR Generate Restartable Sequence Fragments ==
-
-Upon detection of a restartable sequence, DynamoRIO could conceivably write its generated fragments to a new location and arrange for all relevant basic blocks to be part of the same contiguous restartable sequence. If we change the model of basic block discovery to be a little more proactive this might be a viable solution, but it would require us to make the DR core and extension instrumentation arbitrarily abortable; then, all clients would need to emit abortable instrumentation in those cases (or explicitly do nothing). This would be a fairly large and difficult endeavor.  Separating the instrumentation from the restart and running twice is much easier.
+We have a detailed list of other limitations in our documentation, whose [https://github.com/DynamoRIO/dynamorio/blob/master/api/docs/bt.dox#L1307 source code is here].
 
 = Citations =
 
