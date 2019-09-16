@@ -459,7 +459,7 @@ the first column, but the rest of the statement can be indented.
   #endif
  ```
 
-12. Macros and globals should be declared either at the top of the file or at the top of a related group of functions that are delineated by a banner comment.  Do not place global declarations or defines at random places in the middle of a file.
+12. Macros, globals, and typedefs should be declared either at the top of the file or at the top of a related group of functions that are delineated by a banner comment.  Do not place global declarations or defines at random places in the middle of a file.
 
 13. To make the code easier to read, use the `DODEBUG`,
 `DOSTATS`, or `DOLOG` macros, or the `IF_WINDOWS` and
