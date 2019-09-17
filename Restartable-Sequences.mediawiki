@@ -226,7 +226,9 @@ We want to test both running to completion and a restart, so I have our tests us
 
 Adding AArchxx support is future work: the patch_mov_immed_ptrsz(), the writes to the rseq struct in TLS, and the rseq tests are currently x86-only.
 
-We do not yet perfectly handle a midpoint exit during the instrumentation execution: we need to invoke the native version as well, for sequences where state changes prior to the exit are examined post-exit.
+We do not yet perfectly handle a midpoint exit during the instrumentation execution: we need to invoke the native version as well, for sequences where state changes prior to the exit are examined post-exit.  We may want to leverage the <code>__rseq_exit_point_array</code> section for this.
+
+We do not yet handle indirect branch exits out of a sequence.
 
 = Limitations =
 
