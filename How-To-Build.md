@@ -35,7 +35,7 @@ hello world
 To build DynamoRIO on Windows, first install the following software.
 
   - Visual Studio 2013 Update 5.  Other versions are not officially supported as our automated tests use VS 2013.
-  - [CMake](http://cmake.org/cmake/resources/software.html). 3.2+ is required. When prompted, we recommend adding it to your PATH.
+  - [CMake](http://cmake.org/cmake/resources/software.html). 3.7+ is required. When prompted, we recommend adding it to your PATH.
   - Git.  Any flavor should do, including [Git on Windows](https://git-scm.com/download/win) or Cygwin git.
   - Perl.  We recommend either [Strawberry Perl](http://strawberryperl.com/) or Cygwin perl.
   - (optional) [Cygwin](http://cygwin.com).  Only needed for building documentation.  Select the imagemagick, transfig, and doxygen packages if you do install it.  (You can also select Cygwin's perl and git as alternatives to the links above.)
@@ -107,7 +107,7 @@ In order to build you'll need the following packages:
 
   - gcc
   - binutils
-  - cmake (at least version 3.2)
+  - cmake (at least version 3.7)
   - perl
 
 In order to build the documentation, you will additionally need:
@@ -131,9 +131,7 @@ ghostscript assuming it is on the `PATH`.
 ## Setup for Simultaneous 64-bit and 32-bit Building
 
 In order to build both 32-bit and 64-bit on the same platform you'll need
-compiler support for targeting both architectures.  For an Ubuntu 64-bit
-installation, select 8.10 or later in order to get cmake version 3.2.
-Then install these packages:
+compiler support for targeting both architectures.  Then install these packages:
 
 ```
 sudo apt-get install cmake g++ g++-multilib doxygen transfig imagemagick
@@ -256,7 +254,7 @@ command prompt from the Visual Studio Start menu folder, or run the
 
 ## CMake
 
-You need CMake (version 3.2+) for Windows (*not* for Cygwin, as we need to pass paths
+You need CMake (version 3.7+) for Windows (*not* for Cygwin, as we need to pass paths
 with drive letters to our compiler).  You can download a binary installation here:
 
   http://www.cmake.org/cmake/resources/software.html
@@ -580,7 +578,7 @@ cd build
 ```
  - step 4: configure using cmake
 ```
-E:\dynamorio\build\>"c:\Program Files (x86)\CMake 3.2\bin\cmake-gui.exe" ..\
+E:\dynamorio\build\>"c:\Program Files (x86)\CMake 3.7\bin\cmake-gui.exe" ..\
 ```
    - step 4.1: click "Configure" button
    - step 4.2: select "Visual Studio 12"
@@ -660,8 +658,8 @@ flag is set by default for not only parallel project builds but parallel file
 builds.  The fastest DynamoRIO build is a Visual Studio build from
 the command line.
 
-First, DynamoRIO requires CMake version 3.2 or higher to build from
-Visual Studio. 
+First, DynamoRIO requires CMake version 3.7 or higher (to support
+Visual Studio 2017).
 
 Then you can generate the Visual Studio project files with something like this:
 
