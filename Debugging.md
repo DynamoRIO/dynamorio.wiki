@@ -103,6 +103,11 @@ x/3s gdb_priv_cmds
 
 You can also use the -no_private_loader option to use the system loader to load the client, although this will break many clients and apps.
 
+Some versions of gdb load DR's symbols at the wrong address when you launch a process from within the debugger and you may need to clear the symbols first, before executing any `add-symbol-file ...` commands, by running:
+```
+symbol-file
+```
+
 For gdb 7.3 or newer, DR has a Python script that will attempt to automatically load symbols for clients if gdb is present from the beginning, as is described in the "Launching From Shell" section.  If it works, symbols will be loaded automatically and you won't need to do anything.
 
 ## Call Stacks
