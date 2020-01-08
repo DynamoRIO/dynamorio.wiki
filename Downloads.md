@@ -6,6 +6,8 @@ Official DynamoRIO packages are hosted as [GitHub releases](https://github.com/D
 
 ## Direct Download Links
 
+Please note that these older releases do not support recent Windows versions from Windows 10 1809 onward.  Use a [weekly build](Latest-Build) for recent Windows support.
+
 The [7.1.0 release](https://github.com/DynamoRIO/dynamorio/releases/tag/release_7.1.0):
 
   - [DynamoRIO-Windows-7.1.0-1.zip](https://github.com/DynamoRIO/dynamorio/releases/download/release_7.1.0/DynamoRIO-Windows-7.1.0-1.zip)
