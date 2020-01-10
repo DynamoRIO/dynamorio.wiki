@@ -28,7 +28,7 @@ ending in `_t`:
  ```
 This is true for C++ class names as well.
 
-3. The name of a struct in a typedef should be the type name with an
+3. The name of a struct in a C typedef should be the type name with an
 underscore prefixed:
  ```
   typedef struct _build_bb_t {
@@ -46,7 +46,18 @@ words.  Enum members should use a common descriptive prefix.
   };
  ```
 
-5. Preprocessor defines and macros should be in all capital letters, with
+5. For C++ code, class member fields are named like other variables except they contain an underscore suffix.  Struct members do not have this suffix.
+ ```
+  class apple_t {
+      ...
+      int num_seeds_;
+  };
+  struct truck_t {
+      int num_wheels;
+  };
+ ```
+
+6. Preprocessor defines and macros should be in all capital letters, with
 underscores dividing words.
  ```
   #ifdef WINDOWS
@@ -56,21 +67,21 @@ underscores dividing words.
   #endif
  ```
 
-6. Preprocessor defines that include a leading or trailing comma should
+7. Preprocessor defines that include a leading or trailing comma should
 have a corresponding leading or trailing underscore:
  ```
   #define _IF_WINDOWS(x) , x
   #define IF_WINDOWS_(x) x, 
  ```
 
-7. Functions that operate on a data structure should contain that
+8. Functions that operate on a data structure should contain that
 structure as a prefix.  For example, all of the routines that operate on
 the `instr_t` struct begin with `instr_`.
 
-8. Use `static` when possible for every function or variable
+9. Use `static` when possible for every function or variable
 that is not needed outside of its own file.
 
-9. Do not shadow global variables (or variables in containing scopes) by using
+10. Do not shadow global variables (or variables in containing scopes) by using
 local variables of the same name: choose a distinct name for the local variable.
 
 
