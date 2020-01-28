@@ -74,7 +74,7 @@ $ make -j
 
 or on Windows:
 ```
-$ cmake -G"Visual Studio 12" .. -DDEBUG=ON
+$ cmake -G"Visual Studio 15" .. -DDEBUG=ON
 $ cmake --build . --config Debug
 ```
 
@@ -83,7 +83,7 @@ produce a debug build currently.
 
 For 64-bit build on Windows:
 ```
-$ cmake -G"Visual Studio 12 Win64" .. -DDEBUG=ON
+$ cmake -G"Visual Studio 15 Win64" .. -DDEBUG=ON
 $ cmake --build . --config Debug
 ```
 
@@ -441,7 +441,7 @@ cd build
 cmake-gui ..
 ```
 
-Press Configure.  On Windows, select **Visual Studio 12 2017**.  On Linux, select **Unix Makefiles**.
+Press Configure.  On Windows, select **Visual Studio 15 2017**.  On Linux, select **Unix Makefiles**.
 
 If you are on Linux, `ccmake`, a curses-based GUI, can be used instead of `cmake-gui`;
 it generates **Unix Makefiles** by default.  In `ccmake`, press `c` to configure.
@@ -537,7 +537,7 @@ cd build
 E:\dynamorio\build\>"c:\Program Files (x86)\CMake 3.7\bin\cmake-gui.exe" ..\
 ```
    - step 4.1: click "Configure" button
-   - step 4.2: select "Visual Studio 12"
+   - step 4.2: select "Visual Studio 15"
    - step 4.3: generate configuration file
  - step 5: build and install
 ```
@@ -553,7 +553,7 @@ On Windows:
 ```
 mkdir build
 cd build
-cmake -G"Visual Studio 12" -DBUILD_DOCS:BOOL=OFF .. 
+cmake -G"Visual Studio 15" -DBUILD_DOCS:BOOL=OFF .. 
 cmake --build . --config Release
 ```
 
@@ -620,7 +620,7 @@ Visual Studio 2017).
 Then you can generate the Visual Studio project files with something like this:
 
 ```
-cmake -G"Visual Studio 12" -DDEBUG=ON -DCMAKE_RULE_MESSAGES:BOOL=OFF ../src
+cmake -G"Visual Studio 15" -DDEBUG=ON -DCMAKE_RULE_MESSAGES:BOOL=OFF ../src
 ```
 
 You can build from the command line (actually for any generator) with this:
@@ -762,7 +762,7 @@ CMAKE_MAKE_PROGRAM variable at configuration time.  In a Visual Studio Command
 Prompt, MSBuild is on the PATH, so the absolute path is not needed:
 
 ```
-cmake -G"Visual Studio 12" -DCMAKE_MAKE_PROGRAM:FILEPATH=MSBuild ../src
+cmake -G"Visual Studio 15" -DCMAKE_MAKE_PROGRAM:FILEPATH=MSBuild ../src
 ```
 
 Don't forget to pass the "/m" flag (after "--") as shown above when building.
