@@ -34,13 +34,13 @@ hello world
 
 To build DynamoRIO on Windows, first install the following software.
 
-  - Visual Studio 2013 Update 5.  Other versions are not officially supported as our automated tests use VS 2013.
+  - Visual Studio 2017.  Other versions are not officially supported as our automated tests use VS 2017.
   - [CMake](http://cmake.org/cmake/resources/software.html). 3.7+ is required. When prompted, we recommend adding it to your PATH.
   - Git.  Any flavor should do, including [Git on Windows](https://git-scm.com/download/win) or Cygwin git.
   - Perl.  We recommend either [Strawberry Perl](http://strawberryperl.com/) or Cygwin perl.
   - (optional) [Cygwin](http://cygwin.com).  Only needed for building documentation.  Select the imagemagick, transfig, and doxygen packages if you do install it.  (You can also select Cygwin's perl and git as alternatives to the links above.)
 
-Once these programs are installed, you need to generate your project and solution files for Visual Studio using CMake.  The easiest way to do this is to launch a cmd prompt with the right environment from the Visual Studio folder in the Start menu.  You should find it under a path similar to "Start > All Programs > Microsoft Visual Studio 2013 > Visual Studio Tools > Visual Studio Command Prompt (2013)".  If you need a 64-bit build, choose "Visual Studio x64 Win64 Command Prompt (2013)" and pass -G"Visual Studio 12 Win64" to cmake.  An alternative to the command prompt is to execute the appropriate vcvars.bat command for your compiler in your shell of choice.  Use the following commands as a guide to build 32-bit DynamoRIO in release mode.
+Once these programs are installed, you need to generate your project and solution files for Visual Studio using CMake.  The easiest way to do this is to launch a cmd prompt with the right environment from the Visual Studio folder in the Start menu.  You should find it under a path similar to "Visual Studio 2017 > x86 Native Tools Command Prompt".  If you need a 64-bit build, choose "x64 Native Tools Command Prompt" and pass -G"Visual Studio 15 Win64" to cmake.  An alternative to the command prompt is to execute the appropriate vcvars.bat command for your compiler in your shell of choice.  Use the following commands as a guide to build 32-bit DynamoRIO in release mode.
 
 ```
 # Get sources.
@@ -49,13 +49,13 @@ $ git clone https://github.com/DynamoRIO/dynamorio.git
 # supported.
 $ cd dynamorio && mkdir build && cd build
 # Configure using cmake.  Pass in the path to your source directory.
-$ cmake -G"Visual Studio 12" ..
+$ cmake -G"Visual Studio 15" ..
 # Build from the command line.  Alternatively, open ALL_BUILD.vcproj in Visual
 # Studio and build from there.  You must pass --config to work around a cmake
 # bug.  (http://www.cmake.org/Bug/view.php?id=11830)
 $ cmake --build . --config RelWithDebInfo
-# Run calc.exe under DR to see if it worked.
-$ bin32\drrun.exe calc.exe
+# Run notepad under DR to see whether it worked.
+$ bin32\drrun.exe notepad.exe
 ```
 
 For developers who plan to modify the DynamoRIO sources and build on a
@@ -236,7 +236,7 @@ If you have an Android device set up for access through the `adb shell` utility,
 ## Compiler
 
 First, you need the compiler, linker, and associated tools.
-Install Visual Studio 2013 which is the version used by our automated tests.
+Install Visual Studio 2017 which is the version used by our automated tests.
 
 You need to use a shell with command line support for using your
 compiler.  For example, this could be the `cmd` shell or a Cygwin shell.
@@ -282,33 +282,11 @@ ghostscript assuming it is on the `PATH`.
 ## Using Cygwin
 
 If you wish to run your build commands in a Cygwin bash shell, you will need to
-set up your environment the way that Visual Studio sets up the environment.  You
-can place the following bash commands in your .bashrc to set up your
-environment for Visual Studio 8, adapated from the `vcvars` batch file.
+set up your environment the way that Visual Studio sets up the environment.
+Below is an example that supports multiple versions of Visual Studio installed
+simultaneously.  It assumes that `/cygdrive/c` has been mounted as `/c`.
 Note the use of *mixed paths* (i.e., using a drive letter but forward
 slashes) for all variables except for `PATH`:
-
-```
-export VCROOT=`cygpath -dm "c:/Program Files/Microsoft Visual Studio 8"`
-
-function compiler32 {
-    export INCLUDE="${VCROOT}/VC/INCLUDE"\;"${VCROOT}/VC/ATLMFC/INCLUDE"\;"${VCROOT}/Include"\;"${VCROOT}/VC/PlatformSDK/Include"
-    export LIB="${VCROOT}/VC/LIB"\;"${VCROOT}/Lib"\;"${VCROOT}/VC/PlatformSDK/Lib"\;"${VCROOT}/VC/atlmfc/lib"
-    export LIBPATH="${VCROOT}/VC/atlmfc/lib"
-    1. put prior to /usr/bin for link.exe to beat out cygwin link.exe
-    export PATH=`cygpath -u ${VCROOT}/VC/Bin`:`cygpath -u ${VCROOT}/Common7/Tools/Bin`:${PATH}
-}
-
-function compiler64 {
-    export INCLUDE="${VCROOT}/VC/INCLUDE"\;"${VCROOT}/VC/ATLMFC/INCLUDE"\;"${VCROOT}/Include"\;"${VCROOT}/VC/PlatformSDK/Include"
-    export LIB="${VCROOT}/VC/LIB/amd64"\;"${VCROOT}/Lib"\;"${VCROOT}/VC/PlatformSDK/Lib/AMD64"\;"${VCROOT}/VC/atlmfc/lib/amd64"
-    export LIBPATH="${VCROOT}/VC/atlmfc/lib/amd64"
-    1. put prior to /usr/bin for link.exe to beat out cygwin link.exe
-    export PATH=`cygpath -u ${VCROOT}/VC/Bin/amd64`:`cygpath -u ${VCROOT}/Common7/Tools/Bin`:${PATH}
-}
-```
-
-Below is a larger sample that supports multiple versions of Visual Studio installed simultaneously.  It assumes that `/cygdrive/c` has been mounted as `/c`.
 
 ```
 # save PATH so we can swap between VS versions below
@@ -341,62 +319,6 @@ function set_SDKROOT2 {
     fi
 }
 
-function compilerVS2010_32 {
-    set_SDKROOT2 0 1
-    export CMAKEGEN="Visual Studio 10"
-    export CMAKEGEN64="Visual Studio 10 Win64"
-    export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 10.0`
-    ninja_x86
-    export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"
-    export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X86}"\;"${SDKROOT}/VC/LIB"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib"\;"${SDKROOT}/VC/atlmfc/lib"
-    # cmake bails if don't have LIBPATH set, though we don't need it
-    export LIBPATH="${SDKROOT}/VC/atlmfc/lib"
-    # put prior to /usr/bin for link.exe to beat out cygwin link.exe
-    # VS2008 puts rc and mc in 64-bit ProgFiles/MS SDKs
-    export PATH=`cygpath -u ${SDKROOT}/VC/Bin`:`cygpath -u ${SDKROOT2}/Bin`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
-}
-
-function compilerVS2010_64 {
-    set_SDKROOT2 0 1
-    export CMAKEGEN="Visual Studio 10"
-    export CMAKEGEN64="Visual Studio 10 Win64"
-    export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 10.0`
-    ninja_x64
-    export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"
-    export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X64}"\;"${SDKROOT}/VC/LIB/amd64"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib/AMD64"\;"${SDKROOT}/VC/atlmfc/lib/amd64"
-    export LIBPATH="${SDKROOT}/VC/atlmfc/lib/amd64"
-    # We need Common7/IDE for 32-bit mspdb*.dll for cross-compiler used by cmake
-    export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT}/VC/Bin`:`cygpath -u ${SDKROOT2}/Bin/x64`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
-}
-
-function compilerVS2012_32 {
-    set_SDKROOT2 1 1
-    export CMAKEGEN="Visual Studio 11"
-    export CMAKEGEN64="Visual Studio 11 Win64"
-    export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 11.0`
-    ninja_x86
-    export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"\;"${SDKROOT2}/Include/winrt"
-    export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X86}"\;"${SDKROOT}/VC/LIB"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib"\;"${SDKROOT}/VC/atlmfc/lib"
-    # cmake bails if don't have LIBPATH set, though we don't need it
-    export LIBPATH="${SDKROOT}/VC/atlmfc/lib"
-    # put prior to /usr/bin for link.exe to beat out cygwin link.exe
-    # VS2012 puts rc and mc in 32-bit ProgFiles/Windows Kits
-    export PATH=`cygpath -u ${SDKROOT}/VC/Bin`:`cygpath -u ${SDKROOT2}/bin/x86`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
-}
-
-function compilerVS2012_64 {
-    set_SDKROOT2 1 1
-    export CMAKEGEN="Visual Studio 11"
-    export CMAKEGEN64="Visual Studio 11 Win64"
-    export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 11.0`
-    ninja_x64
-    export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"\;"${SDKROOT2}/Include/winrt"
-    export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X64}"\;"${SDKROOT}/VC/LIB/amd64"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib/AMD64"\;"${SDKROOT}/VC/atlmfc/lib/amd64"
-    export LIBPATH="${SDKROOT}/VC/atlmfc/lib/amd64"
-    # We need Common7/IDE for 32-bit mspdb*.dll for cross-compiler used by cmake
-    export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT}/VC/Bin`:`cygpath -u ${SDKROOT2}/bin/x64`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
-}
-
 function compilerVS2013_32 {
     set_SDKROOT2 1 1
     export CMAKEGEN="Visual Studio 12"
@@ -425,12 +347,46 @@ function compilerVS2013_64 {
     export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT2}/bin/x64`:`cygpath -u ${SDKROOT}/VC/Bin`:${PRE_VS_PATH}
 }
 
-if test -e /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 12.0; then
+function compilerVS2017_32 {
+    export CMAKEGEN="Visual Studio 15"
+    export VSVER=$(ls -1t /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio/2017/Professional/VC/Tools/MSVC | head -1)
+    export VSBASE=$(cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio/2017/Professional)
+    export VSROOT=$(cygpath -d ${VSBASE}/VC/Tools/MSVC/$VSVER)
+    # We assume SDK 10
+    export KITROOT=$(cygpath -d /c/Program\ Files\ \(x86\)/Windows\ Kits/10)
+    export KITVER=$(ls -1t /c/Program\ Files\ \(x86\)/Windows\ Kits/10/Include | head -1)
+    ninja_x86
+    export INCLUDE="${VSROOT}/include"\;"${VSROOT}/atlmfc/include"\;"${KITROOT}/Include/${KITVER}/um"\;"${KITROOT}/Include/${KITVER}/ucrt"\;"${KITROOT}/Include/${KITVER}/shared"\;"${KITROOT}/Include/${KITVER}/winrt"\;
+    export LIB="${VSROOT}/lib/x86"\;"${VSROOT}/atlmfc/lib/x86"\;"${KITROOT}/lib/${KITVER}/ucrt/x86"\;"${KITROOT}/lib/${KITVER}/um/x86"
+    # cmake bails if don't have LIBPATH set, though we don't need it
+    export LIBPATH="${VSROOT}/lib/x86"
+    # put prior to /usr/bin for link.exe to beat out cygwin link.exe
+    # VS2015 puts rc and mc in 32-bit ProgFiles/Windows Kits
+    export PATH=`cygpath -u ${VSROOT}/bin/HostX86/x86`:`cygpath -u ${KITROOT}/bin/x86`:`cygpath -u ${KITROOT}/bin/${KITVER}/x86`:`cygpath -u ${VSBASE}/Common7/IDE`:${PRE_VS_PATH}
+}
+
+function compilerVS2017_64 {
+    export CMAKEGEN="Visual Studio 15 Win64"
+    export VSVER=$(ls -1t /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio/2017/Professional/VC/Tools/MSVC | head -1)
+    export VSBASE=$(cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio/2017/Professional)
+    export VSROOT=$(cygpath -d ${VSBASE}/VC/Tools/MSVC/$VSVER)
+    # We assume SDK 10
+    export KITROOT=$(cygpath -d /c/Program\ Files\ \(x86\)/Windows\ Kits/10)
+    export KITVER=$(ls -1t /c/Program\ Files\ \(x86\)/Windows\ Kits/10/Include | head -1)
+    ninja_x64
+    export INCLUDE="${VSROOT}/include"\;"${VSROOT}/atlmfc/include"\;"${KITROOT}/Include/${KITVER}/um"\;"${KITROOT}/Include/${KITVER}/ucrt"\;"${KITROOT}/Include/${KITVER}/shared"\;"${KITROOT}/Include/${KITVER}/winrt"\;
+    export LIB="${VSROOT}/lib/x64"\;"${VSROOT}/atlmfc/lib/x64"\;"${KITROOT}/lib/${KITVER}/ucrt/x64"\;"${KITROOT}/lib/${KITVER}/um/x64"
+    # cmake bails if don't have LIBPATH set, though we don't need it
+    export LIBPATH="${VSROOT}/lib/x64"
+    # put prior to /usr/bin for link.exe to beat out cygwin link.exe
+    # VS2015 puts rc and mc in 32-bit ProgFiles/Windows Kits
+    export PATH=`cygpath -u ${VSROOT}/bin/HostX64/x64`:`cygpath -u ${KITROOT}/bin/x64`:`cygpath -u ${KITROOT}/bin/${KITVER}/x64`:`cygpath -u ${VSBASE}/Common7/IDE`:${PRE_VS_PATH}
+}
+
+if test -e /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio/2017; then
+    compilerVS2017_32
+elif test -e /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 12.0; then
     compilerVS2013_32
-elif test -e /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 11.0; then
-    compilerVS2012_32
-else
-    compilerVS2010_32
 fi
 ```
 
@@ -485,7 +441,7 @@ cd build
 cmake-gui ..
 ```
 
-Press Configure.  On Windows, select **Visual Studio 12 2013**.  On Linux, select **Unix Makefiles**.
+Press Configure.  On Windows, select **Visual Studio 12 2017**.  On Linux, select **Unix Makefiles**.
 
 If you are on Linux, `ccmake`, a curses-based GUI, can be used instead of `cmake-gui`;
 it generates **Unix Makefiles** by default.  In `ccmake`, press `c` to configure.
