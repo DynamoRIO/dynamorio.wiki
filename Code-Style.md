@@ -46,7 +46,7 @@ words.  Enum members should use a common descriptive prefix.
   };
  ```
 
-5. For C++ code, class member fields are named like other variables except they contain an underscore suffix.  Struct members do not have this suffix, nor do constants if they follow the constant naming conventions.
+5. For C++ code, class member fields are named like other variables except they contain an underscore suffix.  Structs that contain methods other than constructors also have this suffix (but usually that should be a class); simple structs with no method other than a constructor do not have this suffix, nor do constants if they follow the constant naming conventions.
  ```
   class apple_t {
       ...
