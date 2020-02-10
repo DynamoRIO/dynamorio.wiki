@@ -10,55 +10,59 @@ Users must perform dependence checks only versus either an official release or t
 
 When incrementing the major and minor versions, changes may need to be made to the version checks in make/DynamoRIOConfigVersion.cmake.in, the OLDEST_COMPATIBLE_VERSION variable in the top-level CMakeLists.txt, the cronbuild commands in .travis.yml, and the version checks when loading client libraries.
 
-# Building Candidate Packages
+# Steps for Publishing a New Release
 
-Be sure to use doxygen >= 1.8.1 for high-quality documentation.  On Windows, use a non-Cygwin build (I use ftp://ftp.stack.nl/pub/users/dimitri/doxygen-1.8.1.1.windows.bin.zip, with doxygen.exe placed in /usr/local/bin: see [issue 815](https://code.google.com/p/dynamorio/issues/detail?id=815)).
+## Sanity Testing
 
-We do not build Linux release packages with clang due to the lack of equivalent for `-mpreferred-stack-boundary=2`. More details can be found at [issue 1800](https://github.com/DynamoRIO/dynamorio/issues/1800).
+It is a good idea to perform some sanity tests on all platforms beyond what our CI tests to catch issues before a new release.  See the Per-Platform Testing section below for a suggested list of tests.
 
-We now bundle Dr. Memory into our DynamoRIO builds.
+## Commit the Version and Changelist Changes
 
-Due to the exposed source paths in Dr. Memory malloc replacement, we use professional-looking source paths with top-level names set up like so:
+Update the following in the code and commit the change:
 
-Linux:
++ Update `VERSION_NUMBER_DEFAULT`.
++ Update the default git tag version in `.travis.yml`.
++ Update the changelist in release.dox: create a new entry.
++ Update `OLDEST_COMPATIBLE_VERSION_DEFAULT` if necessary.
+
+## Trigger a Package Build
+
+To create a new build, go to Travis and click on `More Options | Trigger Build`.  A dialog box pops up `Trigger a custom build`.  Build from `master` and put something in the commit message box (it doesn't matter much).  In the `CUSTOM CONFIG` box enter this:
+
 ```
-ln -s /work/dr/git/src /dynamorio_package
-ln -s /work/drmemory/git/src /drmemory_package
-```
-
-Windows:
-```
-cd /d
-cmd /c mklink /J dynamorio_package 'd:\derek\dr\git\src'
-cmd /c mklink /J drmemory_package 'd:\derek\drmemory\git\src'
-```
-
-Build using package.cmake as follows, replacing the build=, tool_build=, and package name as appropriate.  First update to the latest source version in the dynamorio_package and drmemory_package directories.
-
-Windows:
-```
-compilerVS2010_32
-cd ~/dr/build_package/
-ctest -V -S d:/dynamorio_package/make/package.cmake,build=2\;version=6.2.0\;cacheappend=OLDEST_COMPATIBLE_VERSION:STRING=600\;cpackappend=set\(CPACK_PACKAGE_FILE_NAME\ DynamoRIO-Windows-6.2.0-2\)\;invoke=d:/drmemory_package/package.cmake\;drmem_only\;tool_build=2\;cacheappend=TOOL_VERSION_NUMBER:STRING=1.11.0\;cacheappend=DRMF_VERSION:STRING=1.0.0\;use_ninja
+env:
+  global:
+    - TRAVIS_EVENT_TYPE=cron
+    - VERSION_NUMBER=8.0.0
 ```
 
-Linux:
+Substituting the proper version number, of course.  This is required to have a patchlevel number not equal to the current day.
+
+Now click `Trigger...`.
+
+If you find something wrong with that build and need to create a new one, append a build number to the version like this:
+
 ```
-cd /work/dr/build_package/
-ctest -V -S /dynamorio_package/make/package.cmake,build=2\;version=6.2.0\;cacheappend=OLDEST_COMPATIBLE_VERSION:STRING=600\;cpackappend=set\(CPACK_PACKAGE_FILE_NAME\ DynamoRIO-Linux-6.2.0-2\)\;invoke=/drmemory_package/package.cmake\;drmem_only\;tool_build=2\;cacheappend=TOOL_VERSION_NUMBER:STRING=1.11.0\;cacheappend=DRMF_VERSION:STRING=1.0.0
+env:
+  global:
+    - TRAVIS_EVENT_TYPE=cron
+    - VERSION_NUMBER=8.0.0-1
 ```
 
-ARM eabihf:
-```
-cd /work/dr/build_package/
-ctest -D CMAKE_SYSTEM_PROCESSOR=arm -V -S /dynamorio_package/make/package.cmake,build=2\;version=6.2.0\;no64\;cacheappend=OLDEST_COMPATIBLE_VERSION:STRING=600\;cacheappend=TARGET_ABI=linux-gnueabihf\;cacheappend=CMAKE_TOOLCHAIN_FILE=/work/dr/git/src/make/toolchain-arm32.cmake\;cpackappend=set\(CPACK_PACKAGE_FILE_NAME\ DynamoRIO-ARM-Linux-EABIHF-6.2.0-2\)\;invoke=/drmemory_package/package.cmake\;drmem_only\;tool_build=2\;cacheappend=TOOL_VERSION_NUMBER:STRING=1.11.0\;cacheappend=DRMF_VERSION:STRING=1.0.0
-```
+That will ensure a unique git tag and unique package name.
 
-Android:
-```
-cd /work/dr/build_package/
-/extsw/pkgs/cmake/exports-3.2.0/bin/ctest -D CMAKE_SYSTEM_PROCESSOR=arm -V -S /dynamorio_package/make/package.cmake,build=7\;version=6.2.0\;no64\;cacheappend=OLDEST_COMPATIBLE_VERSION:STRING=600\;cacheappend=CMAKE_TOOLCHAIN_FILE=/work/dr/git/src/make/toolchain-android.cmake\;cacheappend=ANDROID_TOOLCHAIN=/work/toolchain/android-ndk-21\;cpackappend=set\(CPACK_PACKAGE_FILE_NAME\ DynamoRIO-ARM-Android-EABI-6.2.0-2\)\;invoke=/drmemory_package/package.cmake\;drmem_only\;tool_build=2\;cacheappend=TOOL_VERSION_NUMBER:STRING=1.11.0\;cacheappend=DRMF_VERSION:STRING=1.0.0
-```
+## Update the Release Description
+
+Once the build is finished and posted to https://github.com/DynamoRIO/dynamorio/releases, edit the description to list the highlights of the new release.
+
+## Update Downloads.wiki
+
+Make a new list of direct links for the new version.
+
+## Update Documentation
+
+Update the online docs, though only I have access to dynamorio.org
+currently.  #3194 will address this.
 
 # Per-Platform Testing
 
@@ -230,22 +234,52 @@ bin64/drconfig.exe -syswide_off
 
 It's best to sanity-check on all platforms we support: XP32, 2003, XP64, and {Vista, Win7, Win8, Win8.1, Win10} X {32-bit kernel, 64-bit kernel} for Windows.  For Linux, check at least one Ubuntu and one Fedora platform.
 
-# Tag and Post
+# Old Instructions for Locally Building Packages
 
-Tag the release point:
+Be sure to use doxygen >= 1.8.1 for high-quality documentation.  On Windows, use a non-Cygwin build (I use ftp://ftp.stack.nl/pub/users/dimitri/doxygen-1.8.1.1.windows.bin.zip, with doxygen.exe placed in /usr/local/bin: see [issue 815](https://code.google.com/p/dynamorio/issues/detail?id=815)).
 
+We do not build Linux release packages with clang due to the lack of equivalent for `-mpreferred-stack-boundary=2`. More details can be found at [issue 1800](https://github.com/DynamoRIO/dynamorio/issues/1800).
+
+We now bundle Dr. Memory into our DynamoRIO builds.
+
+Due to the exposed source paths in Dr. Memory malloc replacement, we use professional-looking source paths with top-level names set up like so:
+
+Linux:
 ```
-git tag release_6_0_0 b205528
-git push origin --tags
+ln -s /work/dr/git/src /dynamorio_package
+ln -s /work/drmemory/git/src /drmemory_package
 ```
 
-Then make a new release on github at https://github.com/DynamoRIO/dynamorio/releases.  Point at the precise changelist version in the online source viewer (look at prior releases for examples).
+Windows:
+```
+cd /d
+cmd /c mklink /J dynamorio_package 'd:\derek\dr\git\src'
+cmd /c mklink /J drmemory_package 'd:\derek\drmemory\git\src'
+```
 
-Update Downloads.wiki.
+Build using package.cmake as follows, replacing the build=, tool_build=, and package name as appropriate.  First update to the latest source version in the dynamorio_package and drmemory_package directories.
 
-Then commit to the top-level CMakeLists.txt (yes, *after* the tag) to update the line that sets `VERSION_NUMBER_DEFAULT`, the line that sets `OLDEST_COMPATIBLE_VERSION_DEFAULT`, and the release changelist.
+Windows:
+```
+compilerVS2010_32
+cd ~/dr/build_package/
+ctest -V -S d:/dynamorio_package/make/package.cmake,build=2\;version=6.2.0\;cacheappend=OLDEST_COMPATIBLE_VERSION:STRING=600\;cpackappend=set\(CPACK_PACKAGE_FILE_NAME\ DynamoRIO-Windows-6.2.0-2\)\;invoke=d:/drmemory_package/package.cmake\;drmem_only\;tool_build=2\;cacheappend=TOOL_VERSION_NUMBER:STRING=1.11.0\;cacheappend=DRMF_VERSION:STRING=1.0.0\;use_ninja
+```
 
-# Update Documentation
+Linux:
+```
+cd /work/dr/build_package/
+ctest -V -S /dynamorio_package/make/package.cmake,build=2\;version=6.2.0\;cacheappend=OLDEST_COMPATIBLE_VERSION:STRING=600\;cpackappend=set\(CPACK_PACKAGE_FILE_NAME\ DynamoRIO-Linux-6.2.0-2\)\;invoke=/drmemory_package/package.cmake\;drmem_only\;tool_build=2\;cacheappend=TOOL_VERSION_NUMBER:STRING=1.11.0\;cacheappend=DRMF_VERSION:STRING=1.0.0
+```
 
-Update the online docs, though only I have access to dynamorio.org
-currently.
+ARM eabihf:
+```
+cd /work/dr/build_package/
+ctest -D CMAKE_SYSTEM_PROCESSOR=arm -V -S /dynamorio_package/make/package.cmake,build=2\;version=6.2.0\;no64\;cacheappend=OLDEST_COMPATIBLE_VERSION:STRING=600\;cacheappend=TARGET_ABI=linux-gnueabihf\;cacheappend=CMAKE_TOOLCHAIN_FILE=/work/dr/git/src/make/toolchain-arm32.cmake\;cpackappend=set\(CPACK_PACKAGE_FILE_NAME\ DynamoRIO-ARM-Linux-EABIHF-6.2.0-2\)\;invoke=/drmemory_package/package.cmake\;drmem_only\;tool_build=2\;cacheappend=TOOL_VERSION_NUMBER:STRING=1.11.0\;cacheappend=DRMF_VERSION:STRING=1.0.0
+```
+
+Android:
+```
+cd /work/dr/build_package/
+/extsw/pkgs/cmake/exports-3.2.0/bin/ctest -D CMAKE_SYSTEM_PROCESSOR=arm -V -S /dynamorio_package/make/package.cmake,build=7\;version=6.2.0\;no64\;cacheappend=OLDEST_COMPATIBLE_VERSION:STRING=600\;cacheappend=CMAKE_TOOLCHAIN_FILE=/work/dr/git/src/make/toolchain-android.cmake\;cacheappend=ANDROID_TOOLCHAIN=/work/toolchain/android-ndk-21\;cpackappend=set\(CPACK_PACKAGE_FILE_NAME\ DynamoRIO-ARM-Android-EABI-6.2.0-2\)\;invoke=/drmemory_package/package.cmake\;drmem_only\;tool_build=2\;cacheappend=TOOL_VERSION_NUMBER:STRING=1.11.0\;cacheappend=DRMF_VERSION:STRING=1.0.0
+```
