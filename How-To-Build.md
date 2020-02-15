@@ -13,7 +13,7 @@ To build DynamoRIO on Linux, use the following commands as a guide.  This builds
 ```
 # Install dependencies for Ubuntu 15+.  Adjust this command as appropriate for
 # other distributions (in particular, use "cmake3" for Ubuntu Trusty).
-$ sudo apt-get install cmake g++ g++-multilib doxygen transfig imagemagick ghostscript git zlib1g-dev
+$ sudo apt-get install cmake g++ g++-multilib doxygen git zlib1g-dev
 # Get sources.
 $ git clone https://github.com/DynamoRIO/dynamorio.git
 # Make a separate build directory.  Building in the source directory is not
@@ -38,7 +38,7 @@ To build DynamoRIO on Windows, first install the following software.
   - [CMake](http://cmake.org/cmake/resources/software.html). 3.7+ is required. When prompted, we recommend adding it to your PATH.
   - Git.  Any flavor should do, including [Git on Windows](https://git-scm.com/download/win) or Cygwin git.
   - Perl.  We recommend either [Strawberry Perl](http://strawberryperl.com/) or Cygwin perl.
-  - (optional) [Cygwin](http://cygwin.com).  Only needed for building documentation.  Select the imagemagick, transfig, and doxygen packages if you do install it.  (You can also select Cygwin's perl and git as alternatives to the links above.)
+  - (optional) [Cygwin](http://cygwin.com).  Only needed for building documentation.  Select the doxygen package if you do install it.  (You can also select Cygwin's perl and git as alternatives to the links above.)
 
 Once these programs are installed, you need to generate your project and solution files for Visual Studio using CMake.  The easiest way to do this is to launch a cmd prompt with the right environment from the Visual Studio folder in the Start menu.  You should find it under a path similar to "Visual Studio 2017 > x86 Native Tools Command Prompt".  If you need a 64-bit build, choose "x64 Native Tools Command Prompt" and pass -G"Visual Studio 15 Win64" to cmake.  An alternative to the command prompt is to execute the appropriate vcvars.bat command for your compiler in your shell of choice.  Use the following commands as a guide to build 32-bit DynamoRIO in release mode.
 
@@ -113,9 +113,6 @@ In order to build you'll need the following packages:
 In order to build the documentation, you will additionally need:
 
   - doxygen
-  - ImageMagick
-  - transfig
-  - ghostscript
 
 We have tested the following versions of gcc: 4.4.3, 4.3.0, 4.1.2, and 3.4.3.
 
@@ -124,17 +121,13 @@ its version of binutils is older than 2.18.50 then you'll need to set the
 `CMAKE_ASM_COMPILER` CMake cache variable to point at a GNU assembler of at
 least version 2.18.50.
 
-Ghostscript **must** be on your `PATH`: you cannot simply configure the CMake
-cache variable `GHOSTSCRIPT_EXECUTABLE`, as the fig2dev program executes
-ghostscript assuming it is on the `PATH`.
-
 ## Setup for Simultaneous 64-bit and 32-bit Building
 
 In order to build both 32-bit and 64-bit on the same platform you'll need
 compiler support for targeting both architectures.  Then install these packages:
 
 ```
-sudo apt-get install cmake g++ g++-multilib doxygen transfig imagemagick
+sudo apt-get install cmake g++ g++-multilib doxygen
 ```
 
 For older distributions, the `ia32-libs` package is needed.
@@ -269,15 +262,9 @@ Cygwin perl or a native Windows perl.
 In order to build the documentation, you will additionally need:
 
   - doxygen
-  - ImageMagick
-  - transfig
-  - ghostscript
 
 These can be either Cygwin packages or native Windows.
-
-Ghostscript **must** be on your `PATH`: you cannot simply configure the CMake
-cache variable `GHOSTSCRIPT_EXECUTABLE`, as the fig2dev program executes
-ghostscript assuming it is on the `PATH`.
+TH`.
 
 ## Using Cygwin
 
