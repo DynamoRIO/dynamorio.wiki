@@ -59,10 +59,9 @@ Once the build is finished and posted to https://github.com/DynamoRIO/dynamorio/
 
 Make a new list of direct links for the new version.
 
-## Update Documentation
+## Verify Package and Documentation Uploads
 
-Update the online docs, though only I have access to dynamorio.org
-currently.  #3194 will address this.
+Double-check that all binary package files were uploaded to the new release on Github, and double-check that the documentation was pushed to http://dynamorio.org/dynamorio_docs/.  Sometimes there are errors in the Travis deployment.
 
 # Per-Platform Testing
 
