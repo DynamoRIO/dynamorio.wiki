@@ -51,6 +51,8 @@ env:
 
 That will ensure a unique git tag and unique package name.
 
+If there is some Travis or Appveyor transient error (such as #4125) and you just need to re-start one job, make sure to go and remove the empty file from the Release on Github.  Even though it's not visible in the main view, if you click Edit it will probably show up with a red icon.  Delete it before the restarted job attempts its deploy, to avoid an error about an already-existing file.
+
 ## Update the Release Description
 
 Once the build is finished and posted to https://github.com/DynamoRIO/dynamorio/releases, edit the description to list the highlights of the new release.
