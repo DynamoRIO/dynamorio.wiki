@@ -224,7 +224,7 @@ Fixes the problem of delayed branches being inserted between the
 timestamp and cpuid marker in drcachesim's offline traces by delaying
 the delayed branch until after all markers.
     
-Fixes #3192
+Fixes: #3192
 
 * Fix clang warning
 
@@ -238,7 +238,7 @@ Fixes the problem of delayed branches being inserted between the
 timestamp and cpuid marker in drcachesim's offline traces by delaying
 the delayed branch until after all markers.
     
-Fixes #3192
+Fixes: #3192
 ```
 
 When editing the title edit box, leave in place the pointer to the pull request, which Github automatically
