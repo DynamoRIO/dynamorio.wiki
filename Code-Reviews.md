@@ -46,14 +46,14 @@ Commit messages should include an initial title line separated from the body of 
 
 For a commit that fixes an Issue, be sure to resolve the Issue with a
 message indicating the commit revision number.  If you use the exact string
-"Fixes #NNNNN" (where NNNNN is replaced by an Issue number) with nothing
+"Fixes: #NNNNN" (where NNNNN is replaced by an Issue number) with nothing
 else on that line in the commit message, the git push will auto-update the
 Issue to say "Fixed", avoiding any need to manually close the issue.  You
-can also auto-close a Dr. Memory issue with "Fixes DynamoRIO/drmemory#NNN".
+can also auto-close a Dr. Memory issue with "Fixes: DynamoRIO/drmemory#NNN".
 You can see other options in the [GitHub
 documentation](https://help.github.com/articles/closing-issues-via-commit-messages/).
 
-The string "Fixes #NNNNN" in a Pull Request description will also close that
+The string "Fixes: #NNNNN" in a Pull Request description will also close that
 issue, even if the final commit message does not contain that string, so be sure to
 edit the PR description if it's decided that the issue should stay open.
 
@@ -68,7 +68,7 @@ Fixes the problem of delayed branches being inserted between the
 timestamp and cpuid marker in drcachesim's offline traces by delaying
 the delayed branch until after all markers.
     
-Fixes #3192
+Fixes: #3192
 ```
 
 And an example of a commit contributing to a larger issue:
