@@ -29,6 +29,7 @@
 - [Test Suite](Test-Suite)
 - [How To Profile](How-To-Profile)
 - [Bug Reporting](Bug-Reporting)
+- [DrMemtrace Debugging](DrMemtrace-Debugging)
 
 ### Design Documents
 
