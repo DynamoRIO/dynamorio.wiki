@@ -1,5 +1,9 @@
 # DrCacheSim Offline Memory Trace ("DrMemtrace") Debugging
 
+## Thread Interleaving Granularity
+
+Each thread has a 32K buffer and when it fills up, or when a system call is about to be executed, the buffer is written out to a per-thread file with a header attached which has a timestamp and cpu identifier.  Thus the thread interleaving and cpu scheduling can be reconstructed with a granularity of these buffers.
+
 ## Viewing binary trace files
 
 ### Viewing raw, pre-processed files
