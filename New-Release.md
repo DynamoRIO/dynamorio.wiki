@@ -55,7 +55,9 @@ If there is some Travis or Appveyor transient error (such as #4125) and you just
 
 ## Update the Release Description
 
-Once the build is finished and posted to https://github.com/DynamoRIO/dynamorio/releases, edit the description to list the highlights of the new release.
+Once the build is finished and posted to https://github.com/DynamoRIO/dynamorio/releases, edit the description to list the highlights of the new release.  Also point at the changelog, as was done in this past release:
+
+https://github.com/DynamoRIO/dynamorio/releases/tag/release_7.1.0
 
 ## Update Downloads.wiki
 
