@@ -58,9 +58,13 @@ That will ensure a unique git tag and unique package name.
 
 ## Update the Release Description
 
-Once the build is finished and posted to https://github.com/DynamoRIO/dynamorio/releases, edit the description to list the highlights of the new release.  Also point at the changelog, as was done in this past release:
+Once the build is finished and posted to https://github.com/DynamoRIO/dynamorio/releases, edit the description to list the highlights of the new release.  You can use markdown to make a bulleted list.
+
+Also point at the changelog, as was done in this past release:
 
 https://github.com/DynamoRIO/dynamorio/releases/tag/release_7.1.0
+
+We generally edit the title to simplify it: e.g., from `release_8.0.0-1` to just `8.0.0`.
 
 ## Update Downloads.wiki
 
