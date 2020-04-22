@@ -69,6 +69,10 @@ Make a new list of direct links for the new version.
 
 Double-check that all binary package files were uploaded to the new release on Github, and double-check that the documentation was pushed to http://dynamorio.org/dynamorio_docs/.  Sometimes there are errors in the Travis deployment.
 
+## Announce the Release
+
+Unless it's a minor patchlevel release or something, email the users list to announce the new release.
+
 # Per-Platform Testing
 
 Perform at least the "README test" on all platforms: paste the commands from the README into your shell and make sure they behave as expected.
