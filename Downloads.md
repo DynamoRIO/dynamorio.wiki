@@ -6,7 +6,7 @@ Official DynamoRIO packages are hosted as [GitHub releases](https://github.com/D
 
 ## Direct Download Links
 
-Please note that these older releases do not support recent Windows versions from Windows 10 1809 onward.  Use a [weekly build](Latest-Build) for recent Windows support.
+For the very latest changes since the last official release, you can download a [weekly build](Latest-Build).
 
 The [8.0.0 release](https://github.com/DynamoRIO/dynamorio/releases/tag/release_8.0.0-1):
 
@@ -19,6 +19,8 @@ The [8.0.0 release](https://github.com/DynamoRIO/dynamorio/releases/tag/release_
   - [DynamoRIO-ARM-Android-EABI-8.0.0-1.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_8.0.0-1/DynamoRIO-ARM-Android-EABI-8.0.0-1.tar.gz)
 
   - [DynamoRIO-AArch64-Linux-8.0.0-1.tar.gz](https://github.com/DynamoRIO/dynamorio/releases/download/release_8.0.0-1/DynamoRIO-AArch64-Linux-8.0.0-1.tar.gz)
+
+Please note that older releases than 8.0.0 do not support recent operating systems, in particular recent Windows versions from Windows 10 1809 onward.
 
 The prior [7.1.0 release](https://github.com/DynamoRIO/dynamorio/releases/tag/release_7.1.0):
 
