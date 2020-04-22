@@ -40,7 +40,11 @@ Substituting the proper version number, of course.  This is required to have a p
 
 Now click `Trigger...`.
 
-If you find something wrong with that build and need to create a new one, append a build number to the version like this:
+That triggers a Travis package build, with a separate job for each target per-platform binary.  The first of those jobs that finishes pushes a new tag to the repository.  The push of that tag is what triggers a package build on Appveyor.  Thus, the Windows build will be the last to finish and be uploaded: usually a good 40 mins or more after all the others.
+
+If there is some Travis or Appveyor transient error (such as #4125), first try re-starting just that individual job from its page within Travis or Appveyor (e.g., on Appveyor click `RE-BUILD COMMIT` in the upper right) in order to avoid having to make a new tag with a build number suffi.  But before re-starting that job, make sure to go and remove the empty file from the Release on Github.  Even though it's not visible in the main view, if you click Edit it will probably show up with a red icon.  Delete it before the restarted job attempts its deploy, to avoid an error about an already-existing file.
+
+If you find something wrong where you need to re-do the whole process from the initial Trigger Build, append a build number to the version like this:
 
 ```
 env:
@@ -50,10 +54,6 @@ env:
 ```
 
 That will ensure a unique git tag and unique package name.
-
-That triggers a Travis package build, with a separate job for each target per-platform binary.  The first of those jobs that finishes pushes a new tag to the repository.  The push of that tag is what triggers a package build on Appveyor.  Thus, the Windows build will be the last to finish and be uploaded: usually a good 40 mins or more after all the others.
-
-If there is some Travis or Appveyor transient error (such as #4125), first try re-starting just that individual job from its page within Travis or Appveyor (e.g., on Appveyor click `RE-BUILD COMMIT` in the upper right) in order to avoid having to make a new tag with a build number suffi.  But before re-starting that job, make sure to go and remove the empty file from the Release on Github.  Even though it's not visible in the main view, if you click Edit it will probably show up with a red icon.  Delete it before the restarted job attempts its deploy, to avoid an error about an already-existing file.
 
 ## Update the Release Description
 
