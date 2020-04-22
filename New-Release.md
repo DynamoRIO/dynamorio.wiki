@@ -22,8 +22,9 @@ Update the following in the code and commit the change:
 
 + Update `VERSION_NUMBER_DEFAULT`.
 + Update the default git tag version in `.travis.yml`.
-+ Update the changelist in release.dox: create a new entry.
 + Update `OLDEST_COMPATIBLE_VERSION_DEFAULT` if necessary.
+
+Don't add a new changelist section for the next release after this one: that is best done after finishing this release.
 
 ## Trigger a Package Build
 
@@ -72,6 +73,10 @@ Double-check that all binary package files were uploaded to the new release on G
 ## Announce the Release
 
 Unless it's a minor patchlevel release or something, email the users list to announce the new release.
+
+## Add a New Changelist Section
+
+Update the changelist in release.dox: create a new entry for the next release.
 
 # Per-Platform Testing
 
