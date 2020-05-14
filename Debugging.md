@@ -108,7 +108,12 @@ Some versions of gdb load DR's symbols at the wrong address when you launch a pr
 symbol-file
 ```
 
-For gdb 7.3 or newer, DR has a Python script that will attempt to automatically load symbols for clients if gdb is present from the beginning, as is described in the "Launching From Shell" section.  If it works, symbols will be loaded automatically and you won't need to do anything.
+To manually generate the symbol file loading commands, you want to tell gdb where the `.text` segment is.
+```
+echo add-symbol-file '/home/user/dr/lib64/debug/libdynamorio.so'  0x$(objdump -h /home/user/dr/lib64/debug/libdynamorio.so | grep text | awk '{print $4}')
+```
+
+You will need to adjust that address based on where the library was actually loaded: simply add the current base address from the maps file or DR's diagnostic printout and subtract the preferred base.
 
 ## Call Stacks
 
