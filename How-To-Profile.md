@@ -2,6 +2,12 @@
 
 # Linux
 
+## DynamoRIO PC sampling
+
+The client can use dr_set_itimer() for PC sampling, with dr_where_am_i() providing information on where the sample was taken.  This provides general categorization of where time is being spent, with the ability to drill down based on the PC.
+
+## External sampling tools
+
 Perf and oprofile are the two prominent sampling profilers on Linux today.  Perf is newer and has a nicer interface, but it requires patching and building from source in order to get symbols for DR.  oprofile is typically available on older distros, but it's not available on Ubuntu Precise, it seems to cause system lockups, and we're not sure we trust the results.
 
 Before doing any micro-optimization based on the profile, make sure to disable CPU frequency scaling before taking measurements:
@@ -9,7 +15,7 @@ Before doing any micro-optimization based on the profile, make sure to disable C
 for N in /sys/devices/system/cpu/cpu[; do echo performance | sudo tee $N/cpufreq/scaling_governor ; done
 ```
 
-## oprofile
+### oprofile
 
 To install oprofile, type:
 ```
@@ -56,7 +62,7 @@ samples  %        symbol name
 1399      2.0040  hashtable_fragment_lookup
 ```
 
-## perf
+### perf
 
 Perf currently does not handle symbols in DSOs that have a preferred base, and they only recently added support for following .gnu_debuglink.    Since profiling without symbols isn't very useful, the following instructions are for building perf from source with a patch I wrote to fix the problem.
 
@@ -137,6 +143,4 @@ TODO, more detail.
 
 # Cross-platform -prof_pcs
 
-There are many open issues for cleaning this up, such as [issue 359](https://github.com/DynamoRIO/dynamorio/issues#issue/359), [issue 767](https://github.com/DynamoRIO/dynamorio/issues#issue/767) on Linux.
-
-TODO
+There are many open issues for cleaning this up, such as [issue 140](https://github.com/DynamoRIO/dynamorio/issues#issue/140), [issue 359](https://github.com/DynamoRIO/dynamorio/issues#issue/359), [issue 767](https://github.com/DynamoRIO/dynamorio/issues#issue/767).  On Linux the dr_set_itimer() solution above provides programmatic support.
