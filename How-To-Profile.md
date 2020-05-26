@@ -4,7 +4,7 @@
 
 ## DynamoRIO PC sampling
 
-The client can use dr_set_itimer() for PC sampling, with dr_where_am_i() providing information on where the sample was taken.  This provides general categorization of where time is being spent, with the ability to drill down based on the PC.
+The client can use dr_set_itimer() for PC sampling, with dr_where_am_i() providing information on where the sample was taken.  This provides general categorization of where time is being spent in the overall instrumentation system, with the ability to drill down based on the PC.
 
 ## External sampling tools
 
