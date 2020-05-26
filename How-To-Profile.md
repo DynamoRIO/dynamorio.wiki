@@ -4,9 +4,9 @@
 
 ## DynamoRIO PC self-sampling
 
-The client can use dr_set_itimer() for programmatic PC self-sampling, with dr_where_am_i() providing information on where the sample was taken.  This provides general categorization of where time is being spent in the overall instrumentation system, with the ability to drill down based on the PC.
+The client can use dr_set_itimer() for programmatic PC self-sampling, with dr_where_am_i() providing information on where the sample was taken.  This provides general categorization of where time is being spent in the overall instrumentation system, with potential to drill down further offline based on the PC.
 
-For PC sampling via runtime option instead, that is available internally in varying degrees on different platforms but is not polished enough and is missing some pieces (see the bottom of this page).
+For PC sampling via DR's `-prof_pcs` runtime option instead, that is available internally in varying degrees on different platforms but is not polished enough and is missing some pieces (see the bottom of this page).
 
 ## External sampling tools
 
