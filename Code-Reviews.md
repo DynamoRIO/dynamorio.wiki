@@ -133,7 +133,7 @@ The request can't be merged until the tests complete and pass.
 Please note that our test suite is **NOT THE SAME AS RUNNING "make test"**.
 The pre-commit test suite builds multiple builds and enables more tests
 than "make test".  Running tests in just one build is not sufficient.  See
-TestSuite for information on setting up and running the test suite locally
+[TestSuite](Test-Suite) for information on setting up and running the test suite locally
 via the `suite/runsuite.cmake` script.
 
 In addition to Travis and Appveyor, we have several machines running test
@@ -141,8 +141,8 @@ suites at scheduled times and reporting results to our CDash dashboard.  Be
 sure to look at any emails about build or test breakages in the day or so
 after your commit and either help to fix it or consider reverting if
 something is broken that the continuous integration tests did not catch
-(e.g., currently they only build for ARM and AArch64 and are not able to
-actually run tests there).
+(e.g., currently they only build for 32-bit Linux-ARM and Android-ARM and are
+not able to actually run tests there).
 
 Unfortunately we do have some flaky tests that are not yet fixed.
 If a flaky test fails on a pull request, on CDash, or on a merge to master, the
