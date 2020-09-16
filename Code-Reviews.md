@@ -127,7 +127,8 @@ larger.
 
 Pull requests are integrated into our [continuous integration
 system](Test-Suite), providing pre-commit testing of all commits.  Both
-Travis and AppVeyor are immediately run when a pull request is created.
+Travis and AppVeyor are immediately run when a pull request is created
+and after each subsequent push to the pull request branch.
 The request can't be merged until the tests complete and pass.
 
 Please note that our test suite is **NOT THE SAME AS RUNNING "make test"**.
@@ -179,6 +180,23 @@ git review
 Do not use a force push to change the history of the shared branch!  Use a new, separate commit.
 
 The final squash-and-merge step will squash these additional commits with the original to make a single commit that will be fast-forward-merged into master (see below for more details).
+
+## Limited Continuous Integration Resources
+
+Our Appveyor testing is globally serialized, with no parallelism, and with no
+logic to cancel a run if two pushes are made to a pull request in rapid
+succession.  This can cause Appveyor jobs to queue up and block other
+developers if many pushes are made to a pull request in a short period
+of time.  We thus recommend limiting pushes.  If each reviewer comment
+is addressed with a separate commit, wait until they are all locally
+committed before pushing them all at once with a single push and thus
+triggering a single Appveyor job.  If two or more jobs are triggered
+in a short period of time, log in to Appveyor using Github credentials
+and cancel all but one of the jobs, to avoid blocking other developers.
+
+Travis has logic to auto-cancel a job if a new push arrives quickly,
+but the above workflow still generally applies to avoid over-using
+Travis resources.
 
 ## Updating from Master
 
