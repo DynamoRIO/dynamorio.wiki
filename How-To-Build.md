@@ -224,6 +224,25 @@ If you have an Android device set up for access through the `adb shell` utility,
 
 ----------------
 
+## Building AArchXX Tooling to Execute on x86
+
+DR has support for executing on x86/amd64 while decoding and encoding for AArch64 or ARM.  This is mostly used for standalone decoding and for analyzing on an x86 machine drcachesim memory address traces gathered on an AArch64 machine.
+
+To build, set the `TARGET_ARCH` CMake variable:
+
+```
+$ uname -m
+x86_64
+$ cmake -GNinja -DTARGET_ARCH=aarch64 ../src
+$ ninja drdisas
+$ clients/bin64/drdisas 12345678
+ 12345678   and    %w19 $0xfffff003 $0x0d15 -> %w24
+```
+
+Support for aarch64-on-x86 on Windows is not yet finished; nor is support for other target-host combinations.
+
+----------------
+
 # Details for Building on Windows
 
 ## Compiler
