@@ -15,13 +15,33 @@ The Travis configuration is specified in [.travis.yml](https://github.com/Dynamo
 
 The AppVeyor configuration is specified in [.appveyor.yml](https://github.com/DynamoRIO/dynamorio/blob/master/.appveyor.yml).
 
-We decreased test suite verbosity to reduce log sizes, but this means that some errors can be difficult to diagnose if you do not have that platform available locally.  You can temporarily increase verbosity by adding another `-V` to `ctest --output-on-failure -V -S` in `suite/runsuite_wrapper.pl` (i.e., `ctest --output-on-failure -VV -S`).  Remove the extra `V` when fixing the issue, before merging.
+We have a default test suite verbosity of `ctest -VV` in `suite/runsuite_wrapper.pl` (`ctest --output-on-failure -VV -S`) which shows build warnings and failing test output.
 
 When examining AppVeyor failures, it is best to download the log using the link in the upper right, as the web view of the `CONSOLE` output behaves in surprising ways, moving the `?` characters in the regular expression into unusual places and hiding certain characters.  Examine the downloaded log instead.
 
 ### CI Resources and Appveyor Global Serialization
 
 Appveyor is globally serial, each run takes 30 minutes, and unlike Travis it does not have auto-cancel for commits close to each other in time.  Thus, 7 commits each a few seconds apart will tie up Appveyor and block all other contributors for 3 1/2 hours.  It is recommended to go and cancel the Appveyor job for a commit when pushing a new one just a few minutes later, and to push small separate commits such as reviewer requested changes all at once rather than separately.  Ideally these CI tests would be faster and cheaper and we would not have to think about them, but that is not the case today.
+
+### Remote Login to Appveyor
+
+If an Appveyor failure cannot be reproduced locally, it is possible to log in remotely to the Appveyor virtual machines.  Appveyor has [documentation on how to do this](https://www.appveyor.com/docs/how-to/rdp-to-build-worker/) but we provide the steps here.  First, place this in your pull request branch's `.appveyor.yml`:
+
+```
+environment:
+  APPVEYOR_RDP_PASSWORD: MyPasswordToDiagnoseBug12345
+
+init:
+  - ps: iex ((new-object net.webclient).DownloadString('https://raw.githubusercontent.com/appveyor/ci/master/scripts/enable-rdp.ps1'))
+```
+
+Pushing that commit will trigger a new Appveyor build.  Look in the build log which will print out the IP address, port, and username for connecting via the Remote Desktop protocol.  Use an RDP client like `xfreerdp` to connect.  Here is an example:
+
+```
+xfreerdp /u:appveyor /w:1920 /h:1600 +clipboard /v:12.123.123.123:12345
+```
+
+The connection will terminate after one hour.  Use the build log to find the directory where all the binaries are.
 
 ## CI for AArch64 & AArch32
 
