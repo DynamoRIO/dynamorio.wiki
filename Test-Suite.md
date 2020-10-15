@@ -41,7 +41,7 @@ Pushing that commit will trigger a new Appveyor build.  Look in the build log wh
 xfreerdp /u:appveyor /w:1920 /h:1600 +clipboard /v:12.123.123.123:12345
 ```
 
-The connection will terminate after one hour.  Use the build log to find the directory where all the binaries are.
+The connection will terminate after one hour.  Use the build log to find the directory where all the binaries are. If you are not familiar with Windows development environments, start up PowerShell session(s) for debugging. This will provide a more Linux-friendly command line environment.  
 
 ## CI for AArch64 & AArch32
 
