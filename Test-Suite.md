@@ -173,7 +173,7 @@ in the `Testing/Temporary/LastTest.log` file in the build directory.
 ## Test Output
 
 Each test produces output to stderr and/or stdout that
-is diffed against an expected output.  There are three ways we calculate the
+is diffed against an expected output.  There are three primary ways we calculate the
 expected output.  The first is from a literal file with an .expect
 extension: e.g., suite/tests/common/segfault.expect.
 
@@ -188,6 +188,12 @@ be conditional on the build defines and runtime parameters.
 The third is a .templatex file, which is like a .template file but is also
 evaluated as a regular expression instead of a literal string after passing
 through the pre-processor.
+
+All three of those options use the CTest property PASS_REGULAR_EXPRESSION (with
+regular expression characters escaped when not using .templatex).
+That property has a size limit.  There are other methods of comparing output.
+One is to use programmatic comparisons inside the test.  Another is to use
+our script runcmp.cmake which has no size limit.
 
 ## Pre-Commit Test Suite
 
