@@ -115,6 +115,10 @@ echo add-symbol-file '/home/user/dr/lib64/debug/libdynamorio.so'  0x$(objdump -h
 
 You will need to adjust that address based on where the library was actually loaded: simply add the current base address from the maps file or DR's diagnostic printout and subtract the preferred base.
 
+The repository contains [a gdb python script to load the libdynamorio.so symbols]( https://github.com/DynamoRIO/dynamorio/blob/master/tools/gdb-scripts/gdb-drsymload.py).
+
+(Another useful script is a [memory query script to print the line in the maps file matching a given address]( https://github.com/DynamoRIO/dynamorio/blob/master/tools/gdb-scripts/gdb-memquery.py).
+
 ## Call Stacks
 
 gdb has trouble with generating call stacks at various points during DR execution, such as when at a system call in generated code.  Manually setting the stack and frame pointers can solve this:
