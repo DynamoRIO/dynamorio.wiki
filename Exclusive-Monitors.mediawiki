@@ -41,7 +41,7 @@ In libc, these sequences seem to come in only a few varieties: the two above, pl
 
 The load-exclusive and store-exclusive instructions are intended to always be used in pairs.  A load-exclusive without a corresponding store-exclusive would simply waste hardware resources by engaging the monitor, causing potential performance loss.  A store-exclusive without a prior load-exclusive produces undefined behavior but should be expected to fail.
 
-The exclusive monitor is cleared not only with an intervening access by another thread.  It will  be cleared by cache evictions, TLB maintenance, or other events.  It will also be cleared by too many memory references even to unrelated addresses inside the monitored region, which leads to our problem, described next.
+The exclusive monitor is cleared not only with an intervening access by another thread.  It will  be cleared by cache evictions, TLB maintenance, or other events.  The instruction <code>clrex</code> will clear the monitor as well and is meant for paths exiting the monitor region without executing the store-exclusive.  The monitor will also be cleared by too many memory references even to unrelated addresses inside the monitored region, which leads to our problem, described next.
 
 = The Problem with Instrumenting Exclusive Monitors =
 
@@ -84,7 +84,9 @@ The idea here is inspired by the QEMU and Valgrind solutions.  The QEMU solution
 
 The idea is to simulate the original load-exclusive store-exclusive atomic sequence with a weaker compare-and-swap atomic sequence which does not have limitations about inserting memory operations.  The weaker sequence does not have the exact same semantics of the original, but it is pretty close, and the claim is that the difference almost never matters for real programs.  Compare-and-swap does not detect intervening changes by another thread(s) in a combination of two writes which end up restoring the original value.  This is called the ABA problem. The claim that the ABA problem does not matter states that portable synchronization code will not rely on a monitor as not all architectures provide load-locked/store-conditional synchronization primitives: thus, portable code should target the least-common-denominator of compare-and-swap (e.g., cmpxchg on x86).  
 
-To preserve the store-exclusive behavior as closely as possible, the proposal is to store the address, value, and size in thread-local storage when a load-exclusive is observed.  The store-exclusive first checks for matches in those fields before performing its compare-and-swap (which is itself implemented with a load-exclusive, store-exclusive sequence, but of course we completely control it and avoid any memory operations inside it).
+To preserve the store-exclusive behavior as closely as possible, the proposal is to store the address, value, and size in thread-local storage when a load-exclusive is observed.  The store-exclusive then checks for matches in those fields before performing its compare-and-swap (which is itself implemented with a load-exclusive, store-exclusive sequence, but of course we completely control it and avoid any memory operations inside it).
+
+This solution thus acts separately on the load-exclusive from the store-exclusive, and is indifferent to what happens in between them: as it takes no action in between, any number of branches can occur, and any number of dynamic paths can be handled.
 
 Here is an example code transformation where this original application code:
 
@@ -97,7 +99,7 @@ Here is an example code transformation where this original application code:
 2:
 ```
 
-becomes:
+becomes the following code.  Bear in mind that this is treated as two separate blocks, as normal, with the load-exclusive instrumentation occurring on the first block, and the store-exclusive transformation on the second block, completely separately from each other.
 
 ```
 1:      ldar    w1, [x2]
@@ -129,6 +131,8 @@ no_match:
         cbnz    w3, 1b
 2:
 ```
+
+This solution should also act on a <code>clrex</code> instruction, clearing the stored monitor values in order to avoid incorrect success in a load-exclusive, <code>clrex</code>, store-exclusive sequence.
 
 If the store-exclusive uses the stolen register: we should mangle that first, so the register swap is outside the expansion here and thus does not insert anything inside the new compare-and-swap sequence.  This might lead to needing 3 scratch registers.
 
