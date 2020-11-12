@@ -121,7 +121,10 @@ becomes the following code.  Bear in mind that this is treated as two separate b
         cbnz    x3, no_match
         ldr     x0, [x28, #<monitor-opcode-slot>]
         sub     x3, x0, #OP_ldaxr
-        cbnz    x3, exit_opcode_mismatch   // Back to DR via custom exit for handling.
+        cbz     x3, opc_match
+        ldr     x0, [x28, #<x0-spill-slot>]
+        b       exit_opcode_mismatch   // Back to DR via custom exit for handling.
+opc_match:
         ldr     x0, [x28, #<monitor-value-slot>]
         ldaxr   w3, [x2]
         sub     w3, w0, w3  
