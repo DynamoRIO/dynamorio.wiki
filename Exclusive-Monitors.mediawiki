@@ -103,34 +103,41 @@ becomes the following code.  Bear in mind that this is treated as two separate b
 
 ```
 1:      ldar    w1, [x2]
-        str     x2, [x28, #<monitor-addr-slot>]
-        str     x1, [x28, #<monitor-value-slot>]
+        stp     x2, x1, [x28, #<monitor-addr-slot>]  // monitor-value-slot adjacent.
         str     x0, [x28, #<x0-spill-slot>]
-        mov     x0, #4
-        str     x0, [x28, #<monitor-size-slot>]
+        movk    x0, #4
+        movk    x0, #OP_ldar << 32
+        str     x0, [x28, #<monitor-size-slot>] // monitor-opcode-slot adjacent.
         ldr     x0, [x28, #<x0-spill-slot>]
         cmp     w1, wzr
         b.ne    2f
-        str     x1, [x28, #<x1-spill-slot>] // Spill for common restore.
+
         str     x0, [x28, #<x0-spill-slot>]
         ldr     x0, [x28, #<monitor-addr-slot>]
-        sub     x3, x2, x0             // Avoid cmp to preserve flags.
-        cbnz    x3, no_match           // Write to w3 for the app cbnz.
-        ldr     x0, [x28, #<monitor-size-slot>]
+        sub     x3, x2, x0                     // Avoid cmp to preserve flags.
+        cbnz    x3, no_match                   // Write to w3 for the app cbnz.
+        ldr     w0, [x28, #<monitor-size-slot>]
         sub     x3, x0, #4
         cbnz    x3, no_match
-        ldr     x1, [x28, #<monitor-value-slot>]
-        ldaxr   w0, [x2]
-        sub     w3, w0, w1  
+        ldr     x0, [x28, #<monitor-opcode-slot>]
+        sub     x3, x0, #OP_ldaxr
+        cbnz    x3, exit_opcode_mismatch   // Back to DR via custom exit for handling.
+        ldr     x0, [x28, #<monitor-value-slot>]
+        ldaxr   w3, [x2]
+        sub     w3, w0, w3  
         cbnz    w3, no_match
         stxr    w3, w0, [x2]
 no_match:
         clrex
-        ldr     x1, [x28, #<x1-spill-slot>]
         ldr     x0, [x28, #<x0-spill-slot>]
         cbnz    w3, 1b
 2:
 ```
+
+The complication hinted at in the listing above is multiple different load-exclusive opcodes pairing with a single store-exclusive.  Possible ways to handle this include:
+* Flushing the fragment every time the opcode differs and generating the same single-load-opcode code as above.  This could become an overhead issue and we'd want to split the page off to avoid flushing the entire code segment every time.
+* Flushing the fragment and adding separate versions for each opcode seen so far, inside the same fragment.
+* Returning to dispatch and using non-code-cache generated code created at initialization time, with a variant created for every load-exclusive store-exclusive opcode pair.  This would require special translation support.
 
 This solution should also act on a <code>clrex</code> instruction, clearing the stored monitor values in order to avoid incorrect success in a load-exclusive, <code>clrex</code>, store-exclusive sequence.
 
