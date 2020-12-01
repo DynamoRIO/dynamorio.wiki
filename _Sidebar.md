@@ -39,3 +39,4 @@
 - [JIT Optimization](JIT-Optimization)
 - [Restartable Sequences](Restartable-Sequences)
 - [Exclusive Monitors](Exclusive-Monitors)
+- [External Decoder](Using-an-External-Decoder)
