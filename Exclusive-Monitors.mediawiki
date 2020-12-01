@@ -88,12 +88,15 @@ To preserve the store-exclusive behavior as closely as possible, the proposal is
 
 This solution thus acts separately on the load-exclusive from the store-exclusive, and is indifferent to what happens in between them: as it takes no action in between, any number of branches can occur, and any number of dynamic paths can be handled.
 
-Here is an example code transformation where this original application code:
+Here is an example code transformation where this original application code spread across two dynamic basic blocks:
 
 ```
+<block 1>
 1:      ldaxr   w1, [x2]
         cmp     w1, wzr
         b.ne    2f
+
+<block 2>
         stxr    w3, w0, [x2]
         cbnz    w3, 1b
 2:
@@ -102,49 +105,55 @@ Here is an example code transformation where this original application code:
 becomes the following code.  Bear in mind that this is treated as two separate blocks, as normal, with the load-exclusive instrumentation occurring on the first block, and the store-exclusive transformation on the second block, completely separately from each other.
 
 ```
+<block 1>
 1:      ldar    w1, [x2]
         stp     x2, x1, [x28, #<monitor-addr-slot>]  // monitor-value-slot adjacent.
-        str     x0, [x28, #<x0-spill-slot>]
-        movk    x0, #4
-        movk    x0, #OP_ldar << 32
-        str     x0, [x28, #<monitor-size-slot>] // monitor-opcode-slot adjacent.
-        ldr     x0, [x28, #<x0-spill-slot>]
+        str     x0, [x28, #<x0-spill-slot>]  // Spill a scratch reg.
+        movz    x0, #4
+        str     x0, [x28, #<monitor-size-slot>]
+        ldr     x0, [x28, #<x0-spill-slot>] // Restore the scratch reg.
         cmp     w1, wzr
         b.ne    2f
 
-        str     x0, [x28, #<x0-spill-slot>]
+<block2>
+        str     x0, [x28, #<x0-spill-slot>]  // Spill a scratch reg.
         ldr     x0, [x28, #<monitor-addr-slot>]
         sub     x3, x2, x0                     // Avoid cmp to preserve flags.
         cbnz    x3, no_match                   // Write to w3 for the app cbnz.
         ldr     w0, [x28, #<monitor-size-slot>]
         sub     x3, x0, #4
         cbnz    x3, no_match
-        ldr     x0, [x28, #<monitor-opcode-slot>]
-        sub     x3, x0, #OP_ldaxr
-        cbz     x3, opc_match
-        ldr     x0, [x28, #<x0-spill-slot>]
-        b       exit_opcode_mismatch   // Back to DR via custom exit for handling.
-opc_match:
         ldr     x0, [x28, #<monitor-value-slot>]
         ldaxr   w3, [x2]
         sub     w3, w0, w3  
         cbnz    w3, no_match
         stxr    w3, w0, [x2]
+        b       completed
 no_match:
         clrex
-        ldr     x0, [x28, #<x0-spill-slot>]
+        stxr    w3, w0, [x2]  // Properly raise a fault, if any.
+completed:
+        ldr     x0, [x28, #<x0-spill-slot>]  // Restore scratch reg.
         cbnz    w3, 1b
 2:
 ```
 
-The complication hinted at in the listing above is multiple different load-exclusive opcodes pairing with a single store-exclusive.  Possible ways to handle this include:
+The transformation is careful to reproduce a fault even when the main store-exclusive is skipped, by repeating it on the `no_match` path.
+
+One complication is multiple different load-exclusive opcodes pairing with a single store-exclusive.  Possible ways to handle this include:
 * Flushing the fragment every time the opcode differs and generating the same single-load-opcode code as above.  This could become an overhead issue and we'd want to split the page off to avoid flushing the entire code segment every time.
 * Flushing the fragment and adding separate versions for each opcode seen so far, inside the same fragment.
 * Returning to dispatch and using non-code-cache generated code created at initialization time, with a variant created for every load-exclusive store-exclusive opcode pair.  This would require special translation support.
+* Storing the load opcode into its own TLS slot, but we do not know what to compare it with when we reach the store-exclusive, especially for cases like dr_prepopulate_cache().
+* Just always using the acquire version for the store-exclusive size.  Since the size must match, this is the only variation, and it should not affect correctness to add the barriers even when they are not needed.  This is the solution that we choose.
+
+There are other complexities, such as saving and comparing a second value in another TLS slot for pair opcodes.  32-bit ARM raises even more issues, such as requiring saving the flags, requiring consecutive registers for pair opcodes, and predication, all of which add further complexity.
 
 This solution should also act on a <code>clrex</code> instruction, clearing the stored monitor values in order to avoid incorrect success in a load-exclusive, <code>clrex</code>, store-exclusive sequence.
 
-If the store-exclusive uses the stolen register: we should mangle that first, so the register swap is outside the expansion here and thus does not insert anything inside the new compare-and-swap sequence.  This might lead to needing 3 scratch registers.
+If the store-exclusive uses the stolen register: it is best to integrate stolen register mangling with exclusive monitor mangling.  To avoid translation complexities in identifying the TLS loads and stores here, we should adopt a different strategy from regular stolen register handling: we should modify the application instruction to use the swap register, and should be careful to have all additional scratch register spills and restores outside of the compare-and-swap exclusive monitor region.
+
+For a load-exclusive and store-exclusive in the same block, we can optimize by eliminating the stores and loads to TLS and directly using the values in registers, and comparing the sizes statically.
 
 Advantages:
 * Relatively simple to implement.
