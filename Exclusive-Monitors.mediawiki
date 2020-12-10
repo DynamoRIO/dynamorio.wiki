@@ -155,6 +155,8 @@ If the store-exclusive uses the stolen register: it is best to integrate stolen 
 
 For a load-exclusive and store-exclusive in the same block, we can optimize by eliminating the stores and loads to TLS and directly using the values in registers, and comparing the sizes statically.
 
+Our scheme above checks for strict equality of the base address and memory operand size between the load-exclusive and store-exclusive.  On some processors, if the stxr's address range is a subset of the ldxp's range, it will succeed, even if the size or base address are not identical.  However, the manual states that this is Constrained Unpredictable behavior: B2.9.5 says "software can rely on a LoadExcl / "StoreExcl pair to eventually succeed only if the LoadExcl and the StoreExcl have the same transaction size."  Similarly for the target VA and register count.  Thus, given the complexity of trying to match the actual processor behavior and comparing ranges and whatnot, we're ok with DR enforcing a strict equality, until or unless we see real apps relying on processor quirks.
+
 Advantages:
 * Relatively simple to implement.
 * No need to identify the entire sequence ahead of time: can handle arbitrary code in between the load-exclusive and store-exclusive.
