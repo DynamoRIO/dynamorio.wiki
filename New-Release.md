@@ -28,33 +28,19 @@ Don't add a new changelist section for the next release after this one: that is 
 
 ## Trigger a Package Build
 
-To create a new build, go to Travis and click on `More Options | Trigger Build`.  A dialog box pops up `Trigger a custom build`.  Build from `master` and put something in the commit message box (it doesn't matter much).  In the `CUSTOM CONFIG` box enter this:
+To create a new build:
 
+1. Go to the Actions tab for the DynamoRIO/dynamorio repository.
+2. Click on "ci-package" on the list of workflows on the left.
+3. Click on "Run workflow" on the right.
+4. Select the branch.
+5. Fill in the version number.  For a test build or periodic build (i.e., not an official new-version-number release), use the current version major.minor and the date-based patchlevel.  The patchlevel can be found from CMake's configuration output by running `cmake .`:
 ```
-env:
-  global:
-    - TRAVIS_EVENT_TYPE=cron
-    - VERSION_NUMBER=8.0.0
+-- Version number: 8.0.18611
 ```
+For the build number, start at 0 for any given version number and add 1 for each attempt to produce a successful build.  If the build number is 0 it is not appended to the version number.
 
-Substituting the proper version number, of course.  This is required to have a patchlevel number not equal to the current day.
-
-Now click `Trigger...`.
-
-That triggers a Travis package build, with a separate job for each target per-platform binary.  The first of those jobs that finishes pushes a new tag to the repository.  The push of that tag is what triggers a package build on Appveyor.  Thus, the Windows build will be the last to finish and be uploaded: usually a good 40 mins or more after all the others.
-
-If there is some Travis or Appveyor transient error (such as #4125), first try re-starting just that individual job from its page within Travis or Appveyor (e.g., on Appveyor click `RE-BUILD COMMIT` in the upper right) in order to avoid having to make a new tag with a build number suffi.  But before re-starting that job, make sure to go and remove the empty file from the Release on Github.  Even though it's not visible in the main view, if you click Edit it will probably show up with a red icon.  Delete it before the restarted job attempts its deploy, to avoid an error about an already-existing file.
-
-If you find something wrong where you need to re-do the whole process from the initial Trigger Build, append a build number to the version like this:
-
-```
-env:
-  global:
-    - TRAVIS_EVENT_TYPE=cron
-    - VERSION_NUMBER=8.0.0-1
-```
-
-That will ensure a unique git tag and unique package name.
+Wait for the workflow to finish.  It should create a new tag, a new Release, upload 4 binary packages to the Release, and update the online documentation.
 
 ## Update the Release Description
 
