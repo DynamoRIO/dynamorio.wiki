@@ -1,47 +1,22 @@
 # Automated Test Machines
 
-## Continuous Integration (CI) via Travis and AppVeyor.
+## Continuous Integration (CI) via Github Actions
 
-We have [Travis CI](https://travis-ci.org/DynamoRIO/dynamorio/builds) and
-[AppVeyor CI](https://ci.appveyor.com/project/DynamoRIO/dynamorio) set up
-to run our short test suite (the same as the pre-commit suite) for every
+We have [Github Actions](https://docs.github.com/en/free-pro-team@latest/actions)
+set up to run our short test suite (the same as the pre-commit suite) for every
 push to the master branch and for every pull request, for 32-bit and 64-bit
-x86 on Linux, Mac, and Windows, and for AArch64 on Linux. ARM (32-bit) and
-Android builds are performed but no tests are run.
+x86 on Linux and Windows, for 64-bit Mac, and for AArch64 on Linux. ARM (32-bit) and
+Android builds are performed but no tests are run at this point.
 
-The dynamorio-devs mailing list is sent email whenever there is a (non-flaky-test) failure, or when a prior failure is fixed.  If your commit causes a failure, please reply to this email explaining the failure and whether you will be reverting your commit (which you should do unless you have a trivial fix ready immediately).  If any tests become flaky on Travis or AppVeyor, please contribute to addressing them to keep our continuous integration testing clean and green.
+An email is sent whenever there is a (non-flaky-test) failure.  If your commit causes a failure on a merge to master, please forward this email to the dynamorio-devs mailing list explaining the failure and whether you will be reverting your commit (which you should do unless you have a trivial fix ready immediately).  If any tests become flaky, please contribute to addressing them to keep our continuous integration testing clean and green.
 
-The Travis configuration is specified in [.travis.yml](https://github.com/DynamoRIO/dynamorio/blob/master/.travis.yml).
+The Github Actions configuration is specified in the workflow files in [.github/workflows](https://github.com/DynamoRIO/dynamorio/blob/master/.github/workflows).
 
-The AppVeyor configuration is specified in [.appveyor.yml](https://github.com/DynamoRIO/dynamorio/blob/master/.appveyor.yml).
+We have a default test suite verbosity of `ctest -VV` in `suite/runsuite_wrapper.pl` (`ctest --output-on-failure -VV -S`) which shows build warnings and failing test output.  The Actions integrated output viewer is slow; it is often better to use the right-hand three-dot menu to select `View raw logs` or `Download log archive`.
 
-We have a default test suite verbosity of `ctest -VV` in `suite/runsuite_wrapper.pl` (`ctest --output-on-failure -VV -S`) which shows build warnings and failing test output.
+## CI Job Auto-Cancellation
 
-When examining AppVeyor failures, it is best to download the log using the link in the upper right, as the web view of the `CONSOLE` output behaves in surprising ways, moving the `?` characters in the regular expression into unusual places and hiding certain characters.  Examine the downloaded log instead.
-
-### CI Resources and Appveyor Global Serialization
-
-Appveyor is globally serial, each run takes 30 minutes, and unlike Travis it does not have auto-cancel for commits close to each other in time.  Thus, 7 commits each a few seconds apart will tie up Appveyor and block all other contributors for 3 1/2 hours.  It is recommended to go and cancel the Appveyor job for a commit when pushing a new one just a few minutes later, and to push small separate commits such as reviewer requested changes all at once rather than separately.  Ideally these CI tests would be faster and cheaper and we would not have to think about them, but that is not the case today.
-
-### Remote Login to Appveyor
-
-If an Appveyor failure cannot be reproduced locally, it is possible to log in remotely to the Appveyor virtual machines.  Appveyor has [documentation on how to do this](https://www.appveyor.com/docs/how-to/rdp-to-build-worker/) but we provide the steps here.  First, place this in your pull request branch's `.appveyor.yml`:
-
-```
-environment:
-  APPVEYOR_RDP_PASSWORD: MyPasswordToDiagnoseBug12345
-
-init:
-  - ps: iex ((new-object net.webclient).DownloadString('https://raw.githubusercontent.com/appveyor/ci/master/scripts/enable-rdp.ps1'))
-```
-
-Pushing that commit will trigger a new Appveyor build.  Look in the build log which will print out the IP address, port, and username for connecting via the Remote Desktop protocol.  Use an RDP client like `xfreerdp` to connect.  Here is an example:
-
-```
-xfreerdp /u:appveyor /w:1920 /h:1600 +clipboard /v:12.123.123.123:12345
-```
-
-The connection will terminate after one hour.  Use the build log to find the directory where all the binaries are. If you are not familiar with Windows development environments, start up PowerShell session(s) for debugging. This will provide a more Linux-friendly command line environment.  
+We have configured the CI such that if a new commit is pushed to a pull request before the prior CI jobs have finished running, the prior jobs will be cancelled (with an email sent for each cancellation).  This is to conserve CI resources under the assumption that the old results are no longer needed.
 
 ## CI for AArch64 & AArch32
 
@@ -56,20 +31,11 @@ Currently we have access to the following machines for automated testing and for
 
 ## CI Tree Closures
 
-If Travis or AppVeyor turns red, the tree is "closed": meaning that there should be no commits to the repository unrelated to fixing the problem until both Travis and AppVeyor are green again.
+If the CI on master turns red, the tree is "closed": meaning that there should be no commits to the repository unrelated to fixing the problem until it is green again.
 
 ## Trybots
 
-Our CI setups provide "trybot" functionality for Linux gcc, Linux clang, Mac OSX clang, and Windows Visual Studio via pull request testing.  To test a change on platforms you don't have locally, or test whether your change will pass the CI, you can create a pull request.  Travis and AppVeyor will then automatically run the test suite on your change.
-
-## CDash Dashboard
-
-We also have several of our own machines running the test suite as a scheduled job either once per day or several times per week.  The results are sent to our [CDash dashboard](http://dynamorio.org/CDash/index.php?project=DynamoRIO).  The dynamorio-devs mailing list is sent email whenever there is a build or test failure.
-
-### Adding New CDash Machines
-
-To set up a new machine to run the test suite and report results to CDash, follow the instructions in
-the [suite/nightly.cmake](https://github.com/DynamoRIO/dynamorio/blob/master/suite/nightly.cmake) file.
+Our CI setups provide "trybot" functionality for nearly every platform via pull request testing.  To test a change on platforms you don't have locally, or test whether your change will pass the CI, you can create a pull request.  The CI will then automatically run the test suite on your change.
 
 # Regression Test Suite
 
