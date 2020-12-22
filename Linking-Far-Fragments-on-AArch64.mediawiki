@@ -130,7 +130,19 @@ Exit stub size should not increase by too much. This directly affects the memory
 
 '''Consistency'''
 
-Fragments are thread-shared by default. Any changes to the exit stub should not leave the stub in an inconsistent intermediate state. This means that, ideally, we should make only a single atomic change to the exit stub’s instruction sequence. Or atleast make sure that multiple changes are made in such an order that the intermediate exit stub states also make sense.
+Fragments are thread-shared by default. Any changes to the exit stub should not leave the stub in an inconsistent intermediate state.
+
+The following requirements should be met to ensure stub consistency. See [1] for complete architecture specifications for concurrent modification and execution of instructions.
+* To ensure the sequence of modified instructions is visible to other threads, the thread patching the stub must issue a sequence to clean its dcache and invalidate its icache (see point 2 at [1]). Today, this is done by DR in [https://github.com/DynamoRIO/dynamorio/blob/57784023fc35b5aad7108c444ab79fc820276543/core/drlibc/drlibc.c#L106 <code>clear_icache</code>].
+* Other threads must execute an Instruction Synchronization Barrier (<code>ISB</code>). This is not done today by DR
+* No other thread must execute the instructions until the above is completed. This is not guaranteed today by DR.
+Without the above, the architecture cannot guarantee that the instruction executed will be either the old or new one. However, if the old and new instructions are one of the special opcodes given at [1] (which notably includes <code>B</code> and <code>NOP</code>), it is guaranteed that the instruction executed will be either one of them; though note that this still doesn’t guarantee that the old instruction won’t be executed by any thread.
+
+Today, DR guarantees only one of the three requirements for concurrent modification and execution of instructions. Even though we haven’t seen any issues due to this yet, but they may come up in future architectures or come up infrequently.
+
+There are existing instances of potentially concurrent modification and execution of instructions, which will be addressed in [http://github.com/DynamoRIO/dynamorio/issues/1911 i#1911].
+
+[1]: Section B2.2.5 of the [https://developer.arm.com/documentation/ddi0487/latest ARM manual]
 
 '''Overhead of indirect branches'''
 
@@ -139,9 +151,13 @@ Existing implementations use a direct branch when possible, to avoid the extra o
 = Proposed Solutions =
 Options 1 and 2 implement something similar to ARM-32, where we store the target fragment pc in a data slot at the exit stub’s end, and then patch the exit stub to branch to that address. Option 3 uses Landing Pads.
 
-Note that for near fragments that can be reached using a direct branch, we continue to replace the first exit stub instruction with a direct branch as described before.
+Note that for near fragments that can be reached using a direct branch, we continue to replace the first exit stub instruction with a direct branch as described before. The drawback is that they do not strictly meet the consistency requirements of the architecture.
 
-'''Architecture challenges'''
+Option 3 uses Landing Pads.
+
+Option 4 is slightly different from Options 1 and 2, in that it doesn’t perform any instruction modification.
+
+'''Other Architecture challenges'''
 
 AArch64 does not expose PC as a general purpose register, therefore doesn’t support load into PC. Therefore, to transfer control to a far fragment, we’d use an indirect branch instruction, which would need us to spill a register and restore it later. Fortunately, DR on AArch64 already supports [https://github.com/DynamoRIO/dynamorio/blob/228405d5dcd0ccbe2c3d36e6f16f33145415ee01/core/arch/aarch64/emit_utils.c#L375 fragment prefixes] that restore <code>x0</code> from <code>TLS_REG1_SLOT</code>.
 
@@ -169,8 +185,7 @@ stub:
  br   x1
 label: 
  str  x0, [x28, #TLS_REG1_SLOT]
- adr  x0, #12
- ldr  x0, [x0]
+ ldr  x0, [+#8]
  br   x0
  <unused-ptr-sized-slot>
 
@@ -189,18 +204,17 @@ stub:
  br   x1
 label: 
  str  x0, [x28, #TLS_REG1_SLOT]
- adr  x0, #12
- ldr  x0, [x0]
+ ldr  x0, [+#8]
  br   x0
  <target>
 
 ```
 |}
 
-Exit stub size: 11 instrs + 1 data slot of 8 bytes (52B)
+Exit stub size: 10 instrs + 1 data slot of 8 bytes (48B)
 
 The modifications can be made in this order to ensure consistency: store target in data slot, change <code>stp</code> to <code>b label</code>.
-This option almost doubles the exit stub size: 28B -> 52B, which is not acceptable.
+This option almost doubles the exit stub size: 28B -> 48B.
 
 == Option 2: Reuse code between fcache_return/linked stub ==
 The two methods below differ in the extra modifications required.
@@ -222,7 +236,6 @@ stub:
  movk x0, #&linkstub[16, 32), lsl #0x10
  movk x0, #&linkstub[32, 48), lsl #0x20
  movk x0, #&linkstub[48, 64), lsl #0x30
- adr  x1, #12
  ldr  x1, [x28, #fcache-return-offs]
  br   x1
  <unused-ptr-sized-slot>
@@ -238,15 +251,14 @@ stub:
  movk x0, #&linkstub[16, 32), lsl #0x10
  movk x0, #&linkstub[32, 48), lsl #0x20
  movk x0, #&linkstub[48, 64), lsl #0x30
- adr  x1, #12
- ldr  x1, [x1]
+ ldr  x1, [+#8]
  br   x1
  <target>
 
 ```
 |}
 
-Exit stub size: 8 instrs + 1 data slot of 8 bytes (40B)
+Exit stub size: 7 instrs + 1 data slot of 8 bytes (36B)
 
 To ensure atomicity, we’ll first store the <code><target></code>, and then change the <code>ldr</code>.
 
@@ -271,8 +283,7 @@ stub:
  movk x1, #&linkstub[16, 32), lsl #0x10
  movk x1, #&linkstub[32, 48), lsl #0x20
  movk x1, #&linkstub[48, 64), lsl #0x30
- adr  x0, #16
- ldr  x0, [x0]
+ ldr  x0, [+#12]
  ldr  x0, [x28, #fcache-return-offs]
  br   x0
  <unused-ptr-sized-slot>
@@ -289,15 +300,14 @@ stub:
  movk x1, #&linkstub[16, 32), lsl #0x10
  movk x1, #&linkstub[32, 48), lsl #0x20
  movk x1, #&linkstub[48, 64), lsl #0x30
- adr  x0, #16
- ldr  x0, [x0]
+ ldr  x0, [+#12]
  ldr  x1, [x28] # restore x1
  br   x0
  <target>
 ```
 |}
 
-Exit stub size: 9 instrs + 1 data slot of 8 bytes (44B).
+Exit stub size: 8 instrs + 1 data slot of 8 bytes (40B).
 
 Here, <code>x0</code> is stored in <code>TLS_REG1_SLOT [x28, #8]</code>, and will be restored by the fragment prefix.
 
@@ -388,7 +398,62 @@ Some extra work will be required to make Landing Pads work for linking far-away 
 * ensure only [https://github.com/DynamoRIO/dynamorio/blob/228405d5dcd0ccbe2c3d36e6f16f33145415ee01/core/heap.c#L5778 32-bit reachability] from the given pc. 
 ** We need to support ensuring arbitrary reachability, or for now the 26-bit case at least.
 
-Option 2 increases memory consumption by 16B for every stub. With landing pads, it’ll probably be more than that per stub, as the landing pad itself contains instructions/data of at least that size. However, in AArch64, we do not free exit stubs if they’re not being used (<code>-separate_shared_stubs</code> is enabled only on x86). As Landing Pads will be allocated lazily,  overall memory overhead of Option 3 will be probably an order of magnitude less than Option 2.
+Option 2 increases memory consumption by 12B for every stub. With landing pads, it’ll probably be more than that per stub, as the landing pad itself contains instructions/data of at least that size. However, in AArch64, we do not free exit stubs if they’re not being used (<code>-separate_shared_stubs</code> is enabled only on x86). As Landing Pads will be allocated lazily,  overall memory overhead of Option 3 will be probably an order of magnitude less than Option 2.
+
+== Option 4: Reuse data slot between fcache_return/linked stub ==
+
+All of the above options involve changing instructions of the stub. As discussed before, there are architectural constraints that make arbitrary modifications of instructions more complex. One way to avoid any instruction modifications is as follows. Here, we only modify the address stored in the data slot.
+
+{|
+|
+Unpatched stub: Transfers to <code>fcache_return</code>
+|
+Patched stub: Transfers to far-away linked fragment
+|-
+|
+```
+ exit_cti stub
+...
+stub:
+ stp  x0, x1, [x28]
+ ldr  x0, [#32]
+ br   x0
+label:
+ movz x0, #&linkstub[0, 16),  lsl #0x00
+ movk x0, #&linkstub[16, 32), lsl #0x10
+ movk x0, #&linkstub[32, 48), lsl #0x20
+ movk x0, #&linkstub[48, 64), lsl #0x30
+ ldr  x1, [x28, #fcache-return-offs]
+ br   x1
+ <label-address>
+```
+|
+```
+ exit_cti stub
+...
+stub:
+ stp  x0, x1, [x28]
+ ldr  x0, [#32]
+ br   x0
+label:
+ movz x0, #&linkstub[0, 16),  lsl #0x00
+ movk x0, #&linkstub[16, 32), lsl #0x10
+ movk x0, #&linkstub[32, 48), lsl #0x20
+ movk x0, #&linkstub[48, 64), lsl #0x30
+ ldr  x1, [x28, #fcache-return-offs]
+ br   x1
+ <target-address>
+```
+|}
+
+Exit stub size: 9 instrs + 1 data slot of 8 bytes + (possibly) data-slot alignment (44B/48B)
+
+As we change only the data slot’s contents, we do not need any expensive icache synchronisation.
+
+To ensure atomicity, we also need to make sure that the data-slot is 8-byte aligned.
+
+The consistency constraints make avoiding indirect branches difficult. For optimising the near-fragment case, we can probably add a <code>NOP <-> B</code> as the first stub instruction, which can be patched in addition to the above. However, consistency of unpatching is still not guaranteed without expensive synchronisation.
+
 
 = Conclusion =
-Option 2a has low enough memory overhead (extra 12B per stub). Pending any evaluation on the overhead of the <code>ldp</code> vs <code>ldr</code> in fragment prefix, we plan to go ahead with that. It is much simpler to implement than Landing Pads. We can start with Option 2a and if we see any major issues, we’ll consider the alternatives.
+Option 4 seems the only option that meets architectural specifications completely. It is also much simpler to implement than Landing Pads. 
