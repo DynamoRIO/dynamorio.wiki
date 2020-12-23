@@ -236,12 +236,20 @@ To get line numbers use `info line` instead:
 info line **(**(sc->ebp+4))
 ```
 
-## GDB Deficiencies
+## Viewing Segment Bases
 
-I haven't been able to get gdb to display memory addresses involving
-segments: I see no information in the documentation on how to do this,
-except for win32 gdb.
+There is no way to view segment bases directly within gdb, but you can create a core file and mine it to find the bases.  Here is how to do it for %gs for 64-bit stored in its MSR (rather than the GDT):
 
+```
+$ sudo apt-get install elfutils
+...
+(gdb) thread 3
+[Switching to thread 3 (Thread 0x7ffdf2af5700 (LWP 1166202))]
+(gdb) generate-core-file mycore
+Saved corefile mycore
+(gdb) shell eu-readelf --notes mycore | grep -A 12 'pid: 1166202' | grep gs\.base
+    fs.base:   0x00007ffdf2af5700  gs.base:   0x00007ffdf2af1000
+```
 
 ---------------------------------------------------------------------------
 
