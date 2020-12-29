@@ -149,9 +149,7 @@ There are existing instances of potentially concurrent modification and executio
 Existing implementations use a direct branch when possible, to avoid the extra overhead of loading the target address from memory. We should continue doing that for linking near fragments.
 
 = Proposed Solutions =
-Options 1 and 2 implement something similar to ARM-32, where we store the target fragment pc in a data slot at the exit stub’s end, and then patch the exit stub to branch to that address. Option 3 uses Landing Pads.
-
-Note that for near fragments that can be reached using a direct branch, we continue to replace the first exit stub instruction with a direct branch as described before. The drawback is that they do not strictly meet the consistency requirements of the architecture.
+Options 1 and 2 implement something similar to ARM-32, where we store the target fragment pc in a data slot at the exit stub’s end, and then patch the exit stub to branch to that address. Note that for near fragments that can be reached using a direct branch, we continue to replace the first exit stub instruction with a direct branch as described before. The drawback is that they do not strictly meet the consistency requirements of the architecture.
 
 Option 3 uses Landing Pads.
 
@@ -213,7 +211,6 @@ label:
 
 Exit stub size: 10 instrs + 1 data slot of 8 bytes (48B)
 
-The modifications can be made in this order to ensure consistency: store target in data slot, change <code>stp</code> to <code>b label</code>.
 This option almost doubles the exit stub size: 28B -> 48B.
 
 == Option 2: Reuse code between fcache_return/linked stub ==
@@ -260,11 +257,8 @@ stub:
 
 Exit stub size: 7 instrs + 1 data slot of 8 bytes (36B)
 
-To ensure atomicity, we’ll first store the <code><target></code>, and then change the <code>ldr</code>.
-
 We would also need to:
 * For all control transfers to fragment prefix, spill both <code>x0</code> and <code>x1</code> always, and in the prefix restore both.
-* Check overhead of <code>ldp</code> vs <code>ldr</code> for fragment prefix.
 
 Option 2b:
 {|
