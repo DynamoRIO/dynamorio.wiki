@@ -315,8 +315,6 @@ We’ll also need to modify fcache-return so that:
 * It accepts linkstub address in <code>x1</code>, instead of <code>x0</code>
 * It restores <code>x0</code> and <code>x1</code> from different TLS slots (note the swapped order in <code>stp</code>). Alternatively, we can keep the <code>stp</code> order as before, but modify the AArch64 fragment prefix (and corresponding other spill code too) [https://github.com/DynamoRIO/dynamorio/blob/228405d5dcd0ccbe2c3d36e6f16f33145415ee01/core/arch/aarch64/emit_utils.c#L375 to restore <code>x0</code> from <code>TLS_REG0_SLOT</code> instead of <code>TLS_REG1_SLOT</code>], which would make the code clearer too.
 
-In both of these methods, the pointer to fcache-return can optionally be stored and loaded from the data slot too. But that might make future modifications to the fcache-return pointer difficult, so may be better to load it from  <code>[x28, #fcache-return-offs]</code>.
-
 == Option 3: Landing Pads ==
 [https://github.com/DynamoRIO/dynamorio/blob/228405d5dcd0ccbe2c3d36e6f16f33145415ee01/core/heap.c#L5684 Landing pads] are gadgets used to jump to an arbitrarily far location: on x64, they use an indirect jump to the address stored in memory. They are allocated in a manner such that they are directly reachable from a pc given during allocation, which is the pc that would jump to the landing pad. 
 
@@ -404,6 +402,7 @@ Option 2 increases memory consumption by 12B for every stub. With landing pads, 
 
 All of the above options involve changing instructions of the stub. As discussed before, there are architectural constraints that make arbitrary modifications of instructions more complex. One way to avoid any instruction modifications is as follows. Here, we only modify the address stored in the data slot.
 
+Option 4a:
 {|
 |
 Unpatched stub: Transfers to <code>fcache_return</code>
@@ -415,7 +414,7 @@ Patched stub: Transfers to far-away linked fragment
  exit_cti stub
 ...
 stub:
- stp  x0, x1, [x28]
+ stp  x1, x0, [x28]
  ldr  x0, [#32]
  br   x0
 label:
@@ -432,7 +431,7 @@ label:
  exit_cti stub
 ...
 stub:
- stp  x0, x1, [x28]
+ stp  x1, x0, [x28]
  ldr  x0, [#32]
  br   x0
 label:
@@ -448,7 +447,55 @@ label:
 
 Exit stub size: 9 instrs + 1 data slot of 8 bytes + (possibly) data-slot alignment (44B/48B)
 
-As we change only the data slot’s contents, we do not need any expensive icache synchronisation.
+We would also need to:
+* Change the fcache-return routine to expect <code>x0</code> and <code>x1</code> in different slots.
+
+Option 4b:
+{|
+|
+Unpatched stub: Transfers to <code>fcache_return</code>
+|
+Patched stub: Transfers to far-away linked fragment
+|-
+|
+```
+ exit_cti stub
+...
+stub:
+ stp  x0, x1, [x28]
+ movz x0, #&linkstub[0, 16),  lsl #0x00
+ movk x0, #&linkstub[16, 32), lsl #0x10
+ movk x0, #&linkstub[32, 48), lsl #0x20
+ movk x0, #&linkstub[48, 64), lsl #0x30
+ ldr  x1, [+#8]
+ br   x1
+ <fcache-return>
+```
+|
+```
+ exit_cti stub
+...
+stub:
+ stp  x0, x1, [x28]
+ movz x0, #&linkstub[0, 16),  lsl #0x00
+ movk x0, #&linkstub[16, 32), lsl #0x10
+ movk x0, #&linkstub[32, 48), lsl #0x20
+ movk x0, #&linkstub[48, 64), lsl #0x30
+ ldr  x1, [+#8]
+ br   x1
+ <target>
+
+```
+|}
+Exit stub size: 7 instrs + 1 data slot of 8 bytes + (possibly) data-slot alignment = 36B/40B
+
+We would also need to:
+* Change fragment prefix to restore both <code>x0</code> and <code>x1</code>.
+
+Option 4b avoids an extra jump for the linked fragment case and has lesser stub size, in exchange for possibly more work in implementation. Option 4b might also make run-time modifications to the fcache-return routine difficult, but that doesn’t seem like a likely scenario.
+
+<br />
+In both of these options, as we change only the data slot’s contents, we do not need any expensive icache synchronisation.
 
 To ensure atomicity, we also need to make sure that the data-slot is 8-byte aligned.
 
@@ -456,4 +503,4 @@ The consistency constraints make avoiding indirect branches difficult. For optim
 
 
 = Conclusion =
-Option 4 seems the only option that meets architectural specifications completely. It is also much simpler to implement than Landing Pads. 
+Option 4 seems the only option that meets architectural specifications completely. Option 4b seems more optimised for stub size and indirect branches.
