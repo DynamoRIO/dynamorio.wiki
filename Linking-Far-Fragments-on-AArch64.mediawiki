@@ -414,8 +414,8 @@ Patched stub: Transfers to far-away linked fragment
  exit_cti stub
 ...
 stub:
- stp  x1, x0, [x28]
- ldr  x0, [#32]
+ stp  x0, x1, [x28]
+ ldr  x0, [#32/#36]
  br   x0
 label:
  movz x0, #&linkstub[0, 16),  lsl #0x00
@@ -431,8 +431,8 @@ label:
  exit_cti stub
 ...
 stub:
- stp  x1, x0, [x28]
- ldr  x0, [#32]
+ stp  x0, x1, [x28]
+ ldr  x0, [#32/#36]
  br   x0
 label:
  movz x0, #&linkstub[0, 16),  lsl #0x00
@@ -446,9 +446,6 @@ label:
 |}
 
 Exit stub size: 9 instrs + 1 data slot of 8 bytes + (possibly) data-slot alignment (44B/48B)
-
-We would also need to:
-* Change the fcache-return routine to expect <code>x0</code> and <code>x1</code> in different slots.
 
 Option 4b:
 {|
@@ -467,7 +464,7 @@ stub:
  movk x0, #&linkstub[16, 32), lsl #0x10
  movk x0, #&linkstub[32, 48), lsl #0x20
  movk x0, #&linkstub[48, 64), lsl #0x30
- ldr  x1, [+#8]
+ ldr  x1, [#8/#12]
  br   x1
  <fcache-return>
 ```
@@ -481,7 +478,7 @@ stub:
  movk x0, #&linkstub[16, 32), lsl #0x10
  movk x0, #&linkstub[32, 48), lsl #0x20
  movk x0, #&linkstub[48, 64), lsl #0x30
- ldr  x1, [+#8]
+ ldr  x1, [#8/#12]
  br   x1
  <target>
 
@@ -489,10 +486,10 @@ stub:
 |}
 Exit stub size: 7 instrs + 1 data slot of 8 bytes + (possibly) data-slot alignment = 36B/40B
 
-We would also need to:
+In both Option 4a and 4b, we would also need to:
 * Change fragment prefix to restore both <code>x0</code> and <code>x1</code>.
 
-Option 4b avoids an extra jump for the linked fragment case and has lesser stub size, in exchange for possibly more work in implementation. Option 4b might also make run-time modifications to the fcache-return routine difficult, but that doesn’t seem like a likely scenario.
+Compared to Option 4a, Option 4b avoids an extra jump for the linked fragment case and has lesser stub size. But, Option 4b doesn’t work if threads don’t share the fcache-return address. It might also make run-time modifications to fache-return routine address difficult, but that doesn’t seem like a likely scenario. 
 
 <br />
 In both of these options, as we change only the data slot’s contents, we do not need any expensive icache synchronisation.
