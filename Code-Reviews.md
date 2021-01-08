@@ -179,6 +179,9 @@ git review
 
 Do not use a force push to change the history of the shared branch!  Use a new, separate commit.
 
+When the requested changes have been pushed, you can ask for a re-review from the reviewers.
+This can be done by clicking the re-review button next to the reviewers' name on the right sidebar on the pull request page.
+
 The final squash-and-merge step will squash these additional commits with the original to make a single commit that will be fast-forward-merged into master (see below for more details).
 
 ## Limited Continuous Integration Resources
