@@ -28,6 +28,7 @@ api/docs/intro.dox).  Key points are summarized here:
 
  - Use read watchpoints instead of breakpoints in application code, as the trap instruction inserted by the debugger into the application code can end up copied into DynamoRIO's code cache, resulting in an unhandled trap.
  - On Windows, if an application invokes OutputDebugString() while under a debugger, DynamoRIO can end up losing control of the application.
+ - A SIGSEGV or Access Violation observed in a debugger does not necessarily indicate a problem.  DynamoRIO uses "safe read" operations to access untrusted application addresses and can incur faults which are handled and continued past.
 
 
 ---------------------------------------------------------------------------
@@ -320,49 +321,31 @@ click 'ok' on the pop up window.
 
 ## Launching Within WinDbg
 
-To get control of DynamoRIO right when it is invoked, i.e., even before it executes its
-first instruction, invoke WinDbg from the cygwin
+To get control of DynamoRIO when it starts initializing, invoke WinDbg from the cygwin
 command line as follows.  Make sure WinDbg is in your path.
 
 ```
 % windbg bin32/drrun.exe -- c:\\path\\to\\targetapp.exe
 ```
 
-Once the debugger command line comes up, type the following commands; they
-will get you to the first instruction in DynamoRIO and then pause:
+Once the debugger command line comes up, type the following commands, substituting your path to the directory where dynamorio.dll is located:
 
 ```
 > .childdbg 1
+> bp drinjectlib!inject_gencode_mapped_helper
 > g
-> l+t
-> l+s
-> bp dynamo_auto_start
+> gu
+> r $t0=poi(map)
+> g
+> .sympath c:\mybuild\lib32\debug
+> .reload dynamorio.dll=@$t0
+> bp dynamorio!dynamorio_earliest_init_takeover
 > g
 ```
 
-## The -hide Option
+## Automatically loading symbols
 
-With the `-hide` option on (it is on by default) dynamorio.dll does not
-show up in the module list.  This means that it won't show up in WinDbg or
-in other third party tools.  To get WinDbg to use its symbols you first
-need to find what address dynamorio.dll was loaded at (this is typically
-0x15000000 for debug builds and 0x71000000 for release builds; you can use
-!vprot/!vadump to look for MEM_IMAGE memory at those addresses).  Once you
-know the address, use !dh to look at our header and note the image size and
-timestamp fields, which you can use to verify exactly which version of
-DynamoRIO this is.  Now use .reload to load symbols for dynamorio.dll (if
-this is a custom build you may need to point your symbol file path to the
-directory with the right pdb file.  Here's an example:
-
-```
-> .sympath c:\derek\dr\tot\exports\lib32;e:\derek\symbols
-> .reload dynamorio.dll=15000000
-```
-
-You may need to specify the size and timestamp to the .reload command, but
-I've never needed to do that.
-
-A simpler method of obtaining DynamoRIO symbols is to use our convenience scripts.  See the top of this file for how to load these scripts at WinDbg startup.  From within WinDbg, for 32-bit:
+The dynamorio.dll library is not loaded by the system loader, and so WinDbg does not automatically find it. Once DynamoRIO has initialized enough, a script that we provide will automatically load the symbols for DynamoRIO and all client libraries in use.  See the top of this file for how to load these scripts at WinDbg startup.  From within WinDbg, for 32-bit:
 
 ```
 $><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_syms
@@ -380,7 +363,14 @@ For a 32-bit application but a 64-bit windbg:
 $><c:\path\to\dynamorio\sources\tools\windbg-scripts\load_symsWOW64
 ```
 
-These scripts will fail if the process is not running under DynamoRIO or if it has not finished DynamoRIO initialization.
+These scripts will fail if the process is not running under DynamoRIO or if it has not finished DynamoRIO initialization: thus, they will not work at the early attach point described under Launching Within WinDbg above.
+
+To manually point WinDbg at the library, you will need its directory and its base address.  Then use these two commands:
+
+```
+> .sympath c:\path\to\lib32\debug
+> .reload dynamorio.dll=15000000
+```
 
 ## Private Libraries
 
