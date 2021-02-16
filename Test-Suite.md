@@ -6,7 +6,9 @@ We have [Github Actions](https://docs.github.com/en/free-pro-team@latest/actions
 set up to run our short test suite (the same as the pre-commit suite) for every
 push to the master branch and for every pull request, for 32-bit and 64-bit
 x86 on Linux and Windows, for 64-bit Mac, and for AArch64 on Linux. ARM (32-bit) and
-Android builds are performed but no tests are run at this point.
+Android builds are performed but no tests are run at this point. The Github Actions CI
+can also be triggered manually, for master or any other branch, on the
+[DynamoRIO Github Actions page](https://github.com/DynamoRIO/dynamorio/actions).
 
 An email is sent whenever there is a (non-flaky-test) failure.  If your commit causes a failure on a merge to master, please forward this email to the dynamorio-devs mailing list explaining the failure and whether you will be reverting your commit (which you should do unless you have a trivial fix ready immediately).  If any tests become flaky, please contribute to addressing them to keep our continuous integration testing clean and green.
 
