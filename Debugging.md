@@ -1,7 +1,3 @@
-# Debugging tips
-
-<!-- No auto-Table of Contents support! -->
-
 # Debugging Tips
 
 In general, it is much easier to debug with the debug build of DynamoRIO (pass "-debug" to drrun).
