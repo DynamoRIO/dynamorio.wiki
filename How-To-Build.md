@@ -10,25 +10,25 @@ If you don't need to modify DR and just need a recent build, you can download [w
 
 To build DynamoRIO on Linux, use the following commands as a guide.  This builds 64-bit DynamoRIO in release mode:
 
-```
-# Install dependencies for Ubuntu 15+.  Adjust this command as appropriate for
-# other distributions (in particular, use "cmake3" for Ubuntu Trusty).
-$ sudo apt-get install cmake g++ g++-multilib doxygen git zlib1g-dev
-# Get sources.
-$ git clone https://github.com/DynamoRIO/dynamorio.git
-# Make a separate build directory.  Building in the source directory is not
-# supported.
-$ cd dynamorio && mkdir build && cd build
-# Generate makefiles with CMake.  Pass in the path to your source directory.
-$ cmake ..
-# Build.
-$ make -j
-# Run echo under DR to see if it works.  If you configured for a debug or 32-bit
-# build, your path will be different.  For example, a 32-bit debug build would
-# put drrun in ./bin32/ and need -debug flag to run debug build.
-$ ./bin64/drrun echo hello world
-hello world
-```
+  ```
+  # Install dependencies for Ubuntu 15+.  Adjust this command as appropriate for
+  # other distributions (in particular, use "cmake3" for Ubuntu Trusty).
+  $ sudo apt-get install cmake g++ g++-multilib doxygen git zlib1g-dev
+  # Get sources.
+  $ git clone https://github.com/DynamoRIO/dynamorio.git
+  # Make a separate build directory.  Building in the source directory is not
+  # supported.
+  $ cd dynamorio && mkdir build && cd build
+  # Generate makefiles with CMake.  Pass in the path to your source directory.
+  $ cmake ..
+  # Build.
+  $ make -j
+  # Run echo under DR to see if it works.  If you configured for a debug or 32-bit
+  # build, your path will be different.  For example, a 32-bit debug build would
+  # put drrun in ./bin32/ and need -debug flag to run debug build.
+  $ ./bin64/drrun echo hello world
+  hello world
+  ```
 
 ## Windows
 
@@ -42,21 +42,21 @@ To build DynamoRIO on Windows, first install the following software.
 
 Once these programs are installed, you need to generate your project and solution files for Visual Studio using CMake.  The easiest way to do this is to launch a cmd prompt with the right environment from the Visual Studio folder in the Start menu.  You should find it under a path similar to "Visual Studio 2017 > x86 Native Tools Command Prompt".  If you need a 64-bit build, choose "x64 Native Tools Command Prompt" and pass -G"Visual Studio 15 Win64" to cmake.  An alternative to the command prompt is to execute the appropriate vcvars.bat command for your compiler in your shell of choice.  Use the following commands as a guide to build 32-bit DynamoRIO in release mode.
 
-```
-# Get sources.
-$ git clone https://github.com/DynamoRIO/dynamorio.git
-# Make a separate build directory.  Building in the source directory is not
-# supported.
-$ cd dynamorio && mkdir build && cd build
-# Configure using cmake.  Pass in the path to your source directory.
-$ cmake -G"Visual Studio 15" ..
-# Build from the command line.  Alternatively, open ALL_BUILD.vcproj in Visual
-# Studio and build from there.  You must pass --config to work around a cmake
-# bug.  (http://www.cmake.org/Bug/view.php?id=11830)
-$ cmake --build . --config RelWithDebInfo
-# Run notepad under DR to see whether it worked.
-$ bin32\drrun.exe notepad.exe
-```
+  ```
+  # Get sources.
+  $ git clone https://github.com/DynamoRIO/dynamorio.git
+  # Make a separate build directory.  Building in the source directory is not
+  # supported.
+  $ cd dynamorio && mkdir build && cd build
+  # Configure using cmake.  Pass in the path to your source directory.
+  $ cmake -G"Visual Studio 15" ..
+  # Build from the command line.  Alternatively, open ALL_BUILD.vcproj in Visual
+  # Studio and build from there.  You must pass --config to work around a cmake
+  # bug.  (http://www.cmake.org/Bug/view.php?id=11830)
+  $ cmake --build . --config RelWithDebInfo
+  # Run notepad under DR to see whether it worked.
+  $ bin32\drrun.exe notepad.exe
+  ```
 
 For developers who plan to modify the DynamoRIO sources and build on a
 regular basis, we recommend using [Ninja](How-To-Build#using-ninja-for-better-error-messages-faster-builds-and-proper-incremental-builds).
@@ -294,107 +294,107 @@ simultaneously.  It assumes that `/cygdrive/c` has been mounted as `/c`.
 Note the use of *mixed paths* (i.e., using a drive letter but forward
 slashes) for all variables except for `PATH`:
 
-```
-# save PATH so we can swap between VS versions below
-export PRE_VS_PATH=$PATH
+  ```
+  # save PATH so we can swap between VS versions below
+  export PRE_VS_PATH=$PATH
 
-# pass 0 to not use 8.x, and 0 in 2nd arg to not use 7.1
-function set_SDKROOT2 {
-    # VS2008 puts rc and mc in 64-bit ProgFiles/MS SDKs
-    export SDK2_SFX_INC=""
-    export SDK2_SFX_LIB_X86=""
-    export SDK2_SFX_LIB_X64="/x64"
-    if [ "$1" != "0" ] && test -e /c/Program\ Files\ \(x86\)/Windows\ Kits/8.1; then
-        export SDKROOT2=`cygpath -d /c/Program\ Files\ \(x86\)/Windows\ Kits/8.1`
-        export SDK2_SFX_INC="/um"
-        export SDK2_SFX_LIB_X86="/winv6.3/um/x86"
-        export SDK2_SFX_LIB_X64="/winv6.3/um/x64"
-    elif [ "$1" != "0" ] && test -e /c/Program\ Files\ \(x86\)/Windows\ Kits/8.0; then
-        export SDKROOT2=`cygpath -d /c/Program\ Files\ \(x86\)/Windows\ Kits/8.0`
-        export SDK2_SFX_INC="/um"
-        export SDK2_SFX_LIB_X86="/win8/um/x86"
-        export SDK2_SFX_LIB_X64="/win8/um/x64"
-    elif [ "$2" != "0" ] && test -e /c/Program\ Files/Microsoft\ SDKs/Windows/v7.1; then
-        export SDKROOT2=`cygpath -d /c/Program\ Files/Microsoft\ SDKs/Windows/v7.1`
-    elif test -e /c/Program\ Files/Microsoft\ SDKs/Windows/v7.0; then
-        export SDKROOT2=`cygpath -d /c/Program\ Files/Microsoft\ SDKs/Windows/v7.0`
-    elif test -e /c/Program\ Files/Microsoft\ SDKs/Windows/v6.0A; then
-        export SDKROOT2=`cygpath -d /c/Program\ Files/Microsoft\ SDKs/Windows/v6.0A`
-    else
-        export SDKROOT2=""
-    fi
-}
+  # pass 0 to not use 8.x, and 0 in 2nd arg to not use 7.1
+  function set_SDKROOT2 {
+      # VS2008 puts rc and mc in 64-bit ProgFiles/MS SDKs
+      export SDK2_SFX_INC=""
+      export SDK2_SFX_LIB_X86=""
+      export SDK2_SFX_LIB_X64="/x64"
+      if [ "$1" != "0" ] && test -e /c/Program\ Files\ \(x86\)/Windows\ Kits/8.1; then
+          export SDKROOT2=`cygpath -d /c/Program\ Files\ \(x86\)/Windows\ Kits/8.1`
+          export SDK2_SFX_INC="/um"
+          export SDK2_SFX_LIB_X86="/winv6.3/um/x86"
+          export SDK2_SFX_LIB_X64="/winv6.3/um/x64"
+      elif [ "$1" != "0" ] && test -e /c/Program\ Files\ \(x86\)/Windows\ Kits/8.0; then
+          export SDKROOT2=`cygpath -d /c/Program\ Files\ \(x86\)/Windows\ Kits/8.0`
+          export SDK2_SFX_INC="/um"
+          export SDK2_SFX_LIB_X86="/win8/um/x86"
+          export SDK2_SFX_LIB_X64="/win8/um/x64"
+      elif [ "$2" != "0" ] && test -e /c/Program\ Files/Microsoft\ SDKs/Windows/v7.1; then
+          export SDKROOT2=`cygpath -d /c/Program\ Files/Microsoft\ SDKs/Windows/v7.1`
+      elif test -e /c/Program\ Files/Microsoft\ SDKs/Windows/v7.0; then
+          export SDKROOT2=`cygpath -d /c/Program\ Files/Microsoft\ SDKs/Windows/v7.0`
+      elif test -e /c/Program\ Files/Microsoft\ SDKs/Windows/v6.0A; then
+          export SDKROOT2=`cygpath -d /c/Program\ Files/Microsoft\ SDKs/Windows/v6.0A`
+      else
+          export SDKROOT2=""
+      fi
+  }
 
-function compilerVS2013_32 {
-    set_SDKROOT2 1 1
-    export CMAKEGEN="Visual Studio 12"
-    export CMAKEGEN64="Visual Studio 12 Win64"
-    export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 12.0`
-    ninja_x86
-    export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"\;"${SDKROOT2}/Include/winrt"
-    export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X86}"\;"${SDKROOT}/VC/LIB"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib"\;"${SDKROOT}/VC/atlmfc/lib"
-    # cmake bails if don't have LIBPATH set, though we don't need it
-    export LIBPATH="${SDKROOT}/VC/atlmfc/lib"
-    # put prior to /usr/bin for link.exe to beat out cygwin link.exe
-    # VS2013 puts rc and mc in 32-bit ProgFiles/Windows Kits
-    export PATH=`cygpath -u ${SDKROOT}/VC/Bin`:`cygpath -u ${SDKROOT2}/bin/x86`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
-}
+  function compilerVS2013_32 {
+      set_SDKROOT2 1 1
+      export CMAKEGEN="Visual Studio 12"
+      export CMAKEGEN64="Visual Studio 12 Win64"
+      export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 12.0`
+      ninja_x86
+      export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"\;"${SDKROOT2}/Include/winrt"
+      export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X86}"\;"${SDKROOT}/VC/LIB"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib"\;"${SDKROOT}/VC/atlmfc/lib"
+      # cmake bails if don't have LIBPATH set, though we don't need it
+      export LIBPATH="${SDKROOT}/VC/atlmfc/lib"
+      # put prior to /usr/bin for link.exe to beat out cygwin link.exe
+      # VS2013 puts rc and mc in 32-bit ProgFiles/Windows Kits
+      export PATH=`cygpath -u ${SDKROOT}/VC/Bin`:`cygpath -u ${SDKROOT2}/bin/x86`:`cygpath -u $SDKROOT/Common7/IDE`:${PRE_VS_PATH}
+  }
 
-function compilerVS2013_64 {
-    set_SDKROOT2 1 1
-    export CMAKEGEN="Visual Studio 12"
-    export CMAKEGEN64="Visual Studio 12 Win64"
-    export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 12.0`
-    ninja_x64
-    export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"\;"${SDKROOT2}/Include/winrt"
-    export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X64}"\;"${SDKROOT}/VC/LIB/amd64"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib/AMD64"\;"${SDKROOT}/VC/atlmfc/lib/amd64"
-    export LIBPATH="${SDKROOT}/VC/atlmfc/lib/amd64"
-    # We need the base VC/Bin/ for 32-bit mspdb*.dll for cross-compiler used by cmake
-    export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT2}/bin/x64`:`cygpath -u ${SDKROOT}/VC/Bin`:${PRE_VS_PATH}
-}
+  function compilerVS2013_64 {
+      set_SDKROOT2 1 1
+      export CMAKEGEN="Visual Studio 12"
+      export CMAKEGEN64="Visual Studio 12 Win64"
+      export SDKROOT=`cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 12.0`
+      ninja_x64
+      export INCLUDE="${SDKROOT}/VC/INCLUDE"\;"${SDKROOT}/VC/ATLMFC/INCLUDE"\;"${SDKROOT}/Include"\;"${SDKROOT2}/Include${SDK2_SFX_INC}"\;"${SDKROOT2}/Include/shared"\;"${SDKROOT2}/Include/winrt"
+      export LIB="${SDKROOT2}/Lib${SDK2_SFX_LIB_X64}"\;"${SDKROOT}/VC/LIB/amd64"\;"${SDKROOT}/Lib"\;"${SDKROOT}/VC/PlatformSDK/Lib/AMD64"\;"${SDKROOT}/VC/atlmfc/lib/amd64"
+      export LIBPATH="${SDKROOT}/VC/atlmfc/lib/amd64"
+      # We need the base VC/Bin/ for 32-bit mspdb*.dll for cross-compiler used by cmake
+      export PATH=`cygpath -u ${SDKROOT}/VC/Bin/amd64`:`cygpath -u ${SDKROOT2}/bin/x64`:`cygpath -u ${SDKROOT}/VC/Bin`:${PRE_VS_PATH}
+  }
 
-function compilerVS2017_32 {
-    export CMAKEGEN="Visual Studio 15"
-    export VSVER=$(ls -1t /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio/2017/Professional/VC/Tools/MSVC | head -1)
-    export VSBASE=$(cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio/2017/Professional)
-    export VSROOT=$(cygpath -d ${VSBASE}/VC/Tools/MSVC/$VSVER)
-    # We assume SDK 10
-    export KITROOT=$(cygpath -d /c/Program\ Files\ \(x86\)/Windows\ Kits/10)
-    export KITVER=$(ls -1t /c/Program\ Files\ \(x86\)/Windows\ Kits/10/Include | head -1)
-    ninja_x86
-    export INCLUDE="${VSROOT}/include"\;"${VSROOT}/atlmfc/include"\;"${KITROOT}/Include/${KITVER}/um"\;"${KITROOT}/Include/${KITVER}/ucrt"\;"${KITROOT}/Include/${KITVER}/shared"\;"${KITROOT}/Include/${KITVER}/winrt"\;
-    export LIB="${VSROOT}/lib/x86"\;"${VSROOT}/atlmfc/lib/x86"\;"${KITROOT}/lib/${KITVER}/ucrt/x86"\;"${KITROOT}/lib/${KITVER}/um/x86"
-    # cmake bails if don't have LIBPATH set, though we don't need it
-    export LIBPATH="${VSROOT}/lib/x86"
-    # put prior to /usr/bin for link.exe to beat out cygwin link.exe
-    # VS2015 puts rc and mc in 32-bit ProgFiles/Windows Kits
-    export PATH=`cygpath -u ${VSROOT}/bin/HostX86/x86`:`cygpath -u ${KITROOT}/bin/x86`:`cygpath -u ${KITROOT}/bin/${KITVER}/x86`:`cygpath -u ${VSBASE}/Common7/IDE`:${PRE_VS_PATH}
-}
+  function compilerVS2017_32 {
+      export CMAKEGEN="Visual Studio 15"
+      export VSVER=$(ls -1t /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio/2017/Professional/VC/Tools/MSVC | head -1)
+      export VSBASE=$(cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio/2017/Professional)
+      export VSROOT=$(cygpath -d ${VSBASE}/VC/Tools/MSVC/$VSVER)
+      # We assume SDK 10
+      export KITROOT=$(cygpath -d /c/Program\ Files\ \(x86\)/Windows\ Kits/10)
+      export KITVER=$(ls -1t /c/Program\ Files\ \(x86\)/Windows\ Kits/10/Include | head -1)
+      ninja_x86
+      export INCLUDE="${VSROOT}/include"\;"${VSROOT}/atlmfc/include"\;"${KITROOT}/Include/${KITVER}/um"\;"${KITROOT}/Include/${KITVER}/ucrt"\;"${KITROOT}/Include/${KITVER}/shared"\;"${KITROOT}/Include/${KITVER}/winrt"\;
+      export LIB="${VSROOT}/lib/x86"\;"${VSROOT}/atlmfc/lib/x86"\;"${KITROOT}/lib/${KITVER}/ucrt/x86"\;"${KITROOT}/lib/${KITVER}/um/x86"
+      # cmake bails if don't have LIBPATH set, though we don't need it
+      export LIBPATH="${VSROOT}/lib/x86"
+      # put prior to /usr/bin for link.exe to beat out cygwin link.exe
+      # VS2015 puts rc and mc in 32-bit ProgFiles/Windows Kits
+      export PATH=`cygpath -u ${VSROOT}/bin/HostX86/x86`:`cygpath -u ${KITROOT}/bin/x86`:`cygpath -u ${KITROOT}/bin/${KITVER}/x86`:`cygpath -u ${VSBASE}/Common7/IDE`:${PRE_VS_PATH}
+  }
 
-function compilerVS2017_64 {
-    export CMAKEGEN="Visual Studio 15 Win64"
-    export VSVER=$(ls -1t /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio/2017/Professional/VC/Tools/MSVC | head -1)
-    export VSBASE=$(cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio/2017/Professional)
-    export VSROOT=$(cygpath -d ${VSBASE}/VC/Tools/MSVC/$VSVER)
-    # We assume SDK 10
-    export KITROOT=$(cygpath -d /c/Program\ Files\ \(x86\)/Windows\ Kits/10)
-    export KITVER=$(ls -1t /c/Program\ Files\ \(x86\)/Windows\ Kits/10/Include | head -1)
-    ninja_x64
-    export INCLUDE="${VSROOT}/include"\;"${VSROOT}/atlmfc/include"\;"${KITROOT}/Include/${KITVER}/um"\;"${KITROOT}/Include/${KITVER}/ucrt"\;"${KITROOT}/Include/${KITVER}/shared"\;"${KITROOT}/Include/${KITVER}/winrt"\;
-    export LIB="${VSROOT}/lib/x64"\;"${VSROOT}/atlmfc/lib/x64"\;"${KITROOT}/lib/${KITVER}/ucrt/x64"\;"${KITROOT}/lib/${KITVER}/um/x64"
-    # cmake bails if don't have LIBPATH set, though we don't need it
-    export LIBPATH="${VSROOT}/lib/x64"
-    # put prior to /usr/bin for link.exe to beat out cygwin link.exe
-    # VS2015 puts rc and mc in 32-bit ProgFiles/Windows Kits
-    export PATH=`cygpath -u ${VSROOT}/bin/HostX64/x64`:`cygpath -u ${KITROOT}/bin/x64`:`cygpath -u ${KITROOT}/bin/${KITVER}/x64`:`cygpath -u ${VSBASE}/Common7/IDE`:${PRE_VS_PATH}
-}
+  function compilerVS2017_64 {
+      export CMAKEGEN="Visual Studio 15 Win64"
+      export VSVER=$(ls -1t /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio/2017/Professional/VC/Tools/MSVC | head -1)
+      export VSBASE=$(cygpath -d /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio/2017/Professional)
+      export VSROOT=$(cygpath -d ${VSBASE}/VC/Tools/MSVC/$VSVER)
+      # We assume SDK 10
+      export KITROOT=$(cygpath -d /c/Program\ Files\ \(x86\)/Windows\ Kits/10)
+      export KITVER=$(ls -1t /c/Program\ Files\ \(x86\)/Windows\ Kits/10/Include | head -1)
+      ninja_x64
+      export INCLUDE="${VSROOT}/include"\;"${VSROOT}/atlmfc/include"\;"${KITROOT}/Include/${KITVER}/um"\;"${KITROOT}/Include/${KITVER}/ucrt"\;"${KITROOT}/Include/${KITVER}/shared"\;"${KITROOT}/Include/${KITVER}/winrt"\;
+      export LIB="${VSROOT}/lib/x64"\;"${VSROOT}/atlmfc/lib/x64"\;"${KITROOT}/lib/${KITVER}/ucrt/x64"\;"${KITROOT}/lib/${KITVER}/um/x64"
+      # cmake bails if don't have LIBPATH set, though we don't need it
+      export LIBPATH="${VSROOT}/lib/x64"
+      # put prior to /usr/bin for link.exe to beat out cygwin link.exe
+      # VS2015 puts rc and mc in 32-bit ProgFiles/Windows Kits
+      export PATH=`cygpath -u ${VSROOT}/bin/HostX64/x64`:`cygpath -u ${KITROOT}/bin/x64`:`cygpath -u ${KITROOT}/bin/${KITVER}/x64`:`cygpath -u ${VSBASE}/Common7/IDE`:${PRE_VS_PATH}
+  }
 
-if test -e /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio/2017; then
-    compilerVS2017_32
-elif test -e /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 12.0; then
-    compilerVS2013_32
-fi
-```
+  if test -e /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio/2017; then
+      compilerVS2017_32
+  elif test -e /c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio\ 12.0; then
+      compilerVS2013_32
+  fi
+  ```
 
 However, if you get errors about mspdb80.dll or windows.h, this
 probably means that the environment isn't set up correctly.  Open a cmd prompt

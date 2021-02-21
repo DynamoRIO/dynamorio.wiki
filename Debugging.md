@@ -120,94 +120,94 @@ The repository contains [a gdb python script to load the libdynamorio.so symbols
 
 gdb has trouble with generating call stacks at various points during DR execution, such as when at a system call in generated code.  Manually setting the stack and frame pointers can solve this:
 
-```
-# optional args: $arg0=frame count, $arg1=start frame ptr
-define setbt
-  if $argc < 1
-    set var $max=5
-  else
-    set var $max=$arg0
-  end
-  if $argc < 2
-    set var $myfp=$ebp
-  else
-    set var $myfp=$arg1
-  end
-  set var $count=0
-  while $count < $max && $myfp != 0
-    if $count == 1
-      set var $esp = $myfp
+  ```
+  # optional args: $arg0=frame count, $arg1=start frame ptr
+  define setbt
+    if $argc < 1
+      set var $max=5
+    else
+      set var $max=$arg0
     end
-    if $count == 2
-      set var $ebp = $myfp
+    if $argc < 2
+      set var $myfp=$ebp
+    else
+      set var $myfp=$arg1
     end
-    printf "\nframe %d\n", $count
-    x/4dx $myfp
-    info line * *((long*)($myfp+sizeof(long)))
-    x/2i *((long*)($myfp+sizeof(long)))
-    set var $myfp=*((long *)$myfp)
-    set var $count=$count+1
+    set var $count=0
+    while $count < $max && $myfp != 0
+      if $count == 1
+        set var $esp = $myfp
+      end
+      if $count == 2
+        set var $ebp = $myfp
+      end
+      printf "\nframe %d\n", $count
+      x/4dx $myfp
+      info line * *((long*)($myfp+sizeof(long)))
+      x/2i *((long*)($myfp+sizeof(long)))
+      set var $myfp=*((long *)$myfp)
+      set var $count=$count+1
+    end
+    bt
   end
-  bt
-end
 
-# optional args: $arg0=frame count, $arg1=start frame ptr
-define setbt64
-  if $argc < 1
-    set var $max=5
-  else
-    set var $max=$arg0
-  end
-  if $argc < 2
-    set var $myfp=$rbp
-  else
-    set var $myfp=$arg1
-  end
-  set var $count=0
-  while $count < $max && $myfp != 0
-    if $count == 1
-      set var $rsp = $myfp
+  # optional args: $arg0=frame count, $arg1=start frame ptr
+  define setbt64
+    if $argc < 1
+      set var $max=5
+    else
+      set var $max=$arg0
     end
-    if $count == 2
-      set var $rbp = $myfp
+    if $argc < 2
+      set var $myfp=$rbp
+    else
+      set var $myfp=$arg1
     end
-    printf "\nframe %d\n", $count
-    x/4gx $myfp
-    info line * *((long*)($myfp+sizeof(long)))
-    x/2i *((long*)($myfp+sizeof(long)))
-    set var $myfp=*((long *)$myfp)
-    set var $count=$count+1
+    set var $count=0
+    while $count < $max && $myfp != 0
+      if $count == 1
+        set var $rsp = $myfp
+      end
+      if $count == 2
+        set var $rbp = $myfp
+      end
+      printf "\nframe %d\n", $count
+      x/4gx $myfp
+      info line * *((long*)($myfp+sizeof(long)))
+      x/2i *((long*)($myfp+sizeof(long)))
+      set var $myfp=*((long *)$myfp)
+      set var $count=$count+1
+    end
+    bt
   end
-  bt
-end
-```
+  ```
 
 For examining the stack, I find this function useful:
-```
-# Equivalent to windbg's dps command.
-# Pass it the stack pointer range: [start, end)
-define dps
-  set var $start = (char *) $arg0
-  set var $end = (char *) $arg1
-  set var $ptr = $start
-  while $ptr < $end
-    set var $retaddr = *((unsigned long *)$ptr)
-    # I don't like how %p prints "(nil)" so:
-    if sizeof(void*) == 8
-      printf "0x%016lx  0x%016lx  ", $ptr, $retaddr
-    else
-      printf "0x%08x  0x%08x  ", $ptr, $retaddr
+  ```
+  # Equivalent to windbg's dps command.
+  # Pass it the stack pointer range: [start, end)
+  define dps
+    set var $start = (char *) $arg0
+    set var $end = (char *) $arg1
+    set var $ptr = $start
+    while $ptr < $end
+      set var $retaddr = *((unsigned long *)$ptr)
+      # I don't like how %p prints "(nil)" so:
+      if sizeof(void*) == 8
+        printf "0x%016lx  0x%016lx  ", $ptr, $retaddr
+      else
+        printf "0x%08x  0x%08x  ", $ptr, $retaddr
+      end
+      # We have to cast to void* to avoid gdb failing to properly evaluate
+      # $retaddr (ends up using value from 1st iter on each iter).
+      #
+      # XXX: can we get the result of this into a var and not print it
+      # if it says "No symbol matches..."?
+      info symbol (void *)$retaddr
+      set var $ptr = $ptr + sizeof(void*)
     end
-    # We have to cast to void* to avoid gdb failing to properly evaluate
-    # $retaddr (ends up using value from 1st iter on each iter).
-    #
-    # XXX: can we get the result of this into a var and not print it
-    # if it says "No symbol matches..."?
-    info symbol (void *)$retaddr
-    set var $ptr = $ptr + sizeof(void*)
   end
-end
-```
+  ```
 
 ## Switching Stacks
 

@@ -20,12 +20,12 @@ for N in /sys/devices/system/cpu/cpu[; do echo performance | sudo tee $N/cpufreq
 ### oprofile
 
 To install oprofile, type:
-```
-# Or other distro command
-sudo apt-get install oprofile
-# We don't need to profile the kernel 
-sudo /usr/bin/opcontrol --no-vmlinux
-```
+  ```
+  # Or other distro command
+  sudo apt-get install oprofile
+  # We don't need to profile the kernel 
+  sudo /usr/bin/opcontrol --no-vmlinux
+  ```
 
 To make sudo opcontrol work w/o a password, type `sudo visudo` and add one line to the `/etc/sudoers` file:
 ```
@@ -33,20 +33,20 @@ your_username ALL=NOPASSWD: /usr/bin/opcontrol
 ```
 
 To run oprofile, you can use a script like the following to start and stop it around the command you wish to run:
-```
-sudo opcontrol --shutdown || true  # Shutdown existing oprofile daemon, if any
-sudo opcontrol --reset  # Throw away previously collected data
-sudo opcontrol -c 0  # Replace 0 with N if you need callgraph
-sudo opcontrol --start
-your_command_here
-sudo opcontrol --stop
-sudo opcontrol --dump  # Dumps data into local file
+  ```
+  sudo opcontrol --shutdown || true  # Shutdown existing oprofile daemon, if any
+  sudo opcontrol --reset  # Throw away previously collected data
+  sudo opcontrol -c 0  # Replace 0 with N if you need callgraph
+  sudo opcontrol --start
+  your_command_here
+  sudo opcontrol --stop
+  sudo opcontrol --dump  # Dumps data into local file
 
-# Now get the report:
-opreport -t 1 -l object_file_to_get_stats_for
-# or to get the callgraph (don't forget to -c N above!)
-opreport -c -l object_file_to_get_stats_for
-```
+  # Now get the report:
+  opreport -t 1 -l object_file_to_get_stats_for
+  # or to get the callgraph (don't forget to -c N above!)
+  opreport -c -l object_file_to_get_stats_for
+  ```
 
 Example report output:
 ```
@@ -82,18 +82,18 @@ perf report
 ```
 
 Example output:
-```
-[src](rnk@wittenberg)$ perf report | head
-# Overhead         Command        Shared Object                                                                       Symbol
-# ........  ..............  ...................  ...........................................................................
-#
-    17.68%  DumpRenderTree  perf-14440.map       [0x0000000071c59213                                   
-     5.14%  DumpRenderTree  libdynamorio.so.3.2  [.](.]) insert_exit_stub_other_flags                         
-     4.51%  DumpRenderTree  libdynamorio.so.3.2  [hashtable_fragment_lookup.isra.31                    
-     2.27%  DumpRenderTree  libdynamorio.so.3.2  [.](.]) mutex_lock                                           
-     1.94%  DumpRenderTree  libdynamorio.so.3.2  [build_bb_ilist                                       
-     1.92%  DumpRenderTree  libdynamorio.so.3.2  [.](.]) encoding_possible_pass
-```
+  ```
+  [src](rnk@wittenberg)$ perf report | head
+  # Overhead         Command        Shared Object                                                                       Symbol
+  # ........  ..............  ...................  ...........................................................................
+  #
+      17.68%  DumpRenderTree  perf-14440.map       [0x0000000071c59213                                   
+       5.14%  DumpRenderTree  libdynamorio.so.3.2  [.](.]) insert_exit_stub_other_flags                         
+       4.51%  DumpRenderTree  libdynamorio.so.3.2  [hashtable_fragment_lookup.isra.31                    
+       2.27%  DumpRenderTree  libdynamorio.so.3.2  [.](.]) mutex_lock                                           
+       1.94%  DumpRenderTree  libdynamorio.so.3.2  [build_bb_ilist                                       
+       1.92%  DumpRenderTree  libdynamorio.so.3.2  [.](.]) encoding_possible_pass
+  ```
 
 The perf-NNN.map DSO corresponds to DR's code cache.  As you can see from above, at the time of writing, stub updating is a hotspot.  You can focus in on just DR by passing "-d libdynamorio.3.2".
 
