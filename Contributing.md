@@ -1,7 +1,3 @@
-# Policies for contributors to DynamoRIO
-
-<!-- No auto-Table of Contents support! -->
-
 # Contributing to DynamoRIO
 
 If you would like to contribute code to DynamoRIO, we do not require a formal contributor license agreement or transfer of copyright.  Contributions are implicitly assumed to be offered under terms of [DynamoRIO's license](https://github.com/DynamoRIO/dynamorio/blob/master/License.txt).
