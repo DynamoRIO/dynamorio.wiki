@@ -23,13 +23,7 @@ We have configured the CI such that if a new commit is pushed to a pull request 
 ## CI for AArch64 & AArch32
 
 We use Jenkins for pre- and postcommit testing on AArch64. [Jenkins](http://jenkins.dynamorio.org:8080/) is set up to run our short test suite (the same as the pre-commit suite) for every
-push to the master branch and for every pull request.
-
-Currently we have access to the following machines for automated testing and for contributors to do testing on AArch64 and AArch32 (please contact @AssadHashmi if you want access):
-
-* one AArch64 machine hosted on the Linaro Developer Cloud
-* one AArch64 ThunderX1, hosted on packet.net
-* one AArch32 Raspberry Pi, hosted by Mythic Beasts.
+push to the master branch and for every pull request.  We also run a subset of the test suite under QEMU emulation on both AArch32 and AArch64, but not all tests are able to run that way.
 
 ## CI Tree Closures
 
@@ -137,6 +131,39 @@ parallel by passing -jN to `ctest` on the command line:
 As an alternative to using -V to display the test command line and output
 during executing, CTest stores that information (even when not run with -V)
 in the `Testing/Temporary/LastTest.log` file in the build directory.
+
+## Testing AArchXX
+
+Currently we have access to the following machines for contributors to do testing on actual AArchXX hardware (please contact @AssadHashmi if you want access):
+
+* one AArch64 ThunderX1, hosted on packet.net
+
+We also have support for running tests under QEMU emulation.  This is automatically set up if `qemu-user` is installed:
+
+```
+$ sudo apt-get install qemu-user qemu-user-binfmt
+```
+
+To manually run under QEMU, use the `-xarch_root` option:
+
+```
+$ qemu-arm -L /usr/arm-linux-gnueabihf bin32/drrun -xarch_root /usr/arm-linux-gnueabihf -- suite/tests/bin/simple_app
+```
+
+If using a custom build of QEMU, be sure to update the binfmt rule to ensure the proper build is used across execve: QEMU does *not* ensure that the same build is preserved and instead relies on the global binfmt rule.  On an Ubuntu system, edit `/usr/share/binfmts/qemu-arm` and replace the `interpreter` path.  Then run:
+```
+$ sudo update-binfmts --import /usr/share/binfmts/qemu-arm
+```
+
+Confirm the change took effect:
+```
+$ update-binfmts --find bin32/drrun
+```
+
+On Fedora, edit `/usr/lib/binfmt.d/qemu-arm-dynamic.conf` and then run:
+```
+$ sudo systemctl restart systemd-binfmt.service
+```
 
 ## Test Output
 
