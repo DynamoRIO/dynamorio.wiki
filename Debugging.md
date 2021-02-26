@@ -86,9 +86,10 @@ To isolate clients and their libraries from the application, DR uses its own pri
 <Starting application /usr/local/google/home/rnk/dynamorio/build/suite/tests/bin/client.events (10801)>
 <Paste into GDB to debug DynamoRIO clients:
 set confirm off
-add-symbol-file '/usr/local/google/home/rnk/dynamorio/build/suite/tests/bin/libclient.events.dll.so' 0x000000006f001a70
-add-symbol-file '/lib/x86_64-linux-gnu/libc.so.6' 0x00000000481ddfa0
-add-symbol-file '/lib64/ld-linux-x86-64.so.2' 0x000000004857eaf0
+add-symbol-file '/home/user/dr/suite/tests/bin/libclient.events.dll.so' 0x00007f14e46143e0
+add-symbol-file '/home/user/dr/lib64/debug/libdynamorio.so' 0x00007f152865c000
+add-symbol-file '/lib/x86_64-linux-gnu/libc.so.6' 0x00007f1528280320
+add-symbol-file '/lib64/ld-linux-x86-64.so.2' 0x00007f15285b6090
 >
 ```
 
@@ -98,12 +99,7 @@ In a release build, that message is not printed.  However, the same string of co
 x/3s gdb_priv_cmds
 ```
 
-You can also use the -no_private_loader option to use the system loader to load the client, although this will break many clients and apps.
-
-Some versions of gdb load DR's symbols at the wrong address when you launch a process from within the debugger and you may need to clear the symbols first, before executing any `add-symbol-file ...` commands, by running:
-```
-symbol-file
-```
+You can also use the `-no_private_loader` option to use the system loader to load the client, although this will break many clients and apps and is no longer officially supported.
 
 To manually generate the symbol file loading commands, you want to tell gdb where the `.text` segment is.
 ```
@@ -112,9 +108,24 @@ echo add-symbol-file '/home/user/dr/lib64/debug/libdynamorio.so'  0x$(objdump -h
 
 You will need to adjust that address based on where the library was actually loaded: simply add the current base address from the maps file or DR's diagnostic printout and subtract the preferred base.
 
-The repository contains [a gdb python script to load the libdynamorio.so symbols]( https://github.com/DynamoRIO/dynamorio/blob/master/tools/gdb-scripts/gdb-drsymload.py).
+## Loading DynamoRIO Symbols
 
-(Another useful script is a [memory query script to print the line in the maps file matching a given address]( https://github.com/DynamoRIO/dynamorio/blob/master/tools/gdb-scripts/gdb-memquery.py).
+The `add-symbol-file` commands shown in the prior section include symbols for the DynamoRIO library.  If you need symbols for the DR library itself before DR sets up those commands, in some cases the debugger loads them properly for you and you do not need to do anything special. 
+ However, some versions of gdb load DR's symbols at the wrong address when you launch a process from within the debugger and you may need to clear the symbols first, before executing any `add-symbol-file ...` commands, by running:
+```
+symbol-file
+```
+
+The debugger also gets DR's symbols wrong when DR reloads itself to avoid gaps between its segments.  The repository contains [a gdb python script to load the libdynamorio.so symbols]( https://github.com/DynamoRIO/dynamorio/blob/master/tools/gdb-scripts/gdb-drsymload.py) which is the simplest way to automagically get the correct symbols.
+
+## Memory Querying
+
+Another useful script provided in the repository is a [memory query script to print the line in the maps file matching a given address]( https://github.com/DynamoRIO/dynamorio/blob/master/tools/gdb-scripts/gdb-memquery.py).
+
+```
+(gdb) memquery $rsp
+7ffffffde000-7ffffffff000 rw-p 00000000 00:00 0                          [stack]
+```
 
 ## Call Stacks
 
